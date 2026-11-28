@@ -14879,14 +14879,44 @@ export class GlobalChat {
     return normalized;
   }
 
-  authenticatedSockets() {
-    return this.state.getWebSockets().filter(ws => {
+  async authenticatedSockets(sockets = this.state.getWebSockets()) {
+    const candidates = sockets.filter(ws => this.attachment(ws).authenticated);
+    const sessionIds = [...new Set(candidates.map(ws => this.attachment(ws).sessionId).filter(Boolean))];
+    const sessions = new Map();
+    let databaseUnavailable = false;
+    if (sessionIds.length) {
+      try {
+        // Sitzungen gemeinsam prüfen, auch für Verbindungen, die nur mitlesen.
+        const {results} = await this.env.DB.prepare(
+          `SELECT s.id AS session_id, s.expires_at, u.*
+             FROM sessions s JOIN users u ON u.id = s.user_id
+            WHERE s.id IN (SELECT value FROM json_each(?)) AND s.expires_at > ?`
+        ).bind(JSON.stringify(sessionIds), new Date().toISOString()).all();
+        for (const row of results) sessions.set(row.session_id, row);
+      } catch (_) {
+        databaseUnavailable = true;
+      }
+    }
+    return candidates.filter(ws => {
       const info = this.attachment(ws);
-      return !!(info.authenticated && info.userId);
+      if (!info.authenticated) return false;
+      const row = sessions.get(info.sessionId);
+      if (!databaseUnavailable && row && row.id === info.userId && Date.parse(row.expires_at) > Date.now()
+          && row.disabled !== 1 && row.disabled !== true && !row.deleted_at) {
+        const isAdmin = isAdminUser(row, this.env);
+        if (info.isAdmin !== isAdmin) ws.serializeAttachment({...info, isAdmin});
+        return true;
+      }
+      ws.serializeAttachment({authenticated:false, closed:true});
+      try {
+        if (databaseUnavailable) ws.close(4011, 'Sitzungsprüfung vorübergehend nicht verfügbar');
+        else ws.close(4001, 'Erneute Anmeldung erforderlich');
+      } catch (_) {}
+      return false;
     });
   }
 
-  async presencePayload() {
+  async sendPresence() {
     const members = new Map();
     try {
       const gamerMembers = await listOnlinePresenceMembers(this.env);
@@ -14903,7 +14933,8 @@ export class GlobalChat {
       /* Bei einem vorübergehenden D1-Fehler bleibt mindestens die aktuell
          verbundene Lobby-Chat-Gemeinschaft sichtbar. */
     }
-    for (const ws of this.authenticatedSockets()) {
+    const sockets = await this.authenticatedSockets();
+    for (const ws of sockets) {
       const info = this.attachment(ws);
       const userId = String(info.userId || '');
       if (!userId) continue;
@@ -14918,7 +14949,8 @@ export class GlobalChat {
       if (a.isAdmin !== b.isAdmin) return a.isAdmin ? -1 : 1;
       return a.name.localeCompare(b.name, 'de');
     });
-    return {type:'global_chat_presence', onlineCount:onlineMembers.length, onlineMembers, serverNow:Date.now()};
+    const payload = {type:'global_chat_presence', onlineCount:onlineMembers.length, onlineMembers, serverNow:Date.now()};
+    for (const ws of sockets) safeSend(ws, payload);
   }
 
   async broadcastPresence(force = false) {
@@ -14926,16 +14958,13 @@ export class GlobalChat {
     if (!force && now - this.lastPresenceBroadcastAt < 20000) return;
     if (this.presenceBroadcastPromise) return this.presenceBroadcastPromise;
     this.lastPresenceBroadcastAt = now;
-    this.presenceBroadcastPromise = (async () => {
-      const payload = await this.presencePayload();
-      for (const ws of this.authenticatedSockets()) safeSend(ws, payload);
-    })();
+    this.presenceBroadcastPromise = this.sendPresence();
     try { await this.presenceBroadcastPromise; }
     finally { this.presenceBroadcastPromise = null; }
   }
 
-  broadcastMessage(message) {
-    for (const ws of this.authenticatedSockets()) {
+  async broadcastMessage(message) {
+    for (const ws of await this.authenticatedSockets()) {
       const info = this.attachment(ws);
       const safe = safeGlobalChatMessageForClient(message, info.userId);
       if (safe) safeSend(ws, {type:'global_chat_message', message:safe, serverNow:Date.now()});
@@ -14943,6 +14972,9 @@ export class GlobalChat {
   }
 
   async authenticate(ws, token) {
+    const info = this.attachment(ws);
+    if (info.authenticated || info.authenticating || info.closed) return;
+    ws.serializeAttachment({...info, authenticating:true});
     const session = await lookupAuthSession(this.env, String(token || ''));
     if (!session) {
       safeSend(ws, {type:'global_chat_error',code:'NOT_AUTHENTICATED',message:'Die Anmeldung für den Mitglieder-Chat ist abgelaufen.'});
@@ -14957,9 +14989,10 @@ export class GlobalChat {
     }
     const senderKey = await globalChatSenderKey(session.user.id);
     try { await setUserPresence(this.env, session.user.id, true); } catch (_) {}
-    const info = this.attachment(ws);
+    const history = await this.storedMessages();
     ws.serializeAttachment(Object.assign({}, info, {
       authenticated:true,
+      sessionId:session.sessionId,
       userId:String(session.user.id),
       username:cleanDisplayName(session.user.username) || 'Mitglied',
       senderKey,
@@ -14968,12 +15001,12 @@ export class GlobalChat {
       authenticatedAt:Date.now(),
       lastMessageAt:0
     }));
-    const history = await this.storedMessages();
+    if (!(await this.authenticatedSockets([ws])).length) return;
     safeSend(ws, {
       type:'global_chat_ready',
       messages:history.map(message => safeGlobalChatMessageForClient(message, session.user.id)).filter(Boolean),
       chatBlocked:usable.state.chatBlocked === true,
-      isAdmin:isAdminUser(session.user, this.env),
+      isAdmin:this.attachment(ws).isAdmin,
       serverNow:Date.now()
     });
     await this.broadcastPresence(true);
@@ -15015,8 +15048,9 @@ export class GlobalChat {
     const messages = await this.storedMessages();
     messages.push(message);
     await this.state.storage.put({messages:messages.slice(-GLOBAL_CHAT_HISTORY_MAX), [rateKey]:now});
-    ws.serializeAttachment(Object.assign({}, info, {lastMessageAt:now}));
-    this.broadcastMessage(message);
+    const current = this.attachment(ws);
+    if (current.authenticated) ws.serializeAttachment({...current, lastMessageAt:now});
+    await this.broadcastMessage(message);
   }
 
   async deleteMessage(ws, data) {
@@ -15030,7 +15064,7 @@ export class GlobalChat {
     const filtered = messages.filter(message => message.id !== messageId);
     if (filtered.length === messages.length) return;
     await this.state.storage.put('messages', filtered);
-    for (const socket of this.authenticatedSockets()) safeSend(socket, {type:'global_chat_message_deleted',messageId,serverNow:Date.now()});
+    for (const socket of await this.authenticatedSockets()) safeSend(socket, {type:'global_chat_message_deleted',messageId,serverNow:Date.now()});
   }
 
   async fetch(request) {
@@ -15081,9 +15115,10 @@ export class GlobalChat {
         if (status === 'banned' || status === 'suspended') {
           safeSend(ws, {type:'global_chat_error',code:'ACCOUNT_BLOCKED',message:'Dein Account wurde für den Chat gesperrt.'});
           try { ws.close(4003, 'Account gesperrt'); } catch (_) {}
-        } else {
-          ws.serializeAttachment(Object.assign({}, info, {chatBlocked:body && body.chatBlocked === true}));
-          safeSend(ws, {type:'global_chat_moderation',chatBlocked:body && body.chatBlocked === true,serverNow:Date.now()});
+        } else if ((await this.authenticatedSockets([ws])).length) {
+          const chatBlocked = body.chatBlocked === true;
+          ws.serializeAttachment({...this.attachment(ws), chatBlocked});
+          safeSend(ws, {type:'global_chat_moderation',chatBlocked,serverNow:Date.now()});
         }
       }
       await this.broadcastPresence(true);
@@ -15106,7 +15141,19 @@ export class GlobalChat {
     } catch (_) {
       return safeSend(ws, {type:'global_chat_error',code:'BAD_MESSAGE',message:'Die Chatnachricht konnte nicht gelesen werden.'});
     }
-    if (data.type === 'authenticate') return this.authenticate(ws, data.authToken);
+    if (!data || typeof data !== 'object') return;
+    if (data.type === 'authenticate') {
+      try { await this.authenticate(ws, data.authToken); }
+      catch (_) {
+        ws.serializeAttachment({authenticated:false, closed:true});
+        try { ws.close(4011, 'Chat vorübergehend nicht verfügbar'); } catch (_) {}
+      }
+      return;
+    }
+    if (!this.attachment(ws).authenticated) {
+      return safeSend(ws, {type:'global_chat_error',code:'NOT_AUTHENTICATED',message:'Bitte zuerst einloggen.'});
+    }
+    if (!(await this.authenticatedSockets([ws])).length) return;
     if (data.type === 'send_message') return this.sendMessage(ws, data);
     if (data.type === 'delete_message') return this.deleteMessage(ws, data);
     if (data.type === 'ping') {
