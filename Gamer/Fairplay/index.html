@@ -68,7 +68,7 @@
     .game-meta{display:flex;justify-content:space-between;gap:8px;margin-top:7px;color:var(--muted);font-size:11px;font-weight:800}
     .game-result{color:var(--wine);white-space:nowrap}
     .empty{padding:28px 16px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);text-align:center;font-size:13px;font-weight:800;line-height:1.45}
-    .detail-panel{padding:16px;min-width:0}
+    .detail-panel{padding:16px;min-width:0;container:fairplay-detail / inline-size}
     .detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
     .detail-title{margin:0;font-size:19px;overflow-wrap:anywhere}
     .detail-subtitle{margin:5px 0 0;color:var(--muted);font-size:12px;font-weight:800}
@@ -279,6 +279,16 @@
     }
     @media(prefers-reduced-motion:reduce){.board .piece-img{transition:none}}
 
+    .engine-card{container:fairplay-engine / inline-size}
+    @container fairplay-detail (max-width:680px){
+      .analysis-shell{grid-template-columns:minmax(0,1fr)}
+    }
+    @container fairplay-engine (max-width:410px){
+      .engine-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .engine-field{grid-column:1/-1}
+      .engine-summary{grid-template-columns:minmax(0,1fr)}
+    }
+
     @media(max-width:850px){
       .workspace{grid-template-columns:1fr}
       .games-panel{position:static}
@@ -304,6 +314,7 @@
 <link rel="stylesheet" href="../css/gamer-settings.css?v=20260917-theme-3">
 <script src="../js/gamer-preferences.js?v=20261127-manual-colors-1"></script>
 <link rel="stylesheet" href="../css/gamer-appearance.css?v=20260917-theme-3">
+<script src="../js/tool-frame-height.js?v=20261129-board-footer-1"></script>
 </head>
 <body>
   <main class="fairplay-app">
@@ -711,19 +722,8 @@
         refreshBtn.disabled=false;
       }
     }
-    let heightTimer=0;
-    function reportHeight(){
-      clearTimeout(heightTimer);
-      heightTimer=setTimeout(()=>{
-        const height=Math.max(
-          document.documentElement.scrollHeight,
-          document.body.scrollHeight,
-          document.documentElement.offsetHeight,
-          document.body.offsetHeight
-        );
-        post({type:'hammerschach-fairplay-height',height});
-      },40);
-    }
+    const reportHeight=installToolFrameHeight(document.querySelector('.fairplay-app'),
+      height=>post({type:'hammerschach-fairplay-height',height}));
     refreshBtn.addEventListener('click',loadGames);
     window.addEventListener('message',event=>{
       if(window.parent!==window&&event.source!==window.parent)return;
@@ -749,8 +749,6 @@
         reportHeight();
       }
     });
-    if('ResizeObserver' in window)new ResizeObserver(reportHeight).observe(document.body);
-    else window.addEventListener('resize',reportHeight);
     post({type:'hammerschach-fairplay-ready'});
     reportHeight();
   })();
