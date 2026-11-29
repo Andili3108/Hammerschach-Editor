@@ -69,7 +69,7 @@
  range.addEventListener('input',()=>{window.HammerschachBoardSize?.set(range.value);sizeRefresh();});
  sizeRow.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const api=window.HammerschachBoardSize;if(api)api.set(b.dataset.size||api.get()+Number(b.dataset.step));sizeRefresh();}));
  window.addEventListener('hammerschach:screen-fit-mode',sizeRefresh);
- window.addEventListener('resize',sizeRefresh);window.addEventListener('hammerschach:board-size-ready',sizeRefresh);window.addEventListener('hammerschach:board-size-change',sizeRefresh);
+ window.addEventListener('resize',()=>{if(dialog.open)sizeRefresh();});window.addEventListener('hammerschach:board-size-ready',sizeRefresh);window.addEventListener('hammerschach:board-size-change',sizeRefresh);
  const markings=section('appearance','Brettanzeigen');
  appearance.classList.add('settings-surface');board.classList.add('settings-board');markings.classList.add('settings-markings');
  toggle(markings,'coordinates','Koordinaten anzeigen');toggle(markings,'lastMove','Letzten Zug markieren');toggle(markings,'legalMoves','Mögliche Zielfelder anzeigen');toggle(markings,'reducedMotion','Animationen reduzieren');

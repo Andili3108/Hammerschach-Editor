@@ -342,7 +342,12 @@
       }
     }
   });
-  window.addEventListener('resize', refresh, {passive:true});
+  window.addEventListener('resize', () => {
+    const mobile = compactNavigationWanted();
+    const desktop = !mobile && desktopRoomHeaderWanted();
+    if(mobile !== root.classList.contains('mobile-nav-test-active') ||
+       desktop !== root.classList.contains('desktop-board-header-active')) refresh();
+  }, {passive:true});
   window.addEventListener('orientationchange', refresh, {passive:true});
   window.addEventListener('popstate', refresh);
   document.addEventListener('hammerschach:local-controls', refresh);
