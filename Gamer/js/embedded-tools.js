@@ -1153,10 +1153,7 @@ window.addEventListener('message',async event=>{
     }
     if(message.type==='hammerschach-trainer-height'){
       const requested=Math.ceil(Number(message.height||0));
-      if(Number.isFinite(requested)&&requested>0){
-        trainerToolFrame.style.height=Math.max(720,Math.min(3200,requested+4))+'px';
-        hammerschachScheduleHeightReport(true);
-      }
+      setMeasuredToolHeight(trainerToolFrame, requested, 3200);
       return;
     }
     if(message.type==='hammerschach-trainer-request-progress'){

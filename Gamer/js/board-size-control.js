@@ -152,10 +152,8 @@
     if(restoreFocus !== false && anchor && typeof anchor.focus === 'function') anchor.focus();
   }
 
-  let lastDesktopViewport;
   function applySize(forceCompactDecision){
-    lastDesktopViewport = desktopViewport();
-    const available = lastDesktopViewport && (!!tool || !!activeTool() || roomContext());
+    const available = desktopViewport() && (!!tool || !!activeTool() || roomContext());
     root.classList.toggle('shared-desktop-board',available);
     const manual = available && !automaticSize();
     wrap.hidden = !manual;
@@ -272,11 +270,7 @@
       closePopup(true);
     }
   });
-  window.addEventListener('resize',() => {
-    // In automatic mode only the outer page zoom changes within this breakpoint.
-    if(!tool && automaticSize() && desktopViewport() === lastDesktopViewport) return;
-    scheduleApply(true);
-  },{passive:true});
+  window.addEventListener('resize',() => scheduleApply(true),{passive:true});
   window.addEventListener('orientationchange',() => scheduleApply(true),{passive:true});
   window.addEventListener('popstate',() => scheduleApply(true));
   window.addEventListener('hammerschach:screen-fit-mode',()=>applySize(true));

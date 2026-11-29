@@ -31,9 +31,8 @@
     if(!sourceCount || !roomCount) return;
     const text = sourceCount.textContent || '0';
     if(roomCount.textContent !== text) roomCount.textContent = text;
-    roomCount.toggleAttribute('hidden',sourceCount.hidden);
+    roomCount.hidden = sourceCount.hidden;
     const label = sourceCount.getAttribute('aria-label');
-    if(label && roomCount.getAttribute('aria-label')===label)return;
     if(label) roomCount.setAttribute('aria-label',label);
     else roomCount.removeAttribute('aria-label');
   }
@@ -73,9 +72,9 @@
     const member = !!onlineAuthToken && !!onlineAuthUser;
     const player = onlineRoleCode === 'w' || onlineRoleCode === 'b';
     const pending = room && !confirmation.hidden;
-    navigation.toggleAttribute('hidden',!room || (!member && !player));
-    openButton.toggleAttribute('hidden',!member || defaults.classList.contains('room-draw-response'));
-    defaults.toggleAttribute('hidden',pending);
+    navigation.hidden = !room || (!member && !player);
+    openButton.hidden = !member || defaults.classList.contains('room-draw-response');
+    defaults.hidden = pending;
     navigation.classList.toggle('room-confirming', pending);
     // Hide only the desktop presentation, not the source control: the mobile
     // drawer intentionally delegates clicks to that same source button.
@@ -83,12 +82,10 @@
     syncCount();
 
     // Use the real column positions, including tablet landscape and split view.
-    let stacked = false;
-    if(room){
-      const boardRect = board.getBoundingClientRect();
-      stacked = getComputedStyle(layout).flexDirection === 'column' ||
-        (boardRect.width > 0 && side.getBoundingClientRect().left < boardRect.right - 1);
-    }
+    const boardRect = board.getBoundingClientRect();
+    const sideRect = side.getBoundingClientRect();
+    const stacked = getComputedStyle(layout).flexDirection === 'column' ||
+      (boardRect.width > 0 && sideRect.left < boardRect.right - 1);
     layout.classList.toggle('room-board-aligned', room && !stacked);
     layout.classList.toggle('room-board-stacked', room && stacked);
     if(stacked && room){
@@ -118,16 +115,14 @@
       const rect = board.getBoundingClientRect();
       const offset = Math.max(0, rect.top - column.getBoundingClientRect().top);
       const scale = window.HammerschachScreenFit?.scale || 1;
-      // Keep the sidebar in layout pixels. Fractional paint rounding at each
-      // zoom step must not keep resizing a panel next to the same board.
-      const values = {'--room-board-offset':Math.round(offset/scale)+'px','--room-board-height':board.offsetHeight+'px'};
+      const values = {'--room-board-offset':offset/scale+'px','--room-board-height':rect.height/scale+'px'};
       for(const [name,value] of Object.entries(values)){
         if(side.style.getPropertyValue(name) !== value) side.style.setProperty(name,value);
       }
     }
     const hint = document.getElementById('nextDailyGameHint');
     const next = document.getElementById('nextDailyGameBtn');
-    if(hint && next && next.title !== hint.textContent) next.title = hint.textContent;
+    if(hint && next) next.title = hint.textContent;
   }
   function schedule(){ if(!scheduled) scheduled = requestAnimationFrame(update); }
   const observer = new ResizeObserver(schedule);

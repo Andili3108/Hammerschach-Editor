@@ -21,7 +21,7 @@ window.HammerschachScreenFit = (() => {
     if (parent === window) return;
     try {
       void parent.innerHeight;
-      parent.addEventListener('resize', schedule);
+      parent.addEventListener('resize', onViewportResize);
       return;
     } catch (_) { /* A different origin exposes only the visible intersection. */ }
     if (!window.IntersectionObserver) return;
@@ -103,7 +103,7 @@ window.HammerschachScreenFit = (() => {
         if (!doc?.querySelector('#board, #chessBoard')?.getClientRects().length) continue;
         const controls = '#board, #chessBoard, .board-tools, .board-column .controls, .board-toolbar, #mateMoveBtn, .board-column .clock-card';
         const intrinsic = doc.documentElement.dataset.boardSizeTool;
-        const height = intrinsic === 'player' || intrinsic === 'analyzer'
+        const height = intrinsic === 'player' || intrinsic === 'analyzer' || intrinsic === 'trainer'
           ? layoutHeight(doc, controls) : playAreaHeight(doc, controls, 1);
         designHeight = Math.max(designHeight, height);
       }
@@ -124,6 +124,14 @@ window.HammerschachScreenFit = (() => {
     if (typeof hammerschachScheduleHeightReport === 'function') hammerschachScheduleHeightReport(true);
   }
 
+  // Use the browser's resize notification directly during native window drags.
+  // Content/observer updates still coalesce in the next animation frame.
+  function onViewportResize() {
+    if (!enabled) return;
+    cancelAnimationFrame(frame);
+    update();
+  }
+
   function schedule() {
     if (enabled && !frame) frame = requestAnimationFrame(update);
   }
@@ -136,18 +144,18 @@ window.HammerschachScreenFit = (() => {
       observeHostViewport();
       for (const el of document.querySelectorAll('.shell, .header, .board-column, .board-tools, #boardPlayerTop, #boardPlayerBottom')) observer.observe(el);
       views.observe(root, {attributes:true, attributeFilter:['class']});
-      window.addEventListener('resize', schedule);
+      window.addEventListener('resize', onViewportResize);
       document.addEventListener('load', schedule, true);
       window.addEventListener('hammerschach:board-size-change', schedule);
     } else {
       hostObserver?.disconnect();
       visibleHostHeight = 0;
       if (parent !== window) {
-        try { parent.removeEventListener('resize', schedule); } catch (_) {}
+        try { parent.removeEventListener('resize', onViewportResize); } catch (_) {}
       }
       observer.disconnect();
       views.disconnect();
-      window.removeEventListener('resize', schedule);
+      window.removeEventListener('resize', onViewportResize);
       document.removeEventListener('load', schedule, true);
       window.removeEventListener('hammerschach:board-size-change', schedule);
     }

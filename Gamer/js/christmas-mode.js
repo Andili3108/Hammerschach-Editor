@@ -48,19 +48,20 @@
         return {left:rect.left/scale, right:rect.right/scale, top:rect.top/scale,
           bottom:rect.bottom/scale, width:rect.width/scale, height:rect.height/scale};
       }
-      if (!layer.getClientRects().length) continue;
       const bounds = layoutRect(header);
-      const controls=header.querySelector('.header-icon-actions') || header.querySelector('.color-mode-toggle');
-      const controlBounds=controls && layoutRect(controls);
       const occupied = [...header.querySelectorAll('a,button,img,.status,.online-panel,.mobile-nav-test-status,.mobile-nav-test-brand')]
         .filter(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden')
         .map(layoutRect);
       for (const branch of layer.children) {
-        let found = false;
+        branch.setAttribute('hidden', '');
+        if (!bounds.width || !document.documentElement.classList.contains('member-lobby-view')) continue;
         // Search inward from the corner, keeping clear of the logo, help and settings.
         for (const width of [150, 120, 90, 60]) {
           const height = width * 88 / 240;
           if (height + 8 > bounds.height) continue;
+          let found = false;
+          const controls=header.querySelector('.header-icon-actions') || header.querySelector('.color-mode-toggle');
+          const controlBounds=controls && layoutRect(controls);
           const firstInset=branch.dataset.side==='right' && controlBounds?.width ? Math.max(8,Math.ceil(bounds.right-controlBounds.left+8)) : 8;
           for (let inset = firstInset; inset <= Math.min(240, bounds.width / 3); inset += 8) {
             const left = branch.dataset.side === 'left' ? bounds.left + inset : bounds.right - inset - width;
@@ -68,13 +69,13 @@
             if (left < bounds.left + 4 || left + width > bounds.right - 4) continue;
             if (occupied.some(r => left < r.right + 4 && left + width > r.left - 4 && top < r.bottom + 4 && top + height > r.top - 4)) continue;
             branch.style.cssText = 'top:4px;left:' + (left - bounds.left) + 'px;width:' + width + 'px;height:' + height + 'px;' + (branch.dataset.side === 'right' ? 'transform:scaleX(-1)' : '');
+            branch.removeAttribute('hidden');
             occupied.push({left, right:left + width, top, bottom:top + height});
             found = true;
             break;
           }
           if (found) break;
         }
-        branch.toggleAttribute('hidden', !found);
       }
     }
   }
