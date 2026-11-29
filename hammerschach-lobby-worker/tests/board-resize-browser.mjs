@@ -19,13 +19,14 @@ async function center(square) {
 
 // Read the actual painted center in the outer screenshot. Driver-reported
 // iframe coordinates need not include ancestor CSS zoom.
-async function paintedCenter(page,square){
-  await square.evaluate(el=>{
+async function paintedCenter(page,square,nearRightEdge=false){
+  await square.evaluate((el,nearRightEdge)=>{
     const dot=document.createElement('i');
     dot.dataset.testCenter='';
     dot.style.cssText='position:absolute;left:50%;top:50%;width:6px;height:6px;transform:translate(-50%,-50%);background:rgb(13,241,177);pointer-events:none;z-index:100';
+    if(nearRightEdge)dot.style.left='calc(100% - 5px)';
     el.append(dot);
-  });
+  },nearRightEdge);
   const screenshot=await page.screenshot();
   const point=await page.evaluate(async encoded=>{
     const image=new Image();image.src='data:image/png;base64,'+encoded;await image.decode();
@@ -43,6 +44,51 @@ async function paintedCenter(page,square){
   await square.locator('[data-test-center]').evaluate(el=>el.remove());
   assert.ok(point,'Feldmittelpunkt auf dem sichtbaren Brett');
   return point;
+}
+
+async function checkFooter(page,contentSelector){
+  await page.waitForFunction(selector=>{
+    const content=document.querySelector(selector), footer=document.querySelector('.site-footnote');
+    return footer.offsetWidth>0 && content?.offsetWidth>0 &&
+      footer.getBoundingClientRect().top>=content.getBoundingClientRect().bottom-1;
+  },contentSelector,{timeout:6000});
+  await page.locator('#footerPrivacyOpenBtn').click({timeout:6000});
+  assert.ok(await page.locator('#privacyBackdrop').isVisible());
+  await page.locator('#privacyCloseBtn').click();
+  await page.evaluate(()=>scrollTo(0,0));
+}
+
+async function checkHorizontalBounds(locator,label){
+  await locator.waitFor({state:'visible'});
+  const overflow=await locator.evaluate(element=>{
+    let node=element;
+    let excess=0;
+    while(node){
+      const rect=node.getBoundingClientRect(), doc=node.ownerDocument;
+      let left=0, right=doc.documentElement.clientWidth;
+      for(let ancestor=node.parentElement;ancestor;ancestor=ancestor.parentElement){
+        const style=getComputedStyle(ancestor);
+        if(style.display==='contents'||!['clip','hidden','scroll','auto'].includes(style.overflowX))continue;
+        const box=ancestor.getBoundingClientRect();
+        left=Math.max(left,box.left);
+        right=Math.min(right,box.right);
+      }
+      excess=Math.max(excess,left-rect.left,rect.right-right);
+      node=doc.defaultView.frameElement;
+    }
+    return excess;
+  });
+  assert.ok(overflow<=2,label+' um '+overflow+' px abgeschnitten');
+}
+
+async function checkBoardViewWidths(page,selectors){
+  for(const [width,height] of [[390,844],[1024,768],[1440,900],[2560,1440],[1920,1080]]){
+    await page.setViewportSize({width,height});
+    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+    for(const selector of selectors){
+      await checkHorizontalBounds(page.locator(selector),selector+' bei '+width);
+    }
+  }
 }
 
 async function grabAndAim(page, from, to) {
@@ -67,6 +113,14 @@ async function fixture(page,account=andili){
     // Serve only the local fixture. No live accounts, requests or games.
     await page.route('**/*', async route => {
       const url = new URL(route.request().url());
+      if(url.pathname==='/api/reader/archives')return route.fulfill({json:{
+        ok:true, archives:[{id:'unna',name:'Unna Open',file:'UnnaOpen.txt'}]
+      }});
+      if(url.pathname.startsWith('/api/admin/fairplay/games')){
+        const game={roomId:'fairplay-test',whiteName:'Weiß',blackName:'Schwarz',result:'1-0',
+          moves:[{ply:1,side:'w',from:'e2',to:'e4',san:'e4'}]};
+        return route.fulfill({json:url.pathname.endsWith('/games')?{ok:true,games:[game]}:{ok:true,game}});
+      }
       if(url.pathname.startsWith('/api/live-board/')){
         const env={LIVE_BOARD_DISCOVERY:'0',LIVE_BOARD_DEMO:'1',LIVE_BOARD_EVENTS:JSON.stringify([
           {id:'club',title:'Lokaler Test',category:'club',source:{type:'demo'}}])};
@@ -176,9 +230,77 @@ try {
           assert.ok(await dest.locator('img').count(),'Analyzer e2–e4 per Klick');
         }
       }
+      for(const [tool,id] of [['player','player'],['analyzer','analyzer'],['trainer','trainer'],
+        ['schachlabor','schachlabor'],['openings','openings'],['reader','reader'],
+        ['mate-school','mateSchool'],['fairplay','fairplay']]){
+        await page.evaluate(name=>setEmbeddedToolActive(name),tool);
+        const selector='#'+id+'ToolFrame';
+        await page.frameLocator(selector).locator('body').waitFor({state:'attached'});
+        if(tool==='reader'){
+          const reader=page.frameLocator(selector);
+          await page.setViewportSize({width:1400,height:900});
+          await reader.locator('#archiveStatus.success').waitFor();
+          await reader.locator('#btnGames').click();
+          await page.evaluate(()=>scrollTo(0,0));
+          await reader.locator('#gameListBody button').nth(1).click();
+          await reader.locator('#btnForward').click();
+        }
+        const sideSelectors={player:'.side-panel',analyzer:'.side-panel',trainer:'.sidebar',
+          schachlabor:'.control-column',openings:'.library-card',reader:'.reader-side-panel',
+          'mate-school':'.lesson',fairplay:'.engine-card'};
+        for(const [width,height] of [[1400,900],[1440,900],[1920,1080],[2560,1440],[1280,800],[1100,850],[1024,768],[390,844]]){
+          await page.setViewportSize({width,height});
+          await checkFooter(page,selector);
+          await page.waitForFunction(selector=>{
+            const frame=document.querySelector(selector), doc=frame.contentDocument;
+            const content=doc.querySelector('.analyzer-shell,.player-shell,.trainer-shell,.labor-shell,.openings-app,.reader-shell,.school-shell,.fairplay-app');
+            return content?.offsetHeight && content.getBoundingClientRect().bottom+frame.contentWindow.scrollY
+              <=frame.contentWindow.innerHeight+2;
+          },selector,{timeout:6000});
+          const frame=page.frameLocator(selector);
+          await checkHorizontalBounds(frame.locator(sideSelectors[tool]),tool+' Seitenleiste bei '+width);
+          await checkHorizontalBounds(frame.locator(tool==='fairplay'?'#chessBoard':'#board'),tool+' Brett bei '+width);
+          if(tool==='fairplay'){
+            assert.equal(await frame.locator('#chessBoard > *').count(),64);
+            for(const control of ['#engineDepthSelect','#engineStartBtn','#engineStopBtn','.table-wrap']){
+              await checkHorizontalBounds(frame.locator(control),tool+' '+control+' bei '+width);
+            }
+            await frame.locator('#engineDepthSelect').selectOption('11');
+          }
+          if(tool==='reader'){
+            const reader=page.frameLocator(selector);
+            const tab=reader.locator('#showReaderGameBtn');
+            await reader.locator('#showReaderMovesBtn').click();
+            assert.ok(await reader.locator('#movesPre [data-idx]').count()>1);
+            await tab.scrollIntoViewIfNeeded();
+            await tab.evaluate(el=>el.style.position='relative');
+            const point=await paintedCenter(page,tab,true);
+            await page.mouse.click(point.x,point.y);
+            assert.equal(await tab.getAttribute('aria-selected'),'true','Rechter Rand des Partie-Reiters bei '+width);
+          }
+        }
+        let previousWidth;
+        let previousFrameWidth;
+        for(const width of [1450,1460,1470,1480,1470,1460,1450]){
+          await page.setViewportSize({width,height:1600});
+          await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+          const frameWidth=await page.locator(selector).evaluate(frame=>frame.getBoundingClientRect().width);
+          if(previousWidth!==undefined){
+            assert.ok((width-previousWidth)*(frameWidth-previousFrameWidth)>0,
+              tool+' folgt der Fensterbewegung bei '+width);
+          }
+          previousWidth=width;
+          previousFrameWidth=frameWidth;
+        }
+        console.log(tool,'Brett, rechter Rand, Größenwechsel und Fußzeile geprüft');
+      }
+      await page.setViewportSize({width:1920,height:1080});
       await page.evaluate(()=>HammerschachLiveBoard.open('club'));
       await page.locator('#liveBoardView .lb-event').first().click();
+      await checkBoardViewWidths(page,['.lb-card:last-of-type']);
       await page.locator('.lb-card').first().click();
+      await checkBoardViewWidths(page,['.lb-single .lb-board','.lb-moves-panel']);
+      await checkFooter(page,'#liveBoardView .lb-content');
       const live=page.locator('.lb-single .lb-board');
       const box=await live.boundingBox();
       assert.ok(box && Math.abs(box.width-box.height)<2);
@@ -186,6 +308,11 @@ try {
       await page.evaluate(()=>closeEmbeddedTools());
       await page.locator('#weeklyBoard .square').first().waitFor({state:'attached'});
       assert.equal(await page.locator('#weeklyBoard .square').count(),64);
+      await checkFooter(page,'#weeklyBoard');
+      await checkBoardViewWidths(page,['#weeklyBoard','.corner-news']);
+      await page.evaluate(()=>openThemePicker());
+      await checkBoardViewWidths(page,['#themePreviewBoard','#themePickerApplyBtn']);
+      await page.locator('#themePickerCancelBtn').click();
       await page.evaluate(()=>{window.trialPromotion=showPromotionOverlay('w',{forceChoice:true});});
       await page.locator('#promotionBackdrop [data-piece="N"]').click();
       assert.equal(await page.evaluate(()=>window.trialPromotion),'N');
@@ -196,6 +323,8 @@ try {
       document.getElementById('localNoClock').click();
       document.getElementById('localGameStartBtn').click();
     });
+    await checkFooter(page,'#localGameRoom .local-game-table');
+    await checkBoardViewWidths(page,['#localBoard','#localGameRoom .local-game-table']);
     const board = page.locator('#localBoard');
     const square = name => board.locator('[data-square="' + name + '"]');
     assert.equal(await board.locator('.local-square').count(), 64);
@@ -241,12 +370,18 @@ try {
     });
     const square=(board,x,y)=>page.locator('#'+board+' .square[data-x="'+x+'"][data-y="'+y+'"]');
     await page.evaluate(()=>openVariationBoard());
+    await checkFooter(page,'#variationBoard');
+    await checkBoardViewWidths(page,['#variationBoard','.moves-right']);
     await square('variationBoard',4,6).click();await square('variationBoard',4,4).click();
     assert.equal(await page.evaluate(()=>variationHistory.length),1);
     await page.evaluate(()=>closeVariationBoard());
+    await page.evaluate(()=>{onlineRoleCode='b';openConditionalMoveBoard();});
+    await checkBoardViewWidths(page,['#variationBoard','#conditionalMovePanel','#conditionalMoveSaveBtn']);
+    await page.evaluate(()=>{closeConditionalMoveBoard();onlineRoleCode='w';renderBoard();});
     await square('board',4,6).click();
     assert.ok(await page.locator('#board .legal').count()>0);
     await square('board',4,4).click();
+    await checkBoardViewWidths(page,['#board','.moves-right','#dailyMoveConfirmBtn']);
     assert.equal(await page.evaluate(()=>pendingDailyMove?.move.san),'e4');
     await page.setViewportSize({width:1280,height:850});
     assert.equal(await page.evaluate(()=>pendingDailyMove?.move.san),'e4');
