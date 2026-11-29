@@ -378,6 +378,7 @@
 <script src="../js/gamer-preferences.js?v=20261127-manual-colors-1"></script>
 <link rel="stylesheet" href="../css/gamer-appearance.css?v=20260917-theme-3">
 <script src="../js/board-pinch-zoom.js?v=20261127-screen-fit"></script>
+<script src="../js/tool-frame-height.js?v=20261129-board-footer-1"></script>
 </head>
 <body>
   <main class="openings-app">
@@ -675,7 +676,8 @@
     function writeJson(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch(_){}}
     function setStatus(text,type=''){statusEl.textContent=text;statusEl.className='status'+(type?' '+type:'')}
     function parentMessage(message){try{window.parent.postMessage(message,location.origin==='null'?'*':location.origin)}catch(_){}}
-    function reportHeight(){parentMessage({type:'hammerschach-openings-height',height:Math.ceil(document.documentElement.scrollHeight)})}
+    const reportHeight=installToolFrameHeight(document.querySelector('.openings-app'),
+      height=>parentMessage({type:'hammerschach-openings-height',height}));
     function currentGame(ply){const game=new Game();if(current)for(let i=0;i<Math.min(ply,current.history.length);i++)game.makeMove(current.history[i]);return game}
     function currentShownPly(){return mode==='discover'?viewPly:practicePly}
     function closePopovers(){colorPopover.hidden=true;piecePopover.hidden=true;document.getElementById('colorBtn').setAttribute('aria-expanded','false');document.getElementById('pieceBtn').setAttribute('aria-expanded','false')}
@@ -870,7 +872,7 @@
       if(event.source!==window.parent)return;if(location.origin!=='null'&&event.origin!==location.origin)return;const message=event.data&&typeof event.data==='object'?event.data:{};
       if(message.type==='hammerschach-openings-context'){document.documentElement.classList.toggle('dark-mode',!!message.darkMode);if(typeof message.boardColor==='string'&&message.boardColor)applyBoardColor(message.boardColor,false);if(typeof message.pieceSet==='string'&&message.pieceSet)applyPieceSet(message.pieceSet,false);if(Array.isArray(message.openingCatalog))parentFallbackCatalog=message.openingCatalog;if(pgnLoadSettled&&!openings.length&&parentFallbackCatalog){openings=fallbackFromCatalog(parentFallbackCatalog);finishLibraryLoad('Die PGN-Datei war nicht erreichbar; der integrierte Eröffnungsbestand wird verwendet.')}reportHeight()}
     });
-    if(window.ResizeObserver)new ResizeObserver(reportHeight).observe(document.body);window.addEventListener('load',reportHeight);
+
 
     function finishLibraryLoad(note=''){
       if(!openings.length){setStatus('Keine lesbaren Eröffnungen gefunden.','error');return}
