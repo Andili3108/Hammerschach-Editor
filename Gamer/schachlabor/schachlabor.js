@@ -457,7 +457,8 @@
   function restoreSession(){
     try{const data=JSON.parse(localStorage.getItem(LAB_SESSION_KEY)||'null');if(!data||data.version!==1)return false;suppressSessionSave=true;labSetup=normalizeGameSetup(data.setup);setupGame=parseFen(data.fen,labSetup);orientationWhite=data.orientationWhite!==false;byId('engineColorSelect').value=data.engineColor==='w'?'w':'b';byId('depthSelect').value=String(data.depth||14);byId('multiPvSelect').value=String(data.multiPv||3);byId('autoAnalyzeCheck').checked=!!data.auto;syncSetupDisplay();syncControlsFromGame(setupGame);setMode('setup');suppressSessionSave=false;return true;}catch(_){suppressSessionSave=false;return false;}
   }
-  function reportHeight(){if(window.parent===window)return;window.parent.postMessage({type:'hammerschach-schachlabor-height',height:Math.ceil(document.documentElement.scrollHeight)},location.origin);}
+  const reportHeight=installToolFrameHeight(document.querySelector('.labor-shell'),
+    height=>window.parent.postMessage({type:'hammerschach-schachlabor-height',height},location.origin));
   function applyContext(message){parentReady=true;loggedIn=message.loggedIn===true;document.documentElement.classList.toggle('dark-mode',message.darkMode===true);if(message.boardColor)applyTheme(message.boardColor,false);if(message.pieceSet)applyPieceSet(message.pieceSet,false);loginState.textContent=loggedIn?`Verbunden${message.username?' · '+message.username:''}`:'Bitte im Gamer einloggen';loginState.className='login-state '+(loggedIn?'ready':'error');setEngineBusy(engineBusy);}
 
   for(const rank of [3,6])for(const file of files)epSelect.add(new Option(`${file}${rank}`,`${file}${rank}`));
@@ -488,6 +489,6 @@
       const pending=fairplayRequests.get(String(message.requestId||''));if(!pending)return;clearTimeout(pending.timeout);fairplayRequests.delete(String(message.requestId||''));if(message.ok===false)pending.reject(new Error(message.message||'Fairplay-Prüfung fehlgeschlagen.'));else pending.resolve({allowed:message.allowed===true,message:message.message||''});
     }
   });
-  if(window.parent!==window){window.parent.postMessage({type:'hammerschach-schachlabor-ready'},location.origin);if('ResizeObserver'in window)new ResizeObserver(reportHeight).observe(document.body);window.addEventListener('load',reportHeight);}
+  if(window.parent!==window){window.parent.postMessage({type:'hammerschach-schachlabor-ready'},location.origin);reportHeight();}
   else{loginState.textContent='Bitte über den eingeloggten Gamer öffnen';loginState.className='login-state error';analyzeBtn.disabled=true;byId('trainingBtn').disabled=true;}
 })();
