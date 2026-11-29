@@ -39,7 +39,7 @@
   } catch(_){ }
 </script>
 <!-- Design v11: produktive Hammerschach-Turnierzentrale -->
-  <link rel="stylesheet" href="css/gamer.css?v=20261128-sun-moon" />
+  <link rel="stylesheet" href="css/gamer.css?v=20261129-board-edges" />
 <link rel="stylesheet" href="css/move-notation.css?v=20260917-theme-3">
 <link rel="stylesheet" href="css/my-games-overview.css?v=20260926-header-5">
 <link rel="stylesheet" href="css/member-games.css?v=20260917-theme-3">
@@ -59,8 +59,8 @@
 <link rel="stylesheet" href="css/game-list-view.css?v=20261105-1">
   <link rel="stylesheet" href="css/notice-board.css?v=20261125-nachrichten">
 <link rel="stylesheet" href="css/christmas-mode.css?v=20261127-weihnachten-2">
-<link rel="stylesheet" href="css/screen-fit.css?v=20261129-trainer-resize-2">
-<script defer src="js/screen-fit.js?v=20261129-trainer-resize-2"></script>
+<link rel="stylesheet" href="css/screen-fit.css?v=20261129-board-footer-1">
+<script defer src="js/screen-fit.js?v=20261129-board-footer-1"></script>
 </head>
 <body>
 <div class="app" role="main">
@@ -296,35 +296,51 @@
     </section>
 
     <section id="analyzerToolView" class="analyzer-tool-view" hidden aria-label="Analyzer">
-      <iframe id="analyzerToolFrame" class="analyzer-tool-frame" title="Analyzer" data-src="./Analyzer/?v=20261127-height-1" loading="lazy"></iframe>
+      <div class="board-tool-surface">
+        <iframe id="analyzerToolFrame" class="analyzer-tool-frame" title="Analyzer" data-src="./Analyzer/?v=20261129-board-footer-1" loading="lazy"></iframe>
+      </div>
     </section>
 
     <section id="playerToolView" class="player-tool-view" hidden aria-label="Player">
-      <iframe id="playerToolFrame" class="player-tool-frame" title="Player" data-src="./Player/?v=20261127-height-1" loading="lazy" scrolling="no"></iframe>
+      <div class="board-tool-surface">
+        <iframe id="playerToolFrame" class="player-tool-frame" title="Player" data-src="./Player/?v=20261129-board-footer-1" loading="lazy" scrolling="no"></iframe>
+      </div>
     </section>
 
     <section id="trainerToolView" class="trainer-tool-view" hidden aria-label="Trainer">
-      <iframe id="trainerToolFrame" class="trainer-tool-frame" title="Trainer" data-src="./Trainer/?v=20261127-board-fit-2" loading="lazy" scrolling="no"></iframe>
+      <div class="board-tool-surface">
+        <iframe id="trainerToolFrame" class="trainer-tool-frame" title="Trainer" data-src="./Trainer/?v=20261127-board-fit-2" loading="lazy" scrolling="no"></iframe>
+      </div>
     </section>
 
     <section id="mateSchoolToolView" class="mate-school-tool-view" hidden aria-label="Mattbilder-Schule">
-      <iframe id="mateSchoolToolFrame" class="mate-school-tool-frame" title="Mattbilder-Schule" data-src="./Mattbilder/?v=20261127-board-fit-2" loading="lazy" scrolling="no"></iframe>
+      <div class="board-tool-surface">
+        <iframe id="mateSchoolToolFrame" class="mate-school-tool-frame" title="Mattbilder-Schule" data-src="./Mattbilder/?v=20261127-board-fit-2" loading="lazy" scrolling="no"></iframe>
+      </div>
     </section>
 
     <section id="schachlaborToolView" class="schachlabor-tool-view" hidden aria-label="Schachlabor">
-      <iframe id="schachlaborToolFrame" class="schachlabor-tool-frame" title="Schachlabor" data-src="./schachlabor/?v=20261127-board-fit-2" loading="lazy"></iframe>
+      <div class="board-tool-surface">
+        <iframe id="schachlaborToolFrame" class="schachlabor-tool-frame" title="Schachlabor" data-src="./schachlabor/?v=20261129-board-footer-1" loading="lazy"></iframe>
+      </div>
     </section>
 
     <section id="openingsToolView" class="openings-tool-view" hidden aria-label="Eröffnungsschule">
-      <iframe id="openingsToolFrame" class="openings-tool-frame" title="Eröffnungsschule" data-src="./Openings/?v=20261127-board-fit-2" loading="lazy"></iframe>
+      <div class="board-tool-surface">
+        <iframe id="openingsToolFrame" class="openings-tool-frame" title="Eröffnungsschule" data-src="./Openings/?v=20261129-board-footer-1" loading="lazy"></iframe>
+      </div>
     </section>
 
     <section id="fairplayToolView" class="fairplay-tool-view" hidden aria-label="Fairplay-Prüfung">
-      <iframe id="fairplayToolFrame" class="fairplay-tool-frame" title="Fairplay-Prüfung" data-src="./Fairplay/?v=20261127-board-fit-2" loading="lazy"></iframe>
+      <div class="board-tool-surface">
+        <iframe id="fairplayToolFrame" class="fairplay-tool-frame" title="Fairplay-Prüfung" data-src="./Fairplay/?v=20261129-board-edges" loading="lazy"></iframe>
+      </div>
     </section>
 
     <section id="readerToolView" class="reader-tool-view" hidden aria-label="Partienarchiv">
-      <iframe id="readerToolFrame" class="reader-tool-frame" title="Partienarchiv" data-src="./Reader/?v=20261127-board-fit-2" loading="lazy"></iframe>
+      <div class="board-tool-surface">
+        <iframe id="readerToolFrame" class="reader-tool-frame" title="Partienarchiv" data-src="./Reader/?v=20261127-board-fit-2" loading="lazy"></iframe>
+      </div>
     </section>
 
     <section id="tournamentReportToolView" class="tournament-report-tool-view" hidden aria-label="Schach aktuell">
@@ -2754,14 +2770,14 @@
 <script src="js/game-chat.js?v=20260919-playercard-1"></script>
 <script src="js/game-setup-ui.js?v=20260917-theme-3"></script>
 <script src="js/online-ui-elements.js?v=20261025-bbmm-1"></script>
-<script src="js/header-ui.js?v=20261128-sun-moon"></script>
+<script src="js/header-ui.js?v=20261129-board-footer-1"></script>
 <script src="js/dialog-ui-state.js?v=20261027-daily-reminder-1"></script>
 <script src="js/hammerschach-tv.js?v=20261028-visitor-1"></script>
 <script src="js/league-standings.js?v=20260917-theme-3"></script>
 <script src="Mediathek/catalog.js?v=20260917-theme-3"></script>
 <script src="js/mediathek.js?v=20261021-auto-night-1"></script>
 <script src="js/training-impulses.js?v=20261021-auto-night-1"></script>
-<script src="js/embedded-tools.js?v=20261129-trainer-resize-2"></script>
+<script src="js/embedded-tools.js?v=20261129-board-footer-1"></script>
 <script src="js/member-avatars.js?v=20260917-theme-3"></script>
 <script src="js/lobby-welcome.js?v=20261127-weihnachten-2"></script>
 <script src="js/lobby-chat-unread.js?v=20261011-2"></script>
@@ -2840,11 +2856,11 @@
 <script src="js/live-board.js?v=20261028-liveboard-2"></script>
 <script src="js/tv-liveboards.js?v=20261127-screen-fit"></script>
 <script src="js/local-game-state.js?v=20261024-1"></script>
-<script src="js/local-game.js?v=20261127-screen-fit"></script>
+<script src="js/local-game.js?v=20261129-board-footer-1"></script>
 <script src="js/app-startup.js?v=20261028-visitor-1"></script>
 <script src="js/board-size-control.js?v=20261129-trainer-resize-2"></script>
 <script src="js/mobile-navigation.js?v=20261129-trainer-resize-2"></script>
-<script src="js/room-games-layout.js?v=20261129-trainer-resize-2"></script>
+<script src="js/room-games-layout.js?v=20261129-board-footer-1"></script>
 <script defer src="js/gamer-settings.js?v=20261129-trainer-resize-2"></script>
 <script src="js/hsc08.js?v=20261124-verein-oeffentlich"></script>
 <script src="a/links.js"></script>
