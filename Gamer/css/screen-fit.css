@@ -10,10 +10,10 @@ html.gamer-screen-fit :is([role="dialog"][aria-modal="true"], #gamerSettings) {
 
 /* WebKit can retain the previous inherited zoom inside a loaded tool frame.
    Lay out the tool in its original coordinates and scale its painted surface. */
-html.gamer-screen-fit :is(.player-tool-view, .analyzer-tool-view, .trainer-tool-view) {
+html.gamer-screen-fit .board-tool-surface {
   height: var(--measured-tool-height, 1120px);
 }
-html.gamer-screen-fit :is(.player-tool-frame, .analyzer-tool-frame, .trainer-tool-frame) {
+html.gamer-screen-fit .board-tool-surface > iframe {
   zoom: calc(1 / var(--gamer-screen-scale));
   width: calc(100% / var(--gamer-screen-scale));
   transform: scale(var(--gamer-screen-scale));
