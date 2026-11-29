@@ -64,7 +64,7 @@ window.HammerschachScreenFit = (() => {
     return bottom > top ? (bottom - top) / zoom + 12 : 0;
   }
 
-  // Measure the two auto-height tools before painting/zoom. Feeding their
+  // Measure board layouts before painting/zoom. Feeding their
   // painted coordinates into the next zoom decision can alternate two scales.
   function layoutHeight(doc, selectors) {
     let top = Infinity, bottom = -Infinity;
@@ -102,8 +102,7 @@ window.HammerschachScreenFit = (() => {
         const doc = iframe.contentDocument;
         if (!doc?.querySelector('#board, #chessBoard')?.getClientRects().length) continue;
         const controls = '#board, #chessBoard, .board-tools, .board-column .controls, .board-toolbar, #mateMoveBtn, .board-column .clock-card';
-        const intrinsic = doc.documentElement.dataset.boardSizeTool;
-        const height = intrinsic === 'player' || intrinsic === 'analyzer' || intrinsic === 'trainer'
+        const height = iframe.parentElement.classList.contains('board-tool-surface')
           ? layoutHeight(doc, controls) : playAreaHeight(doc, controls, 1);
         designHeight = Math.max(designHeight, height);
       }

@@ -2,6 +2,11 @@
 
 function updateSiteFootnotePlacement(){
   if(!siteFootnoteEl||!siteFootnoteHome)return;
+  const localRoom=document.getElementById('localGameRoom');
+  if(localRoom && !localRoom.hidden){
+    if(siteFootnoteEl.parentNode!==localRoom)localRoom.appendChild(siteFootnoteEl);
+    return;
+  }
   const liveBoardView=document.getElementById('liveBoardView');
   if(typeof liveBoardToolActive!=='undefined'&&liveBoardToolActive&&liveBoardView){
     if(siteFootnoteEl.parentNode!==liveBoardView)liveBoardView.appendChild(siteFootnoteEl);
@@ -17,6 +22,10 @@ function updateSiteFootnotePlacement(){
   }
   if(analyzerToolActive&&analyzerToolView){
     if(siteFootnoteEl.parentNode!==analyzerToolView)analyzerToolView.appendChild(siteFootnoteEl);
+    return;
+  }
+  if(playerToolActive&&playerToolView){
+    if(siteFootnoteEl.parentNode!==playerToolView)playerToolView.appendChild(siteFootnoteEl);
     return;
   }
   if(trainerToolActive&&trainerToolView){

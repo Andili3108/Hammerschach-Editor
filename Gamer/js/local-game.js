@@ -162,6 +162,7 @@
     closeNewGameDialog({restoreFocus: false});
     room.hidden = false;
     document.documentElement.classList.add('local-game-open');
+    updateSiteFootnotePlacement();
     fixedBottom = 'w';
     resetSession();
     updateOnlineActionButtons();
@@ -193,6 +194,7 @@
     promptAction = null;
     room.hidden = true;
     document.documentElement.classList.remove('local-game-open');
+    updateSiteFootnotePlacement();
     restoreDialogBackground();
     headerActions.hidden = true;
     headerActions.querySelectorAll('button').forEach(button => {button.hidden = true;});

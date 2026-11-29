@@ -90,10 +90,10 @@
     layout.classList.toggle('room-board-stacked', room && stacked);
     if(stacked && room){
       if(navigation.previousElementSibling !== lowerPlayer) lowerPlayer.after(navigation);
-      if(footer && footer.parentElement !== layout) layout.appendChild(footer);
+      if(footer && footer.parentElement === column) layout.appendChild(footer);
     } else {
       if(navigation.parentElement !== side) side.prepend(navigation);
-      if(footer && footer.parentElement !== column) column.appendChild(footer);
+      if(footer && footer.parentElement === layout) column.appendChild(footer);
     }
 
     if(pending && stacked){

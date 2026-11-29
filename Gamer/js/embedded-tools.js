@@ -845,9 +845,10 @@ if(tournamentReportToolFrame)tournamentReportToolFrame.addEventListener('load',(
 });
 // Keep the outer section and its painted frame at the same height when
 // screen-fit isolates the tool's document from the surrounding CSS zoom.
-function setMeasuredToolHeight(frame, requested, maximum) {
+function setMeasuredToolHeight(frame, requested) {
   if (!Number.isFinite(requested) || requested <= 0) return;
-  const height = Math.max(720, Math.min(maximum, requested + 4)) + 'px';
+  const height = Math.max(720, requested + 4) + 'px';
+  if (frame.style.height === height) return;
   frame.style.height = height;
   frame.parentElement.style.setProperty('--measured-tool-height', height);
   hammerschachScheduleHeightReport(true);
@@ -873,7 +874,7 @@ window.addEventListener('message',async event=>{
     }
     if(message.type==='hammerschach-player-height'){
       const requested=Math.ceil(Number(message.height||0));
-      setMeasuredToolHeight(playerToolFrame, requested, 3600);
+      setMeasuredToolHeight(playerToolFrame, requested);
       return;
     }
     return;
@@ -902,10 +903,7 @@ window.addEventListener('message',async event=>{
     }
     if(message.type==='hammerschach-mate-school-height'){
       const requested=Math.ceil(Number(message.height||0));
-      if(Number.isFinite(requested)&&requested>0){
-        mateSchoolToolFrame.style.height=Math.max(720,Math.min(4200,requested+4))+'px';
-        hammerschachScheduleHeightReport(true);
-      }
+      setMeasuredToolHeight(mateSchoolToolFrame, requested);
       return;
     }
     return;
@@ -919,13 +917,7 @@ window.addEventListener('message',async event=>{
     }
     if(message.type==='hammerschach-reader-height'){
       const requested=Math.ceil(Number(message.height||0));
-      if(Number.isFinite(requested)&&requested>0){
-        const height=Math.max(720,Math.min(5200,requested+4))+'px';
-        if(readerToolFrame.style.height!==height){
-          readerToolFrame.style.height=height;
-          hammerschachScheduleHeightReport(true);
-        }
-      }
+      setMeasuredToolHeight(readerToolFrame, requested);
       return;
     }
     if(message.type==='hammerschach-reader-request-archives'){
@@ -1024,10 +1016,7 @@ window.addEventListener('message',async event=>{
     }
     if(message.type==='hammerschach-schachlabor-height'){
       const requested=Math.ceil(Number(message.height||0));
-      if(Number.isFinite(requested)&&requested>0){
-        schachlaborToolFrame.style.height=Math.max(720,Math.min(4600,requested+4))+'px';
-        hammerschachScheduleHeightReport(true);
-      }
+      setMeasuredToolHeight(schachlaborToolFrame, requested);
       return;
     }
     if(message.type==='hammerschach-schachlabor-check-position'){
@@ -1065,10 +1054,7 @@ window.addEventListener('message',async event=>{
     }
     if(message.type==='hammerschach-fairplay-height'){
       const requested=Math.ceil(Number(message.height||0));
-      if(Number.isFinite(requested)&&requested>0){
-        fairplayToolFrame.style.height=Math.max(720,Math.min(4200,requested+4))+'px';
-        hammerschachScheduleHeightReport(true);
-      }
+      setMeasuredToolHeight(fairplayToolFrame, requested);
       return;
     }
     if(message.type==='hammerschach-fairplay-request-games'){
@@ -1110,10 +1096,7 @@ window.addEventListener('message',async event=>{
     }
     if(message.type==='hammerschach-openings-height'){
       const requested=Math.ceil(Number(message.height||0));
-      if(Number.isFinite(requested)&&requested>0){
-        openingsToolFrame.style.height=Math.max(720,Math.min(3200,requested+4))+'px';
-        hammerschachScheduleHeightReport(true);
-      }
+      setMeasuredToolHeight(openingsToolFrame, requested);
       return;
     }
     if(message.type==='hammerschach-openings-open-analyzer'){
@@ -1153,7 +1136,7 @@ window.addEventListener('message',async event=>{
     }
     if(message.type==='hammerschach-trainer-height'){
       const requested=Math.ceil(Number(message.height||0));
-      setMeasuredToolHeight(trainerToolFrame, requested, 3200);
+      setMeasuredToolHeight(trainerToolFrame, requested);
       return;
     }
     if(message.type==='hammerschach-trainer-request-progress'){
@@ -1208,7 +1191,7 @@ window.addEventListener('message',async event=>{
   }
   if(message.type==='hammerschach-analyzer-height'){
     const requested=Math.ceil(Number(message.height||0));
-    setMeasuredToolHeight(analyzerToolFrame, requested, 3200);
+    setMeasuredToolHeight(analyzerToolFrame, requested);
     return;
   }
   if(message.type==='hammerschach-analyzer-request-games'){
