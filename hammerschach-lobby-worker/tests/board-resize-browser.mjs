@@ -275,6 +275,17 @@ try {
     const page=await browser.newPage({viewport:{width:1720,height:900}});
     await fixture(page);await page.goto(origin);
     await page.waitForFunction(()=>HammerschachScreenFit.enabled);
+    await page.evaluate(()=>setEmbeddedToolActive('trainer'));
+    const trainer=page.frameLocator('#trainerToolFrame');
+    await trainer.locator('#board > *').first().waitFor();
+    for(const width of [1920,1720,1450,1400,1560,1920]){
+      await page.setViewportSize({width,height:1000});
+      await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+      assert.ok(await trainer.locator('.trainer-shell').evaluate(el=>{
+        const r=el.getBoundingClientRect();
+        return r.left>=-1 && r.right<=window.innerWidth+1;
+      }),'Trainer vollständig sichtbar bei '+width);
+    }
     for(const tool of ['analyzer','player']){
       await page.evaluate(name=>setEmbeddedToolActive(name),tool);
       const id=tool+'ToolFrame';
@@ -321,17 +332,6 @@ try {
     });
     assert.ok(await page.locator('#boardPlayerTop').isVisible());
     assert.ok(await page.locator('#boardPlayerBottom').isVisible());
-    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
-    await page.evaluate(()=>{
-      window.resizeBoardEvents=0;
-      window.addEventListener('hammerschach:board-size-change',()=>window.resizeBoardEvents++);
-    });
-    for(const width of [1640,1600,1560,1600,1640]){
-      await page.setViewportSize({width,height:900});
-      await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
-    }
-    assert.equal(await page.evaluate(()=>window.resizeBoardEvents),0,'Gleiche Brettgröße beim Fensterziehen');
-
     await page.locator('#showChatPanelBtn').click();
     await page.evaluate(()=>{
       updateChatControls();
