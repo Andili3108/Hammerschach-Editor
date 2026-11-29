@@ -112,10 +112,16 @@ try {
       await toggle.check();await toggle.uncheck();
       assert.deepEqual(await page.locator('.shell').boundingBox(),before);
       await toggle.check();
-      for(const scheme of ['light','dark','soft']){
-        await page.locator('#gamerSettings [data-preference="scheme"]').selectOption(scheme);
+      for(const scheme of ['light','soft']){
+        await page.locator('#gamerSettings [data-preference="lightScheme"]').selectOption(scheme);
         assert.equal(await page.locator('html').getAttribute('data-color-scheme'),scheme);
       }
+      await page.locator('#settingsDone').click();
+      const colorMode=page.locator('.color-mode-toggle:visible').first();
+      await colorMode.click();
+      assert.equal(await page.locator('html').getAttribute('data-color-scheme'),'dark');
+      await colorMode.click();
+      await page.locator('#themeToggleBtn').click();
       await page.waitForFunction(()=>document.documentElement.classList.contains('gamer-screen-fit'));
       for(const [width,height,expectedContent] of [
         [1100,900,1100],[1280,900,1100],[1399,900,1100],[1400,900,1100],
@@ -214,6 +220,9 @@ try {
       failures.push(from + '–' + aim + ' anvisiert, ' + from + '–' + other + ' ausgeführt');
     }
     assert.ok(await square(from).locator('img').isVisible(),'Springer bleibt auf seinem Ausgangsfeld');
+    await grabAndAim(page,square(from),square(aim));
+    await page.mouse.up();
+    assert.ok(await square(aim).locator('img').isVisible(),'Zug nach dem Größenwechsel trifft das Zielfeld');
     await page.close();
   }
   {
@@ -312,6 +321,17 @@ try {
     });
     assert.ok(await page.locator('#boardPlayerTop').isVisible());
     assert.ok(await page.locator('#boardPlayerBottom').isVisible());
+    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+    await page.evaluate(()=>{
+      window.resizeBoardEvents=0;
+      window.addEventListener('hammerschach:board-size-change',()=>window.resizeBoardEvents++);
+    });
+    for(const width of [1640,1600,1560,1600,1640]){
+      await page.setViewportSize({width,height:900});
+      await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+    }
+    assert.equal(await page.evaluate(()=>window.resizeBoardEvents),0,'Gleiche Brettgröße beim Fensterziehen');
+
     await page.locator('#showChatPanelBtn').click();
     await page.evaluate(()=>{
       updateChatControls();
