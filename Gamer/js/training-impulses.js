@@ -33,7 +33,9 @@ window.addEventListener('message',async event=>{
   if(message.type==='impulses-scroll-top'){window.scrollTo({top:0,left:0,behavior:'auto'});return;}
   if(message.type==='impulses-height'){
     const height=Number(message.height);
-    if(Number.isFinite(height) && height>0){impulsesToolFrame.style.height=Math.max(720,Math.min(16000,Math.ceil(height)+4))+'px';hammerschachScheduleHeightReport(true);}
+    if(Number.isFinite(height) && height>0){
+      setMeasuredToolHeight(impulsesToolFrame, Math.min(15996, Math.ceil(height)));
+    }
     return;
   }
   if(message.type==='impulses-auth'){
