@@ -6,29 +6,83 @@ html.phone-room-landscape.phone-room-landscape.phone-room-landscape {
   --phone-safe-top:env(safe-area-inset-top,0px);
   --phone-safe-bottom:env(safe-area-inset-bottom,0px);
   --board-size:min(calc(var(--phone-view-height,100dvh) - var(--phone-safe-top) - var(--phone-safe-bottom)),calc(var(--phone-view-width,100vw) - var(--phone-safe-left) - var(--phone-safe-right) - 190px)) !important;
+  /* Let Safari's toolbar move before the board scrolls up with the page. */
+  --phone-toolbar-travel:64px;
+  --phone-sticky-top:calc(var(--phone-view-top,0px) + var(--phone-safe-top));
   overflow-anchor:none;
 }
 html.phone-room-landscape.phone-room-landscape.phone-room-landscape .app {padding:var(--phone-safe-top) var(--phone-safe-right) var(--phone-safe-bottom) var(--phone-safe-left);box-sizing:border-box;}
 html.phone-room-landscape.phone-room-landscape.phone-room-landscape .shell {width:100%;max-width:none;gap:0;}
 html.phone-room-landscape.phone-room-landscape.phone-room-landscape :is(.header,#mobileNavTestHeader) {display:none!important;}
 html.phone-room-landscape.phone-room-landscape.phone-room-landscape .top-layout {flex-direction:column;align-items:stretch;gap:12px;}
-html.phone-room-landscape.phone-room-landscape.phone-room-landscape .top-layout > .board-column {display:grid;grid-template-columns:var(--board-size) minmax(0,1fr);width:100%;flex:none;gap:8px;align-items:start;}
-html.phone-room-landscape.phone-room-landscape.phone-room-landscape .board-column > .board-wrapper {grid-column:1;grid-row:1;width:var(--board-size);height:var(--board-size);}
-html.phone-room-landscape.phone-room-landscape.phone-room-landscape .phone-room-controls {grid-column:2;grid-row:1;min-width:0;display:flex;flex-direction:column;gap:5px;padding:0 4px 0 0;}
-html.phone-room-landscape.phone-room-landscape.phone-room-landscape .phone-room-controls > * {max-width:100%;box-sizing:border-box;}
-html.phone-room-landscape.phone-room-landscape.phone-room-landscape .phone-room-controls .board-player-strip {width:100%;}
-html.phone-room-landscape.phone-room-landscape.phone-room-landscape .phone-room-controls .player-clock-card {display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto auto;gap:2px 4px;padding:4px 6px;min-height:0;}
-html.phone-room-landscape.phone-room-landscape.phone-room-landscape .player-clock-head {grid-column:1;grid-row:1;font-size:0;}
-html.phone-room-landscape.phone-room-landscape.phone-room-landscape .player-clock-name-row {grid-column:2;grid-row:1;min-width:0;}
-html.phone-room-landscape.phone-room-landscape.phone-room-landscape .player-clock-name {font-size:13px;}
-html.phone-room-landscape.phone-room-landscape.phone-room-landscape .player-clock-time {grid-column:3;grid-row:1;font-size:20px;min-width:0;}
-html.phone-room-landscape.phone-room-landscape.phone-room-landscape .player-material-line {grid-column:1/-1;grid-row:2;}
-html.phone-room-landscape.phone-room-landscape.phone-room-landscape .player-info-line {grid-column:1/-1;grid-row:3;font-size:10px;}
-html.phone-room-landscape.phone-room-landscape.phone-room-landscape .head-to-head-line:not([hidden]) {display:flex!important;}
-html.phone-room-landscape.phone-room-landscape.phone-room-landscape .board-tools {width:100%;flex-wrap:wrap;gap:4px;margin:0;}
-html.phone-room-landscape.phone-room-landscape.phone-room-landscape .gamer-board-nav {flex:1 0 100%;width:100%;}
-html.phone-room-landscape.phone-room-landscape.phone-room-landscape .phone-room-controls button {min-height:36px;}
+@media (display-mode:standalone), (display-mode:fullscreen) {
+  html.phone-room-landscape.phone-room-landscape.phone-room-landscape {--phone-toolbar-travel:0px;}
+}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape.hammerschach-native-app {--phone-toolbar-travel:0px;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .top-layout > .board-column {
+  display:grid;
+  grid-template-columns:var(--board-size) minmax(0,1fr);
+  width:100%;
+  min-height:calc(var(--board-size) + var(--phone-toolbar-travel) + var(--phone-view-top,0px));
+  flex:none;
+  gap:8px;
+  align-items:start;
+}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .board-column > :is(.board-wrapper,.phone-room-controls) {
+  position:sticky;
+  top:var(--phone-sticky-top);
+  grid-row:1;
+}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .board-column > .board-wrapper {grid-column:1;width:var(--board-size);height:var(--board-size);}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .phone-room-controls {
+  grid-column:2;
+  min-width:0;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-content:start;
+  gap:6px;
+  padding-inline-end:4px;
+}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .phone-room-controls > * {grid-column:1/-1;max-width:100%;box-sizing:border-box;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .phone-room-controls > .board-player-strip {order:-1;grid-column:auto;width:100%;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .phone-room-controls .player-clock-card {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  grid-template-rows:auto;
+  gap:4px;
+  min-height:0;
+  padding:4px 6px;
+  border-radius:9px;
+  box-shadow:none;
+}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .phone-room-controls .player-clock-card.active {box-shadow:inset 0 0 0 2px rgb(var(--ui-line-rgb) / .42);}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .phone-room-controls :is(.player-clock-name-row,.player-material-line,.player-info-line) {display:none!important;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .phone-room-controls .player-clock-head {grid-column:1;grid-row:1;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .phone-room-controls .player-clock-head .dot {width:10px;height:10px;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .phone-room-controls .player-clock-side {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .phone-room-controls .player-clock-time {
+  grid-column:2;
+  grid-row:1;
+  min-width:0;
+  font-size:clamp(12px,2.1vw,17px);
+  line-height:1.15;
+  text-align:right;
+  white-space:normal;
+}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .phone-room-controls .board-tools {width:100%;flex-wrap:wrap;justify-content:center;gap:6px;margin:0;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .phone-room-controls .board-tools > * {order:0;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .phone-room-controls .gamer-board-nav {
+  order:-1;
+  flex:0 0 100%;
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:6px;
+}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .phone-room-controls .gamer-board-nav-btn {width:100%;min-width:0;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .phone-room-controls .board-tools :is(.icon-btn,.variation-open-btn,.gamer-board-nav-btn) {height:44px;min-height:44px!important;}
 html.phone-room-landscape.phone-room-landscape.phone-room-landscape .phone-room-controls .room-games-navigation {position:static;width:100%;height:auto;margin:0;min-height:0;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .phone-room-controls .room-default-actions {gap:6px;min-height:44px;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .phone-room-controls .room-default-actions > button {min-height:44px!important;}
 html.phone-room-landscape.phone-room-landscape.phone-room-landscape .top-layout > .moves-right {width:100%;flex:none;padding:0;}
 html.phone-room-landscape.phone-room-landscape.phone-room-landscape .top-layout > .moves-right > .side-panel {height:auto;min-height:380px;max-height:none;}
 html.phone-room-landscape.phone-room-landscape.phone-room-landscape .top-layout > .site-footnote {width:100%;max-width:none;}
