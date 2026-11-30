@@ -39,18 +39,17 @@
 
   function positionDialog(){
     const rect = board.getBoundingClientRect();
-    const phone = window.HammerschachPhoneRoom;
-    const viewport = phone?.active ? phone.viewport() : window.visualViewport;
-    const left = viewport?.left ?? viewport?.offsetLeft ?? 0;
-    const top = viewport?.top ?? viewport?.offsetTop ?? 0;
+    const viewport = window.visualViewport;
+    const left = viewport ? viewport.offsetLeft : 0;
+    const top = viewport ? viewport.offsetTop : 0;
     const width = viewport ? viewport.width : window.innerWidth;
     const height = viewport ? viewport.height : window.innerHeight;
     const popupWidth = Math.min(420, Math.max(0, rect.width - 16), width - 24);
     const scale = window.HammerschachScreenFit?.scale || 1;
     dialog.style.width = popupWidth / scale + 'px';
     const halfHeight = (dialog.getBoundingClientRect().height || 80) / 2;
-    const x = phone?.active ? left + width / 2 : Math.max(left + popupWidth / 2 + 12, Math.min(left + width - popupWidth / 2 - 12, rect.left + rect.width / 2));
-    const y = phone?.active ? top + height / 2 : Math.max(top + halfHeight + 12, Math.min(top + height - halfHeight - 12, rect.top + rect.height / 2));
+    const x = Math.max(left + popupWidth / 2 + 12, Math.min(left + width - popupWidth / 2 - 12, rect.left + rect.width / 2));
+    const y = Math.max(top + halfHeight + 12, Math.min(top + height - halfHeight - 12, rect.top + rect.height / 2));
     dialog.style.left = x / scale + 'px';
     dialog.style.top = y / scale + 'px';
   }
@@ -69,8 +68,6 @@
 
   function update(){
     scheduled = 0;
-    const phone = window.HammerschachPhoneRoom?.update() === true;
-    const roomFooter = phone ? document.querySelector('.site-footnote') : footer;
     const room = !!onlineRoomId && !onlineRoomCancelled;
     const member = !!onlineAuthToken && !!onlineAuthUser;
     const player = onlineRoleCode === 'w' || onlineRoleCode === 'b';
@@ -92,13 +89,11 @@
     layout.classList.toggle('room-board-aligned', room && !stacked);
     layout.classList.toggle('room-board-stacked', room && stacked);
     if(stacked && room){
-      if(phone){
-        if(navigation.parentElement !== window.HammerschachPhoneRoom.rail) window.HammerschachPhoneRoom.rail.appendChild(navigation);
-      } else if(navigation.previousElementSibling !== lowerPlayer) lowerPlayer.after(navigation);
-      if(roomFooter && roomFooter.parentElement === column) layout.appendChild(roomFooter);
+      if(navigation.previousElementSibling !== lowerPlayer) lowerPlayer.after(navigation);
+      if(footer && footer.parentElement === column) layout.appendChild(footer);
     } else {
       if(navigation.parentElement !== side) side.prepend(navigation);
-      if(roomFooter && roomFooter.parentElement === layout) column.appendChild(roomFooter);
+      if(footer && footer.parentElement === layout) column.appendChild(footer);
     }
 
     if(pending && stacked){
@@ -106,9 +101,7 @@
       positionDialog();
       if(!dialog.open){
         popupFocus = document.activeElement;
-        const scrollX = window.scrollX, scrollY = window.scrollY;
         dialog.showModal();
-        if(phone) window.scrollTo(scrollX, scrollY);
         // Never focus the committing action automatically.
         dailyMoveCancelBtn.focus({preventScroll:true});
       }
@@ -142,7 +135,6 @@
   if(sourceCount) new MutationObserver(syncCount).observe(sourceCount,{attributes:true,attributeFilter:['hidden','aria-label'],childList:true,subtree:true,characterData:true});
   window.addEventListener('resize',schedule,{passive:true});
   window.addEventListener('orientationchange',schedule,{passive:true});
-  window.addEventListener('hammerschach:phone-viewport', () => { if(dialog.open) positionDialog(); });
   window.addEventListener('pageshow',schedule,{passive:true});
   window.addEventListener('scroll',() => { if(dialog.open) positionDialog(); },{passive:true});
   if(window.visualViewport){
