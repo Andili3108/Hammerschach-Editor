@@ -1,0 +1,41 @@
+/* Scoped to a touch phone in a game room. No persisted size preferences change.
+   Repeated class specificity overrides the existing two-class mobile rules. */
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape {
+  --phone-safe-left:env(safe-area-inset-left,0px);
+  --phone-safe-right:env(safe-area-inset-right,0px);
+  --phone-safe-top:env(safe-area-inset-top,0px);
+  --phone-safe-bottom:env(safe-area-inset-bottom,0px);
+  --board-size:min(calc(var(--phone-view-height,100dvh) - var(--phone-safe-top) - var(--phone-safe-bottom)),calc(var(--phone-view-width,100vw) - var(--phone-safe-left) - var(--phone-safe-right) - 190px)) !important;
+  overflow-anchor:none;
+}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .app {padding:var(--phone-safe-top) var(--phone-safe-right) var(--phone-safe-bottom) var(--phone-safe-left);box-sizing:border-box;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .shell {width:100%;max-width:none;gap:0;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape :is(.header,#mobileNavTestHeader) {display:none!important;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .top-layout {flex-direction:column;align-items:stretch;gap:12px;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .top-layout > .board-column {display:grid;grid-template-columns:var(--board-size) minmax(0,1fr);width:100%;flex:none;gap:8px;align-items:start;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .board-column > .board-wrapper {grid-column:1;grid-row:1;width:var(--board-size);height:var(--board-size);}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .phone-room-controls {grid-column:2;grid-row:1;min-width:0;display:flex;flex-direction:column;gap:5px;padding:0 4px 0 0;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .phone-room-controls > * {max-width:100%;box-sizing:border-box;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .phone-room-controls .board-player-strip {width:100%;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .phone-room-controls .player-clock-card {display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto auto;gap:2px 4px;padding:4px 6px;min-height:0;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .player-clock-head {grid-column:1;grid-row:1;font-size:0;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .player-clock-name-row {grid-column:2;grid-row:1;min-width:0;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .player-clock-name {font-size:13px;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .player-clock-time {grid-column:3;grid-row:1;font-size:20px;min-width:0;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .player-material-line {grid-column:1/-1;grid-row:2;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .player-info-line {grid-column:1/-1;grid-row:3;font-size:10px;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .head-to-head-line:not([hidden]) {display:flex!important;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .board-tools {width:100%;flex-wrap:wrap;gap:4px;margin:0;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .gamer-board-nav {flex:1 0 100%;width:100%;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .phone-room-controls button {min-height:36px;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .phone-room-controls .room-games-navigation {position:static;width:100%;height:auto;margin:0;min-height:0;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .top-layout > .moves-right {width:100%;flex:none;padding:0;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .top-layout > .moves-right > .side-panel {height:auto;min-height:380px;max-height:none;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .top-layout > .site-footnote {width:100%;max-width:none;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape :is(.promo-backdrop,.identity-backdrop,.info-backdrop) {inset:auto;left:var(--phone-view-left);top:var(--phone-view-top);width:var(--phone-view-width);height:var(--phone-view-height);padding:12px max(12px,var(--phone-safe-right)) 12px max(12px,var(--phone-safe-left));box-sizing:border-box;overscroll-behavior:contain;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape :is(.promo-modal,.identity-modal,.info-modal,.daily-games-modal) {box-sizing:border-box;max-height:100%;overflow:auto;overscroll-behavior:contain;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .promo-grid {grid-template-columns:repeat(4,minmax(0,1fr));}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .promo-btn {flex-direction:column;gap:2px;padding:6px;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape .daily-move-dialog {max-height:calc(var(--phone-view-height) - 24px);overscroll-behavior:contain;}
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape:has(#dailyMoveDialog[open],#promotionBackdrop,.identity-backdrop:not([hidden]),.info-backdrop:not([hidden])),
+html.phone-room-landscape.phone-room-landscape.phone-room-landscape:has(#dailyMoveDialog[open],#promotionBackdrop,.identity-backdrop:not([hidden]),.info-backdrop:not([hidden])) body {overflow:hidden;}
