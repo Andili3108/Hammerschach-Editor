@@ -10,11 +10,19 @@ window.HammerschachPhoneRoom = (() => {
   let active = false;
   let frame = 0;
   let footerHome = null;
-  const touch = matchMedia('(hover: none) and (pointer: coarse)');
+  const touch = matchMedia('(any-pointer: coarse)');
+  const landscape = matchMedia('(orientation: landscape)');
+  const iPhone = /iPhone|iPod/i.test(navigator.userAgent) || /^(iPhone|iPod)$/.test(navigator.platform);
+  const iPad = !iPhone && (/iPad/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
   const embedded = window.parent !== window;
   let host = null;
   if (embedded) {
-    try { if (window.frameElement) host = window.parent; } catch (_) { }
+    const parentOrigin = location.ancestorOrigins?.[0] ||
+      (document.referrer && new URL(document.referrer).origin);
+    if (parentOrigin === location.origin) {
+      try { if (window.frameElement) host = window.parent; } catch (_) { }
+    }
   }
   let intersection = null;
   let observer = null;
@@ -32,8 +40,11 @@ window.HammerschachPhoneRoom = (() => {
       return {width: width > 0 ? width : innerWidth, height: height > 0 ? height : innerHeight, left, top};
     }
     if (embedded) {
-      const height = Math.min(innerHeight, screen.width, screen.height);
-      return {width: innerWidth, height: Math.min(height, intersection?.height || height),
+      const shortSide = Math.min(screen.width, screen.height);
+      // WebKit can report desktop screen dimensions inside an iframe.
+      const available = intersection?.height || (shortSide <= 500 ? shortSide : 440);
+      const height = Math.min(innerHeight, available, shortSide <= 500 ? shortSide : Infinity);
+      return {width: innerWidth, height,
         left: intersection?.left || 0, top: intersection?.top || 0};
     }
     return {width: view?.width || innerWidth, height: view?.height || innerHeight,
@@ -58,18 +69,25 @@ window.HammerschachPhoneRoom = (() => {
     return probe;
   }
 
+  function viewportIsLandscape(view, shortSide) {
+    // The visible viewport can shrink around the keyboard while the device is
+    // upright. In that case the layout remains roughly one short side wide.
+    if (view.innerWidth <= view.innerHeight) return false;
+    return Math.abs(view.orientation) === 90 || view.innerWidth > shortSide;
+  }
+
   let probe;
   function update() {
-    const tablet = /iPad/.test(navigator.userAgent) ||
-      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const shortSide = Math.min(screen.width, screen.height);
-    const phone = touch.matches && !tablet && shortSide <= 500;
-    const landscape = host ? host.innerWidth > shortSide && host.innerWidth > host.innerHeight
-      : innerWidth > shortSide && (embedded || innerWidth > innerHeight);
-    const next = phone && landscape &&
-      root.classList.contains('hammerschach-room-view') &&
-      !!onlineRoomId && !onlineRoomCancelled && !root.classList.contains('local-game-open') &&
-      !Array.from(root.classList).some(name => name.endsWith('-tool-active'));
+    // An iPhone can expose MacIntel as its platform. Its explicit phone
+    // identity takes precedence over the desktop-mode iPad heuristic.
+    const phone = iPhone || (!iPad && touch.matches && shortSide <= 500);
+    const hostLandscape = embedded && !host
+      ? (shortSide <= 500 ? innerWidth > shortSide : Math.abs(window.orientation) === 90)
+      : viewportIsLandscape(host || window, shortSide);
+    const next = phone && hostLandscape &&
+      !!onlineRoomId && !onlineRoomCancelled &&
+      !root.matches('.local-game-open,.member-lobby-view,.visitor-start-view,.embedded-area-active');
     if (next !== active) {
       active = next;
       root.classList.toggle('phone-room-landscape', active);
@@ -124,13 +142,22 @@ window.HammerschachPhoneRoom = (() => {
   }
   new MutationObserver(schedule).observe(root, {attributes:true, attributeFilter:['class']});
   window.addEventListener('resize', schedule, {passive:true});
-  window.addEventListener('orientationchange', schedule, {passive:true});
+  window.addEventListener('orientationchange', () => {
+    schedule();
+    // Some WebKit versions update their layout after the rotation event.
+    setTimeout(schedule, 250);
+    setTimeout(schedule, 500);
+  }, {passive:true});
+  window.addEventListener('pageshow', schedule, {passive:true});
   window.visualViewport?.addEventListener('resize', schedule, {passive:true});
   window.visualViewport?.addEventListener('scroll', schedule, {passive:true});
   host?.addEventListener('resize', schedule, {passive:true});
   host?.addEventListener('scroll', schedule, {passive:true});
   host?.visualViewport?.addEventListener('resize', schedule, {passive:true});
   host?.visualViewport?.addEventListener('scroll', schedule, {passive:true});
-  touch.addEventListener('change', schedule);
+  for (const query of [touch, landscape]) {
+    if (query.addEventListener) query.addEventListener('change', schedule);
+    else query.addListener(schedule);
+  }
   return {update, rail, viewport, get active() { return active; }};
 })();
