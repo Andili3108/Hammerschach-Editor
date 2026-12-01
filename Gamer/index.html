@@ -41,7 +41,7 @@
 <!-- Design v11: produktive Hammerschach-Turnierzentrale -->
   <link rel="stylesheet" href="css/gamer.css?v=20261129-board-edges" />
 <link rel="stylesheet" href="css/move-notation.css?v=20260917-theme-3">
-<link rel="stylesheet" href="css/my-games-overview.css?v=20261201-spielraumbreite-1">
+<link rel="stylesheet" href="css/my-games-overview.css?v=20261201-spielerkarten-1">
 <link rel="stylesheet" href="css/member-games.css?v=20260917-theme-3">
 <script defer src="js/move-notation.js?v=20260917-theme-3"></script>
 <link rel="stylesheet" href="css/gamer-settings.css?v=20260917-theme-3">
@@ -2429,10 +2429,12 @@
                 <span class="presence-dot" aria-hidden="true"></span><span class="player-presence-label">Offline</span>
               </span>
             </div>
-            <div id="blackCapturedMaterial" class="player-material-line" hidden></div>
-            <div class="player-info-line">
-              <div id="blackPlayerRating" class="player-rating-line" hidden><span class="player-rating-label">Rating</span><span class="player-rating-value">—</span></div>
-              <div id="blackHeadToHead" class="head-to-head-line" hidden></div>
+            <div class="player-card-details">
+              <div id="blackCapturedMaterial" class="player-material-line" hidden></div>
+              <div class="player-info-line">
+                <div id="blackPlayerRating" class="player-rating-line" hidden><span class="player-rating-label">Rating</span><span class="player-rating-value">—</span></div>
+                <div id="blackHeadToHead" class="head-to-head-line" hidden></div>
+              </div>
             </div>
             <div class="player-clock-time" id="clockB">--:--</div>
           </div>
@@ -2457,10 +2459,12 @@
                 <span class="presence-dot" aria-hidden="true"></span><span class="player-presence-label">Offline</span>
               </span>
             </div>
-            <div id="whiteCapturedMaterial" class="player-material-line" hidden></div>
-            <div class="player-info-line">
-              <div id="whitePlayerRating" class="player-rating-line" hidden><span class="player-rating-label">Rating</span><span class="player-rating-value">—</span></div>
-              <div id="whiteHeadToHead" class="head-to-head-line" hidden></div>
+            <div class="player-card-details">
+              <div id="whiteCapturedMaterial" class="player-material-line" hidden></div>
+              <div class="player-info-line">
+                <div id="whitePlayerRating" class="player-rating-line" hidden><span class="player-rating-label">Rating</span><span class="player-rating-value">—</span></div>
+                <div id="whiteHeadToHead" class="head-to-head-line" hidden></div>
+              </div>
             </div>
             <div class="player-clock-time" id="clockW">--:--</div>
           </div>
@@ -2825,7 +2829,7 @@
 <script src="js/member-games.js?v=20261105-list-1"></script>
 <script src="js/direct-messages.js?v=20260928-request-audit-1"></script>
 <script src="js/game-invitations.js?v=20261005-gamer-brand-1"></script>
-<script src="js/online-sync-state.js?v=20261005-gamer-brand-1"></script>
+<script src="js/online-sync-state.js?v=20261201-spielerkarten-1"></script>
 <script src="js/online-connection.js?v=20260925-partielink-login-2"></script>
 <script src="js/online-game-setup-sync.js?v=20260917-theme-3"></script>
 <script src="js/online-game-lifecycle.js?v=20260917-theme-3"></script>
@@ -2834,7 +2838,7 @@
 <script src="js/move-matching-utils.js?v=20260917-theme-3"></script>
 <script src="js/game-history-state.js?v=20260917-theme-3"></script>
 <script src="js/premove.js?v=20260917-theme-3"></script>
-<script src="js/board-render-status.js?v=20261127-screen-fit"></script>
+<script src="js/board-render-status.js?v=20261201-spielerkarten-1"></script>
 <script src="js/variation-board.js?v=20261008-scroll-1"></script>
 <script src="js/conditional-moves.js?v=20260917-theme-3"></script>
 <script src="js/board-input.js?v=20260917-theme-3"></script>
@@ -2863,7 +2867,7 @@
 <script src="js/app-startup.js?v=20261028-visitor-1"></script>
 <script src="js/board-size-control.js?v=20261129-trainer-resize-2"></script>
 <script src="js/mobile-navigation.js?v=20261129-trainer-resize-2"></script>
-<script src="js/room-games-layout.js?v=20261201-querleiste-1"></script>
+<script src="js/room-games-layout.js?v=20261201-spielerkarten-1"></script>
 <script defer src="js/gamer-settings.js?v=20261129-trainer-resize-2"></script>
 <script src="js/hsc08.js?v=20261124-verein-oeffentlich"></script>
 <script src="a/links.js"></script>
