@@ -62,7 +62,7 @@ try{
     if(!mobile){const handle=await page.locator('#tvLiveBoardWindowTitle').boundingBox();await page.mouse.move(handle.x+50,handle.y+10);await page.mouse.down();await page.mouse.move(handle.x+130,handle.y+40);await page.mouse.up();const after=await shell.boundingBox();assert.ok(after.x>before.x+20,'window drags');}
     else{await page.locator('#tvLiveBoardWindowTitle').focus();await page.keyboard.press('ArrowDown');assert.ok((await shell.boundingBox()).y>=before.y,'keyboard move');}
     const windowBounds=await shell.boundingBox();assert.ok(windowBounds.x>=0&&windowBounds.x+windowBounds.width<=width+1&&windowBounds.y+windowBounds.height<=height+1,'window stays within viewport');
-    await page.screenshot({path:`../../work-tv-${name}.png`});
+    await page.screenshot({path:`/tmp/work-tv-${name}.png`});
     await page.locator('[data-tv-lb="minimize"]').click();assert.equal(await page.locator('#liveBoardView').isVisible(),false);
     const pausedCalls=liveCalls;await page.waitForTimeout(300);assert.equal(liveCalls,pausedCalls);
     await page.locator('[data-tv-lb="minimize"]').click();assert.equal(await page.locator('#liveBoardView .lb-single').isVisible(),true);
@@ -70,6 +70,8 @@ try{
     assert.match(await page.locator('#liveBoardView .lb-event').first().innerText(),/Vereinsabend/);
     await page.locator('[data-tv-lb="close"]').click();assert.equal(await shell.isVisible(),false);
     assert.equal(await page.evaluate(()=>testFrame.src===testSrc&&frameChanges.length===0),true,'minimize, restore and close preserve video');
+    await page.locator('#tvRegieOpen').click();
+    page.on('dialog',dialog=>dialog.accept());
     // Independent switches and drafts survive changing the admin slot and saving.
     await page.evaluate(()=>selectTvAdminSlot('tv1'));await page.locator('#tvLiveBoardsEnabled').uncheck();
     await page.evaluate(()=>selectTvAdminSlot('tv2'));assert.equal(await page.locator('#tvLiveBoardsEnabled').isChecked(),false);
@@ -79,7 +81,7 @@ try{
     await page.locator('#tvLiveBoardsSearch').fill('Gamer Open');await page.locator('#tvLiveBoardsChoices input').check();
     await page.locator('#tvLiveBoardsStart').selectOption('first');
     await page.evaluate(()=>selectTvAdminSlot('tv1'));assert.equal(await page.locator('#tvLiveBoardsEnabled').isChecked(),false);
-    assert.match(await page.locator('#tvLiveBoardsSelected').innerText(),/Gamer Open/);
+    assert.match(await page.locator('#tvLiveBoardsSelected').textContent(),/Gamer Open/);
     await page.evaluate(()=>saveHammerschachTv());assert.equal(config.slots[0].liveBoardsEnabled,false);assert.equal(config.slots[1].liveBoardsEnabled,true);assert.equal(config.slots[1].liveBoardEvents[0].id,'open');
     assert.equal(await page.locator('#tvLiveBoardsOpen').isVisible(),false);
     await page.evaluate(()=>selectHammerschachTvSlot('tv2'));
