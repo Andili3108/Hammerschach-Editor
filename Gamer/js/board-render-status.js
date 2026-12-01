@@ -79,14 +79,26 @@ function renderPlayerMaterial(container,pieces,advantage){
     return;
   }
   const fragment = document.createDocumentFragment();
-  sortedPieces.forEach(piece => {
+  let count = 0;
+  sortedPieces.forEach((piece,index) => {
+    count++;
     const img = document.createElement('img');
     img.className = 'player-material-piece';
+    if(count > 1) img.classList.add('material-repeat');
     img.src = pieceImg[piece];
     img.alt = '';
     img.setAttribute('aria-hidden','true');
     img.draggable = false;
     fragment.appendChild(img);
+    if(sortedPieces[index + 1] !== piece){
+      if(count > 1){
+        const quantity = document.createElement('span');
+        quantity.className = 'material-count';
+        quantity.textContent = '×' + count;
+        fragment.appendChild(quantity);
+      }
+      count = 0;
+    }
   });
   if(advantage > 0){
     const score = document.createElement('span');

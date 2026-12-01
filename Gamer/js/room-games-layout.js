@@ -10,6 +10,7 @@
   const footer = document.querySelector('.site-footnote');
   const landscapeBar = document.getElementById('roomLandscapeBar');
   const touchLandscape = matchMedia('(orientation: landscape) and (pointer: coarse)');
+  const phonePortrait = matchMedia('(pointer:coarse) and (orientation:portrait) and (max-width:520px)');
   const tools = column?.querySelector('.board-tools');
   const arrows = tools?.querySelector('.gamer-board-nav');
   const nextGame = document.getElementById('nextDailyGameBox');
@@ -115,7 +116,8 @@
     }
     placeLandscapeBar(sharedControls);
     if(stacked && room){
-      if(navigation.previousElementSibling !== lowerPlayer) lowerPlayer.after(navigation);
+      const anchor = phonePortrait.matches ? tools : lowerPlayer;
+      if(navigation.previousElementSibling !== anchor) anchor.after(navigation);
       if(footer && footer.parentElement === column) layout.appendChild(footer);
     } else {
       if(navigation.parentElement !== side) side.prepend(navigation);
@@ -159,6 +161,7 @@
     if(element) new MutationObserver(schedule).observe(element,{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true,characterData:true});
   }
   if(sourceCount) new MutationObserver(syncCount).observe(sourceCount,{attributes:true,attributeFilter:['hidden','aria-label'],childList:true,subtree:true,characterData:true});
+  phonePortrait.addEventListener('change',schedule);
   touchLandscape.addEventListener('change',schedule);
   window.addEventListener('resize',schedule,{passive:true});
   window.addEventListener('orientationchange',schedule,{passive:true});
