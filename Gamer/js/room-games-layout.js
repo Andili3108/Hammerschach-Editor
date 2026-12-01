@@ -7,7 +7,13 @@
   const board = document.querySelector('.board-wrapper');
   const lowerPlayer = document.getElementById('boardPlayerBottom');
   const side = document.querySelector('.moves-right');
-  const footer = column && column.querySelector('.site-footnote');
+  const footer = document.querySelector('.site-footnote');
+  const landscapeBar = document.getElementById('roomLandscapeBar');
+  const touchLandscape = matchMedia('(orientation: landscape) and (pointer: coarse)');
+  const tools = column?.querySelector('.board-tools');
+  const arrows = tools?.querySelector('.gamer-board-nav');
+  const nextGame = document.getElementById('nextDailyGameBox');
+  const toolsNext = tools?.nextElementSibling;
   const navigation = document.getElementById('roomGamesNavigation');
   const defaults = document.getElementById('roomDefaultActions');
   const openButton = document.getElementById('roomMyGamesBtn');
@@ -15,7 +21,7 @@
   const roomCount = document.getElementById('roomGamesTurnCount');
   const confirmation = document.getElementById('dailyMoveConfirmation');
   const dialog = document.getElementById('dailyMoveDialog');
-  if(!layout || !column || !board || !lowerPlayer || !side || !navigation || !defaults || !openButton || !confirmation || !dialog) return;
+  if(!layout || !column || !board || !lowerPlayer || !side || !navigation || !defaults || !openButton || !confirmation || !dialog || !landscapeBar || !arrows || !nextGame) return;
 
   openButton.addEventListener('click', () => openDailyGamesDialog(false, {running:true}));
   // Escape means the same as the undo button. Backdrop clicks do nothing;
@@ -66,6 +72,19 @@
     popupFocus = null;
   }
 
+  function placeLandscapeBar(active){
+    if(active === !landscapeBar.hidden) return;
+    if(active){
+      landscapeBar.append(tools, arrows, nextGame);
+    } else {
+      tools.prepend(arrows);
+      column.insertBefore(tools, toolsNext);
+      side.appendChild(nextGame);
+    }
+    landscapeBar.hidden = !active;
+    updateSiteFootnotePlacement();
+  }
+
   function update(){
     scheduled = 0;
     const room = !!onlineRoomId && !onlineRoomCancelled;
@@ -88,6 +107,13 @@
       (boardRect.width > 0 && sideRect.left < boardRect.right - 1);
     layout.classList.toggle('room-board-aligned', room && !stacked);
     layout.classList.toggle('room-board-stacked', room && stacked);
+    const sharedControls = room && !stacked && boardRect.width > 0 && touchLandscape.matches;
+    if(sharedControls){
+      const scale = window.HammerschachScreenFit?.scale || 1;
+      const width = (sideRect.right - boardRect.left) / scale + 'px';
+      if(landscapeBar.style.width !== width) landscapeBar.style.width = width;
+    }
+    placeLandscapeBar(sharedControls);
     if(stacked && room){
       if(navigation.previousElementSibling !== lowerPlayer) lowerPlayer.after(navigation);
       if(footer && footer.parentElement === column) layout.appendChild(footer);
@@ -133,6 +159,7 @@
     if(element) new MutationObserver(schedule).observe(element,{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true,characterData:true});
   }
   if(sourceCount) new MutationObserver(syncCount).observe(sourceCount,{attributes:true,attributeFilter:['hidden','aria-label'],childList:true,subtree:true,characterData:true});
+  touchLandscape.addEventListener('change',schedule);
   window.addEventListener('resize',schedule,{passive:true});
   window.addEventListener('orientationchange',schedule,{passive:true});
   window.addEventListener('pageshow',schedule,{passive:true});

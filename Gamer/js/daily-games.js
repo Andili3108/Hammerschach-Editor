@@ -1081,7 +1081,10 @@ async function refreshNextDailyGameButton(options){
       nextDailyGameBoxEl.hidden = false;
       const count = candidates.length;
       nextDailyGameBtn.disabled = false;
-      nextDailyGameBtn.textContent = count > 1 ? ('➡ Nächste fällige Partie (' + count + ')') : '➡ Nächste fällige Partie';
+      const qualifier = document.createElement('span');
+      qualifier.className = 'next-game-qualifier';
+      qualifier.textContent = 'fällige ';
+      nextDailyGameBtn.replaceChildren('➡ Nächste ', qualifier, 'Partie' + (count > 1 ? ' (' + count + ')' : ''));
       const opponent = cleanDisplayName(nextDailyGameTarget.opponentName) || 'Gegner';
       const deadline = nextDailyGameTarget.deadlineAt ? formatDailyGameDeadline(nextDailyGameTarget.deadlineAt) : '';
       if(nextDailyGameHintEl){

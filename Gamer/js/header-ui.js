@@ -72,6 +72,11 @@ function updateSiteFootnotePlacement(){
     if(siteFootnoteEl.parentNode!==memberLobbyEl)memberLobbyEl.appendChild(siteFootnoteEl);
     return;
   }
+  const landscapeBar = document.getElementById('roomLandscapeBar');
+  if(landscapeBar && !landscapeBar.hidden){
+    if(siteFootnoteEl.parentNode !== landscapeBar) landscapeBar.appendChild(siteFootnoteEl);
+    return;
+  }
   if(siteFootnoteEl.parentNode!==siteFootnoteHome.parent){
     if(siteFootnoteHome.nextSibling&&siteFootnoteHome.nextSibling.parentNode===siteFootnoteHome.parent)siteFootnoteHome.parent.insertBefore(siteFootnoteEl,siteFootnoteHome.nextSibling);else siteFootnoteHome.parent.appendChild(siteFootnoteEl);
   }
