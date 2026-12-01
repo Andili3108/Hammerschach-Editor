@@ -1,3 +1,4 @@
+import {resolveAutoChannel} from './tv-auto-channel.js';
 import { handleSeasonalApi } from './seasonal-design.js';
 import { handleNoticeBoard } from './notice-board.js';
 import { handleHsc08 } from './hsc08.js';
@@ -9247,7 +9248,7 @@ function cleanYoutubeChannelReference(value) {
 }
 
 function normalizeTvMode(value) {
-  return value === 'manual' ? 'manual' : value === 'playlist' ? 'playlist' : 'channel';
+  return value === 'auto-channel' ? 'auto-channel' : value === 'manual' ? 'manual' : value === 'playlist' ? 'playlist' : 'channel';
 }
 
 function tvSlotId(slotNumber) {
@@ -9299,6 +9300,9 @@ function normalizeTvConfig(value, slotNumber = 1) {
     liveBoardEvents:normalizeTvLiveBoardEvents(source.liveBoardEvents),
     liveBoardStart:source.liveBoardStart === 'first' ? 'first' : 'selection',
     mode:normalizeTvMode(source.mode),
+    autoChannel:cleanYoutubeChannelReference(source.autoChannel),
+    autoFilter:cleanTvText(source.autoFilter, 200),
+    autoSort:source.autoSort === 'oldest' ? 'oldest' : 'newest',
     title:cleanedTitle === 'Hammerschach TV' || cleanedTitle === 'Gamer TV' ? 'Gamer-TV' : cleanedTitle,
     eventName:cleanTvText(source.eventName, 120),
     description:cleanTvText(source.description || 'Schach-Livestreams direkt im Gamer.', 600),
@@ -9374,6 +9378,7 @@ async function loadTvConfig(env) {
 
 function validateTvConfigInput(rawInput, config) {
   const input = rawInput && typeof rawInput === 'object' ? rawInput : {};
+  if (config.mode === 'auto-channel' && !config.autoChannel) return {ok:false,status:400,code:'INVALID_AUTO_CHANNEL',message:'Bitte einen gültigen @Handle, eine UC-Kanal-ID oder eine YouTube-Kanaladresse eintragen.'};
   if (config.mode === 'channel' && (input.channelId || input.channelHandle) && !config.channelId) {
     return {ok:false, status:400, code:'INVALID_YOUTUBE_CHANNEL', message:`${config.slotId.toUpperCase()}: Der YouTube-Kanal ist ungültig. Trage den @Kanalnamen, die mit „UC“ beginnende Kanal-ID oder eine passende Kanaladresse ein.`};
   }
@@ -9554,6 +9559,7 @@ async function loadTvStreamCache(env, slotId) {
 
 async function resolveTvStream(env, config, options = {}) {
   const mode = normalizeTvMode(config && config.mode);
+  if (mode === 'auto-channel') return resolveAutoChannel(env, config, {refresh:options.force === true,force:options.force === true});
   if (mode === 'manual') {
     return {
       stream:config.manualVideoId ? {
@@ -9650,7 +9656,7 @@ async function resolveTvStream(env, config, options = {}) {
   }
 }
 
-function tvDto(config, resolved) {
+function tvDto(config, resolved, admin = true) {
   return {
     slotId:config.slotId,
     slotNumber:config.slotNumber,
@@ -9659,6 +9665,10 @@ function tvDto(config, resolved) {
     liveBoardEvents:normalizeTvLiveBoardEvents(config.liveBoardEvents),
     liveBoardStart:config.liveBoardStart === 'first' ? 'first' : 'selection',
     mode:normalizeTvMode(config.mode),
+    autoChannel:config.autoChannel || '',
+    autoFilter:config.autoFilter || '',
+    autoSort:config.autoSort || 'newest',
+    ...(admin && resolved && resolved.autoStatus ? {autoStatus:resolved.autoStatus} : {}),
     title:config.title,
     eventName:config.eventName,
     description:config.description,
@@ -9682,6 +9692,11 @@ async function resolveTvConfigSet(env, configSet, options = {}) {
     : '';
   for (const config of slots) {
     if (config.enabled !== true) {
+      if (config.mode === 'auto-channel') {
+        const cached = await resolveAutoChannel(env, config);
+        resolved.push({...cached,stream:null,message:'Dieser Senderplatz ist momentan ausgeschaltet.'});
+        continue;
+      }
       resolved.push({
         stream:null,
         checkedAt:null,
@@ -9697,9 +9712,9 @@ async function resolveTvConfigSet(env, configSet, options = {}) {
   return resolved;
 }
 
-function tvSetDto(configSet, resolvedSlots) {
+function tvSetDto(configSet, resolvedSlots, admin = true) {
   const configs = configSet && Array.isArray(configSet.slots) ? configSet.slots : normalizeTvConfigSet(null).slots;
-  const slots = configs.map((config, index) => tvDto(config, resolvedSlots && resolvedSlots[index] || null));
+  const slots = configs.map((config, index) => tvDto(config, resolvedSlots && resolvedSlots[index] || null, admin));
   const preferred = slots.find(slot => slot.enabled && slot.stream && slot.stream.status === 'live')
     || slots.find(slot => slot.enabled && slot.stream)
     || slots.find(slot => slot.enabled)
@@ -10846,7 +10861,7 @@ async function handleAuthApi(request, env, url) {
     try {
       const config = await loadTvConfig(env);
       const resolved = await resolveTvConfigSet(env, config);
-      return json({ok:true, tv:tvSetDto(config, resolved)});
+      return json({ok:true, tv:tvSetDto(config, resolved, !!(session && isAdminUser(session.user, env)))});
     } catch (error) {
       console.error('Hammerschach TV load failed', error && error.message ? error.message : String(error || 'unknown'));
       return json({ok:false, code:'HAMMERSCHACH_TV_UNAVAILABLE', message:'Gamer-TV konnte momentan nicht geladen werden.'}, {status:500});
@@ -10881,9 +10896,9 @@ async function handleAuthApi(request, env, url) {
       const resolved = await resolveTvConfigSet(env, config, {forceSlotId:requestedSlotId});
       const dto = tvSetDto(config, resolved);
       const refreshed = dto.slots.find(slot => slot.slotId === requestedSlotId) || dto.slots[0];
-      const refreshedMessage = refreshed && refreshed.stream && refreshed.stream.kind === 'playlist'
+      const refreshedMessage = refreshed && refreshed.autoStatus && refreshed.autoStatus.error || (refreshed && refreshed.stream && refreshed.stream.kind === 'playlist'
         ? refreshed.stream.playlistItemsMessage
-        : refreshed && refreshed.message;
+        : refreshed && refreshed.message);
       return json({ok:true, tv:dto, message:refreshedMessage || `${requestedSlotId.toUpperCase()} wurde aktualisiert.`});
     } catch (error) {
       console.error('Hammerschach TV refresh failed', error && error.message ? error.message : String(error || 'unknown'));
@@ -19864,6 +19879,15 @@ export default {
   },
 
   async scheduled(_event, env, ctx) {
+    if (_event && _event.cron === '*/30 * * * *') {
+      const refresh = (async () => {
+        const config = await loadTvConfig(env);
+        for (const slot of config.slots) if (slot.enabled && slot.mode === 'auto-channel') await resolveAutoChannel(env, slot, {refresh:true,force:true});
+      })().catch(() => console.error('Automatische TV-Kanäle konnten nicht aktualisiert werden.'));
+      if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(refresh);
+      else await refresh;
+      return;
+    }
     if (_event && _event.cron === CORNER_CRON) {
       const news = refreshGamerNews(env).catch(error => console.error('Gamer ticker refresh failed', error.message));
       if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(news);
