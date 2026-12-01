@@ -74,3 +74,42 @@ html.dark-mode .daily-move-dialog{background:var(--ui-surface-alt);color:var(--u
 /* An incoming draw offer uses the same row and retains the resign action. */
 .room-default-actions.room-draw-response{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1.15fr);gap:6px;}
 .room-default-actions.room-draw-response>.board-action-btn{min-width:0!important;padding:6px!important;white-space:normal!important;line-height:1.15!important;font-size:13px!important;}
+
+/* The online room keeps its two columns. Its shared controls sit beneath both. */
+#roomLandscapeBar:not([hidden]){
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:start;
+  gap:10px;
+  max-width:100%;
+  align-self:center;
+  container-type:inline-size;
+}
+#roomLandscapeBar>.board-tools:not(.daily-move-pending){
+  grid-column:1;
+  justify-content:flex-start;
+  align-items:center;
+  flex-wrap:wrap;
+  padding:0;
+  gap:5px;
+}
+#roomLandscapeBar>.gamer-board-nav{grid-column:2;gap:4px;}
+#roomLandscapeBar .gamer-board-nav-btn{width:44px;height:44px;}
+#roomLandscapeBar>.board-tools.daily-move-pending+.gamer-board-nav{visibility:hidden;}
+#roomLandscapeBar>.next-daily-game-box{
+  grid-column:3;
+  justify-self:end;
+  align-items:flex-end;
+  max-width:100%;
+  padding:0;
+  gap:4px;
+  background:none;
+  border:0;
+}
+#roomLandscapeBar .next-daily-game-btn{width:auto;min-height:44px;}
+#roomLandscapeBar .next-game-qualifier{display:none;}
+#roomLandscapeBar .next-daily-game-hint{text-align:right;}
+#roomLandscapeBar>.site-footnote{grid-column:1 / -1;margin-top:8px;}
+@container (max-width:740px){
+  #roomLandscapeBar #soundToggleBtn{display:none;}
+}
