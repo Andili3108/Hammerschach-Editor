@@ -120,6 +120,10 @@ html.dark-mode .daily-move-dialog{background:var(--ui-surface-alt);color:var(--u
     --board-size:min(calc((var(--phone-page-width) - var(--gap)) * .58),calc(var(--phone-page-width) - var(--gap) - 234px));
     --right-col:calc(var(--phone-page-width) - var(--gap) - var(--board-size));
   }
+  #roomLandscapeBar:not([hidden]){
+    grid-template-columns:minmax(0,1fr) max-content var(--right-col);
+    column-gap:var(--gap);
+  }
   #roomLandscapeBar #soundToggleBtn{display:none;}
   .room-board-aligned .room-default-actions:not(.room-draw-response):has(>#roomMyGamesBtn:not([hidden])):has(>#resignBtn:not([hidden])){
     grid-template-columns:minmax(max-content,1.4fr) minmax(0,1fr);
