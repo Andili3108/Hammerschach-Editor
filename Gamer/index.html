@@ -41,7 +41,7 @@
 <!-- Design v11: produktive Hammerschach-Turnierzentrale -->
   <link rel="stylesheet" href="css/gamer.css?v=20261129-board-edges" />
 <link rel="stylesheet" href="css/move-notation.css?v=20260917-theme-3">
-<link rel="stylesheet" href="css/my-games-overview.css?v=20260926-header-5">
+<link rel="stylesheet" href="css/my-games-overview.css?v=20261201-querleiste-1">
 <link rel="stylesheet" href="css/member-games.css?v=20260917-theme-3">
 <script defer src="js/move-notation.js?v=20260917-theme-3"></script>
 <link rel="stylesheet" href="css/gamer-settings.css?v=20260917-theme-3">
@@ -922,7 +922,7 @@
           <p><strong>Partien als Liste anzeigen:</strong> Das Häkchen steht unter „Darstellung“ im Bereich „Oberfläche“. Ohne Häkchen bleibt die bisherige Brett-Kachelansicht Standard. Mit Häkchen erscheinen laufende eigene und fremde Partien als kompakte Zeilen; beendete Partien und die Partiechronik werden verdichtet. Die Änderung gilt sofort für alle betroffenen Übersichten, auch wenn du sie erst später öffnest. Vorhandene Aktionen wie Partie öffnen, Analyzer, PGN, Gamer-Momente und Reaktionen bleiben erhalten. Die Auswahl wird lokal und bei Anmeldung über die vorhandene Kontosynchronisierung gespeichert. „Standard wiederherstellen“ schaltet die Listenansicht wieder aus. Große Partiebretter und eigenständige Trainings-, Reader- und TV-Ansichten werden dadurch nicht verändert.</p>
           <p><strong>Automatische Bildschirmoptimierung:</strong> Der Schalter steht im Zahnrad unter „Darstellung“ → „Oberfläche“ und ist standardmäßig eingeschaltet. Besucher speichern die Auswahl in diesem Browser, Mitglieder in ihrem Konto. Erst bei einer Fensterbreite über 1400 Pixel kann die gesamte Gamer-Oberfläche größer werden: Die Zielbreite wächst von 1100 Pixel bis höchstens 1540 Pixel bei 1920 Pixel Fensterbreite. Die verfügbare Fensterhöhe und der sichtbare Spielbereich begrenzen die Vergrößerung zusätzlich; die Optimierung verkleinert die Oberfläche nicht. Auf schmaleren Fenstern bleibt die bestehende responsive Darstellung. Voraussetzung für die Vergrößerung ist die entsprechende Zoom-Unterstützung des Browsers. Bei eingeschalteter Optimierung dient die Standard-Brettgröße von 760 Pixel als Grundlage und die freie Größenwahl ist ausgeblendet. Ausschalten stellt die zuvor gewählte Brettgröße wieder her. Fensteränderungen und geöffnete Spiel-/Trainingsbereiche werden berücksichtigt.</p>
           <p><strong>Brettgröße:</strong> Bei ausgeschalteter Bildschirmoptimierung: Auf geeigneten Desktopansichten stehen Standard (760 Pixel), Groß (860 Pixel), Sehr groß (1000 Pixel), ein Regler sowie − und + zur Verfügung. Die Größe gilt für die Gamer- und Trainingsbretter auf diesem Gerät. Bei wenig Platz wird sie automatisch begrenzt; auf Smartphones und Tablets passt sich das Brett automatisch an. Auch bei großer Darstellung bleibt das Zahnrad erreichbar.</p>
-          <p><strong>Werkzeugleiste:</strong> Unter dem Brett bleiben die direkten Spielwerkzeuge. «, ‹, › und » blättern durch die Partie; daneben stehen Brett drehen und der schnelle Ton-Schalter. Im Variantenmodus bedienen Navigation und Drehschaltfläche das Variantenbrett. Brettfarbe, Figuren und Größe findest du zentral im Zahnrad. Eigenständige Trainingsseiten behalten ihre lokalen Auswahlmöglichkeiten.</p>
+          <p><strong>Werkzeugleiste:</strong> Unter dem Brett bleiben die direkten Spielwerkzeuge. «, ‹, › und » blättern durch die Partie; daneben stehen Brett drehen und der schnelle Ton-Schalter. Im zweispaltigen Querformat auf Touchgeräten liegen die Werkzeuge unter beiden Spalten. Rechts führt „Nächste Partie“ zur nächsten fälligen Daily-Partie, sobald eine bereitsteht. Bei wenig Platz findest du die Toneinstellungen über das Zahnrad. Im Variantenmodus bedienen Navigation und Drehschaltfläche das Variantenbrett. Brettfarbe, Figuren und Größe findest du zentral im Zahnrad. Eigenständige Trainingsseiten behalten ihre lokalen Auswahlmöglichkeiten.</p>
           <p><strong>Spielverhalten:</strong> Für Haupt- und Variantenbrett, Analyzer, Trainer und Eröffnungsschule wählst du Antippen, direktes Ziehen oder beides. Diese Zugmethode bleibt auf diesem Gerät gespeichert. Bei „Antippen“ kannst du auf dem Brett durch Wischen scrollen; bei den Optionen mit Ziehen scrollst du außerhalb des Bretts. Zwei-Finger-Zoom bleibt möglich; Reader und Player bleiben scrollbar. Zugbestätigung ist getrennt für Daily und Live einstellbar. Während einer Live-Bestätigung läuft die Uhr weiter. Eine offene Zugvorschau wird durch eine Einstellungsänderung niemals automatisch abgesendet. Bei abgeschalteter Daily-Bestätigung entfällt die Vorschau einschließlich der daran gebundenen Remisaktion.</p>
           <p><strong>Daily-Partien:</strong> Nach einem Zug bleibst du wahlweise bei der aktuellen Partie oder wechselst automatisch zur nächsten Partie, in der du am Zug bist. Der automatische Wechsel erfolgt erst nach der Serverbestätigung des eigenen Zuges. Gibt es keine weitere fällige Partie oder schlägt der Abruf fehl, bleibst du auf der aktuellen Partie. Die Reihenfolge lässt sich nach kürzester Zugfrist oder längster Wartezeit wählen. Die Schaltfläche zum manuellen Wechsel bleibt verfügbar.</p>
           <p><strong>Live-Partien:</strong> Premoves können ein- und ausgeschaltet werden. Beim Ausschalten wird ein vorgemerkter Premove gelöscht. Premoves bleiben auf Live-Partien beschränkt, werden nach dem gegnerischen Zug auf Legalität geprüft und ohne zusätzliche Zugbestätigung ausgeführt. Die automatische Damenumwandlung gilt für Live-Züge und Live-Premoves. Für eine Unterverwandlung schaltest du sie vorher aus; in Daily und in Varianten wird weiterhin nach der Figur gefragt.</p>
@@ -2756,6 +2756,7 @@
         </div>
       </aside>
     </div>
+    <div id="roomLandscapeBar" hidden></div>
   </div>
 </div>
 
@@ -2772,7 +2773,7 @@
 <script src="js/game-chat.js?v=20260919-playercard-1"></script>
 <script src="js/game-setup-ui.js?v=20260917-theme-3"></script>
 <script src="js/online-ui-elements.js?v=20261025-bbmm-1"></script>
-<script src="js/header-ui.js?v=20261129-board-footer-1"></script>
+<script src="js/header-ui.js?v=20261201-querleiste-1"></script>
 <script src="js/dialog-ui-state.js?v=20261027-daily-reminder-1"></script>
 <script src="js/hammerschach-tv.js?v=20261028-visitor-1"></script>
 <script src="js/league-standings.js?v=20260917-theme-3"></script>
@@ -2810,7 +2811,7 @@
 <script src="js/tournament-management.js?v=20261005-gamer-brand-1"></script>
 <script src="js/tournament-series.js?v=20260927-series-3"></script>
 <script src="js/tournament-actions.js?v=20260927-series-3"></script>
-  <script src="js/daily-games.js?v=20261106-offer-delete-1"></script>
+  <script src="js/daily-games.js?v=20261201-querleiste-1"></script>
 <script src="js/my-games-overview.js?v=20261105-list-1"></script>
 <script src="js/open-offers.js?v=20261028-visitor-1"></script>
 <script src="js/public-games.js?v=20260917-theme-3"></script>
@@ -2862,7 +2863,7 @@
 <script src="js/app-startup.js?v=20261028-visitor-1"></script>
 <script src="js/board-size-control.js?v=20261129-trainer-resize-2"></script>
 <script src="js/mobile-navigation.js?v=20261129-trainer-resize-2"></script>
-<script src="js/room-games-layout.js?v=20261129-board-footer-1"></script>
+<script src="js/room-games-layout.js?v=20261201-querleiste-1"></script>
 <script defer src="js/gamer-settings.js?v=20261129-trainer-resize-2"></script>
 <script src="js/hsc08.js?v=20261124-verein-oeffentlich"></script>
 <script src="a/links.js"></script>
