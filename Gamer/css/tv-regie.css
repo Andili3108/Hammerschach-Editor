@@ -1,0 +1,28 @@
+/* Native modal top layer preserves the existing stage/screen-fit dimensions. */
+.tv-stage { position:relative; }
+.tv-regie-access { position:absolute;right:10px;top:8px;z-index:2; }
+#tvRegieOpen { padding:4px 9px;font-size:12px;min-height:28px; }
+#tvAdminDialog { box-sizing:border-box;width:min(760px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);margin:auto;padding:0;border:1px solid var(--ui-line);border-radius:16px;background:var(--ui-surface);color:var(--ui-text);box-shadow:var(--ui-shadow);overflow:auto;overscroll-behavior:contain; }
+#tvAdminDialog::backdrop { background:rgba(0,0,0,.62); }
+#tvAdminDialog .tv-admin-card { margin:0;padding:20px;border:0;background:var(--ui-surface);color:var(--ui-text); }
+#tvAdminDialog .tv-admin-head { display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px; }
+#tvAdminDialog fieldset { min-width:0;border:1px solid var(--ui-line);border-radius:10px;padding:14px;margin:18px 0; }
+#tvAdminDialog legend { color:var(--ui-text);font-weight:700;padding:0 6px; }
+#tvAdminDialog .tv-admin-grid { display:grid;grid-template-columns:1fr 1fr;gap:14px; }
+#tvAdminDialog .tv-field-wide { grid-column:1/-1; }
+#tvAdminDialog .tv-enabled-label { display:flex;margin-top:12px;gap:8px;align-items:center; }
+#tvAdminDialog input:not([type=checkbox]),#tvAdminDialog select,#tvAdminDialog textarea { box-sizing:border-box;width:100%;min-width:0;background:var(--ui-field);color:var(--ui-text);border:1px solid var(--ui-line); }
+#tvAdminDialog label { color:var(--ui-text); }
+#tvAdminDialog .tv-mode-help,#tvAutoStatus { color:var(--ui-muted);font-size:13px;overflow-wrap:anywhere; }
+#tvAutoFields label { display:block;margin:10px 0 5px; }
+#tvAdminDialog [hidden] { display:none!important; }
+#tvAdminDialog :focus-visible { outline:2px solid var(--ui-focus);outline-offset:3px; }
+@media(max-width:600px){
+  #tvAdminDialog .tv-admin-card{padding:14px;}
+  #tvAdminDialog .tv-admin-grid{grid-template-columns:1fr;}
+  #tvAdminDialog input,#tvAdminDialog select,#tvAdminDialog textarea{font-size:16px;}
+  #tvAdminDialog .tv-admin-actions{display:flex;flex-wrap:wrap;gap:8px;}
+  #tvAdminDialog .tv-admin-actions button{flex:1 1 130px;}
+}
+/* Reserve the small admin control's space without changing player dimensions. */
+.tv-stage:has(#tvRegieOpen:not([hidden])) .tv-channel-switcher { margin-right:64px; }
