@@ -309,6 +309,9 @@ function updateAuthUi(){
   window.HammerschachArticleReads?.refreshIdentity();
   const loggedIn = !!(onlineAuthToken && onlineAuthUser);
   const isAdmin = !!(loggedIn && onlineAuthUser.isAdmin === true);
+  const regieButton = document.getElementById('tvRegieOpen');
+  if(regieButton) regieButton.hidden = !isAdmin;
+  if(!isAdmin && document.getElementById('tvAdminDialog')?.open && typeof closeTvRegie === 'function') closeTvRegie(true);
   const canViewTournaments = loggedIn;
   const accountName = loggedIn ? (onlineAuthUser.username || 'aktiv') : '';
   if(authOpenBtn){

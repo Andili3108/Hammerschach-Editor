@@ -16,6 +16,13 @@ let hammerschachTvYoutubePlayer = null;
 let hammerschachTvYoutubePlayerReady = false;
 let hammerschachTvYoutubeApiError = false;
 let hammerschachTvYoutubePlayerGeneration = 0;
+const tvRegieDialog = document.getElementById('tvAdminDialog');
+const tvRegieOpen = document.getElementById('tvRegieOpen');
+const tvRegieSlot = document.getElementById('tvRegieSlot');
+const tvAutoChannel = document.getElementById('tvAutoChannel');
+const tvAutoFilter = document.getElementById('tvAutoFilter');
+const tvAutoSort = document.getElementById('tvAutoSort');
+let tvRegieSaving = false;
 const HAMMERSCHACH_TV_SLOT_IDS = ['tv1','tv2','tv3'];
 const HAMMERSCHACH_TV_SELECTED_SLOT_KEY = 'hammerschachTvSelectedSlot';
 
@@ -106,10 +113,14 @@ function tvModeFields(){
   if(tvChannelIdField) tvChannelIdField.hidden = mode !== 'channel';
   if(tvVideoField) tvVideoField.hidden = mode !== 'manual';
   if(tvPlaylistField) tvPlaylistField.hidden = mode !== 'playlist';
+  document.getElementById('tvAutoFields').hidden = mode !== 'auto-channel';
+  document.getElementById('tvLiveSearchHelp').hidden = mode !== 'channel';
+  document.getElementById('tvLiveBoardsOptions').hidden = !document.getElementById('tvLiveBoardsEnabled').checked;
   if(tvForceRefreshBtn){
-    tvForceRefreshBtn.hidden = mode !== 'channel';
+    tvForceRefreshBtn.hidden = !['channel','auto-channel'].includes(mode);
     tvForceRefreshBtn.textContent = 'YouTube jetzt prüfen';
-    tvForceRefreshBtn.disabled = mode !== 'channel' || !String(tvChannelIdInput && tvChannelIdInput.value || '').trim();
+    tvForceRefreshBtn.disabled = tvRegieSaving || hammerschachTvAdminDirty || !['channel','auto-channel'].includes(mode) || !String(mode === 'auto-channel' ? tvAutoChannel.value : tvChannelIdInput.value).trim();
+    tvForceRefreshBtn.title = hammerschachTvAdminDirty ? 'Bitte Änderungen zuerst speichern.' : 'Gespeicherte Quelle jetzt aktualisieren';
   }
 }
 
@@ -141,6 +152,7 @@ function captureTvAdminForm(){
     slotNumber:tvSlotNumber(slotId),
     enabled:!!(tvEnabledInput && tvEnabledInput.checked),
     mode:tvModeSelect ? tvModeSelect.value : 'channel',
+    autoChannel:tvAutoChannel.value,autoFilter:tvAutoFilter.value,autoSort:tvAutoSort.value,
     title:tvTitleInput ? tvTitleInput.value : '',
     eventName:tvEventInput ? tvEventInput.value : '',
     description:tvDescriptionInput ? tvDescriptionInput.value : '',
@@ -155,6 +167,10 @@ function populateTvAdminForm(tv){
   const slot = tv || tvAdminDraft(hammerschachTvAdminSlotId);
   if(!slot) return;
   if(tvModeSelect) tvModeSelect.value = slot.mode || 'channel';
+  tvAutoChannel.value = slot.autoChannel || '';
+  tvAutoFilter.value = slot.autoFilter || '';
+  tvAutoSort.value = slot.autoSort || 'newest';
+  renderTvAutoStatus();
   if(tvEnabledInput) tvEnabledInput.checked = slot.enabled === true;
   if(tvTitleInput) tvTitleInput.value = gamerTvVisibleTitle(slot.title);
   if(tvEventInput) tvEventInput.value = slot.eventName || '';
@@ -168,25 +184,20 @@ function populateTvAdminForm(tv){
 }
 
 function renderTvAdminSlotTabs(){
-  tvAdminSlotButtons.forEach(button=>{
-    const slotId = String(button.dataset.tvAdminSlot || '').toLowerCase();
-    const draft = tvAdminDraft(slotId);
-    const active = slotId === hammerschachTvAdminSlotId;
-    button.classList.toggle('active',active);
-    button.setAttribute('aria-selected',active?'true':'false');
-    button.disabled = !hammerschachTvSupportsSlots && slotId !== 'tv1';
-    button.title = button.disabled
-      ? 'TV 2 und TV 3 stehen nach der Aktualisierung des Workers zur Verfügung.'
-      : `${slotId.toUpperCase()} bearbeiten`;
-    const state = button.querySelector('.tv-admin-slot-state');
-    if(state) state.textContent = draft.enabled === true ? 'AN' : 'AUS';
-  });
+  for(const option of tvRegieSlot.options){
+    const draft = tvAdminDraft(option.value);
+    option.textContent = option.value.toUpperCase().replace('TV','TV ') + (draft.enabled ? ' – Aktiv' : ' – Inaktiv');
+    option.disabled = !hammerschachTvSupportsSlots && option.value !== 'tv1';
+  }
+  tvRegieSlot.value = hammerschachTvAdminSlotId;
 }
 
 function selectTvAdminSlot(slotId){
   const normalized = String(slotId || '').toLowerCase();
   if(!HAMMERSCHACH_TV_SLOT_IDS.includes(normalized)) return;
   if(!hammerschachTvSupportsSlots && normalized !== 'tv1') return;
+  if(tvRegieSaving) return;
+  if(hammerschachTvAdminDirty && !window.confirm('Ungespeicherte Änderungen sind vorhanden. Sender wechseln und die Änderungen bis zum Speichern behalten?')) {tvRegieSlot.value=hammerschachTvAdminSlotId;return;}
   captureTvAdminForm();
   hammerschachTvAdminSlotId = normalized;
   populateTvAdminForm(tvAdminDraft(normalized));
@@ -204,7 +215,7 @@ function tvPlaylistItems(stream){
     : [];
   const workerItems = stream && Array.isArray(stream.playlistItems) ? stream.playlistItems : [];
   const knownById = new Map(workerItems.map(item=>[String(item && item.videoId || ''),item]));
-  const sourceItems = playerItems.length ? playerItems : workerItems;
+  const sourceItems = stream && stream.kind === 'collection' ? workerItems : playerItems.length ? playerItems : workerItems;
   const seen = new Set();
   return sourceItems
     .map((item,index)=>{
@@ -227,7 +238,7 @@ function tvPlaylistItems(stream){
     })
     .filter(Boolean)
     .sort((a,b)=>a.position-b.position)
-    .slice(0,50);
+    .slice(0,stream && stream.kind === 'collection' ? undefined : 50);
 }
 
 function tvPlaylistSelectionForStream(slotId,stream){
@@ -294,6 +305,7 @@ function ensureHammerschachYoutubePlayerApi(){
 }
 
 function tvStreamPlayerKey(stream){
+  if(stream && stream.kind === 'collection') return `collection:${stream.playlistId}`;
   if(stream && stream.kind === 'playlist' && stream.playlistId) return `playlist:${stream.playlistId}`;
   if(stream && stream.kind === 'video' && stream.videoId) return `video:${stream.videoId}`;
   return '';
@@ -403,7 +415,10 @@ function attachHammerschachYoutubePlayer(){
           if(playerGeneration === hammerschachTvYoutubePlayerGeneration && playerFrame === tvPlayerFrame) syncTvPlaylistFromYoutubePlayer();
         },
         onError:()=>{
-          if(playerGeneration === hammerschachTvYoutubePlayerGeneration && playerFrame === tvPlayerFrame) syncTvPlaylistFromYoutubePlayer();
+          if(playerGeneration === hammerschachTvYoutubePlayerGeneration && playerFrame === tvPlayerFrame){
+            syncTvPlaylistFromYoutubePlayer();
+            if(tvSlotById(hammerschachTvSelectedSlotId)?.stream?.kind === 'collection' && tvPlaylistOpenLabel) tvPlaylistOpenLabel.textContent = 'Video nicht abspielbar – anderes Video wählen';
+          }
         }
       }
     });
@@ -428,7 +443,7 @@ function cueHammerschachTvStream(stream){
       setTimeout(syncTvPlaylistFromYoutubePlayer,1000);
       return true;
     }
-    if(stream.kind === 'video' && stream.videoId){
+    if(['video','collection'].includes(stream.kind) && stream.videoId){
       hammerschachTvYoutubePlayer.cueVideoById({videoId:stream.videoId,startSeconds:0});
       return true;
     }
@@ -437,12 +452,12 @@ function cueHammerschachTvStream(stream){
 }
 
 function renderTvPlaylistToolbar(stream){
-  const playlistMode = !!(stream && stream.kind === 'playlist' && stream.playlistId);
+  const playlistMode = !!(stream && ['playlist','collection'].includes(stream.kind) && stream.playlistId);
   const items = playlistMode ? tvPlaylistItems(stream) : [];
   if(tvPlaylistToolbar) tvPlaylistToolbar.hidden = !playlistMode;
   if(tvPlaylistCount) tvPlaylistCount.textContent = String(items.length);
   if(tvPlaylistOpenLabel) tvPlaylistOpenLabel.textContent = items.length
-    ? 'Videos dieser Playlist'
+    ? (stream.kind === 'collection' ? 'Videos dieses Kanals' : 'Videos dieser Playlist')
     : (hammerschachTvYoutubeApiError ? 'Videoliste nicht erreichbar' : 'Videoliste wird geladen …');
   if(tvPlaylistOpenBtn){
     tvPlaylistOpenBtn.disabled = !items.length;
@@ -507,7 +522,7 @@ function renderTvPlaylistVideoList(data,stream){
     copy.className = 'tv-playlist-video-copy';
     const order = document.createElement('div');
     order.className = 'tv-playlist-video-order';
-    order.textContent = 'Playlist';
+    order.textContent = stream.kind === 'collection' ? `Video ${index+1}` : 'Playlist';
     if(item.liveStatus){
       const live = document.createElement('span');
       live.className = `tv-playlist-live-badge${item.liveStatus==='upcoming'?' upcoming':''}`;
@@ -541,7 +556,7 @@ function renderTvPlaylistVideoList(data,stream){
 function openTvPlaylistPopup(){
   const data = tvSlotById(hammerschachTvSelectedSlotId) || tvSlotById('tv1');
   const stream = data && data.enabled === true ? data.stream : null;
-  if(!tvPlaylistBackdrop || !stream || stream.kind !== 'playlist' || !tvPlaylistItems(stream).length) return;
+  if(!tvPlaylistBackdrop || !stream || !['playlist','collection'].includes(stream.kind) || !tvPlaylistItems(stream).length) return;
   hammerschachTvPlaylistReturnFocus = document.activeElement;
   renderTvPlaylistVideoList(data,stream);
   tvPlaylistBackdrop.hidden = false;
@@ -557,7 +572,12 @@ function selectTvPlaylistVideo(data,stream,item){
   };
   closeTvPlaylistPopup(false);
   if(hammerschachTvYoutubePlayerReady && hammerschachTvYoutubePlayer){
-    try{hammerschachTvYoutubePlayer.playVideoAt(item.position);}catch(_){}
+    try{
+      if(stream.kind === 'collection') hammerschachTvYoutubePlayer.loadVideoById(item.videoId);
+      else hammerschachTvYoutubePlayer.playVideoAt(item.position);
+    }catch(_){}
+  }else if(stream.kind === 'collection' && tvPlayerFrame){
+    tvPlayerFrame.src = tvPlayerSource({kind:'video',videoId:item.videoId});
   }
   if(tvPlayerFrame) tvPlayerFrame.title = `${data.slotId ? data.slotId.toUpperCase() : 'Gamer-TV'} – ${item.title}`;
   renderTvPlaylistToolbar(stream);
@@ -570,7 +590,7 @@ function tvPlayerSource(stream){
   if(stream.kind === 'playlist' && stream.playlistId){
     return `https://www.youtube-nocookie.com/embed?listType=playlist&list=${encodeURIComponent(stream.playlistId)}&rel=0&playsinline=1&enablejsapi=1${origin}`;
   }
-  if(stream.kind === 'video' && stream.videoId){
+  if(['video','collection'].includes(stream.kind) && stream.videoId){
     return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(stream.videoId)}?rel=0&playsinline=1&enablejsapi=1${origin}`;
   }
   return '';
@@ -635,7 +655,7 @@ function renderSelectedTvSlot(){
     ? 'Die TV-Regie hat diesen Senderplatz momentan ausgeschaltet.'
     : (data.message || 'Sobald ein Livestream bereitsteht, erscheint er automatisch an dieser Stelle.');
   renderTvPlaylistToolbar(stream);
-  if(tvPlaylistBackdrop && !tvPlaylistBackdrop.hidden && stream && stream.kind === 'playlist'){
+  if(tvPlaylistBackdrop && !tvPlaylistBackdrop.hidden && stream && ['playlist','collection'].includes(stream.kind)){
     renderTvPlaylistVideoList(data,stream);
   }
   renderTvChannelSwitcher();
@@ -676,7 +696,9 @@ function renderHammerschachTv(tv, options){
   renderSelectedTvSlot();
 
   const isAdmin = !!(onlineAuthUser && onlineAuthUser.isAdmin === true);
+  if(tvRegieOpen) tvRegieOpen.hidden = !isAdmin;
   if(tvAdminCard) tvAdminCard.hidden = !isAdmin;
+  if(!isAdmin && tvRegieDialog.open) closeTvRegie(true);
   if(isAdmin && (!options || options.populateAdmin !== false)){
     if(!hammerschachTvAdminDirty){
       hammerschachTvAdminDrafts = {};
@@ -686,13 +708,7 @@ function renderHammerschachTv(tv, options){
     }
     renderTvAdminSlotTabs();
   }
-  if(tvForceRefreshBtn){
-    const selectedAdminSlot = tvAdminDraft(hammerschachTvAdminSlotId);
-    const autoReady = selectedAdminSlot.automationAvailable === true;
-    tvForceRefreshBtn.title = autoReady
-      ? 'YouTube sofort erneut nach Live- und geplanten Streams durchsuchen.'
-      : 'Für die YouTube-Abfrage muss YOUTUBE_API_KEY als Worker-Secret hinterlegt sein.';
-  }
+  renderTvAutoStatus();
   hammerschachScheduleHeightReport(true);
 }
 
@@ -753,6 +769,7 @@ function tvAdminPayloadSlot(slotId){
     liveBoardEvents:draft.liveBoardEvents || [],
     liveBoardStart:draft.liveBoardStart || 'selection',
     mode:draft.mode || 'channel',
+    autoChannel:draft.autoChannel || '',autoFilter:draft.autoFilter || '',autoSort:draft.autoSort || 'newest',
     title:gamerTvVisibleTitle(draft.title),
     eventName:draft.eventName || '',
     description:draft.description || '',
@@ -766,7 +783,7 @@ function tvAdminPayloadSlot(slotId){
 async function saveHammerschachTv(){
   if(!onlineAuthUser || onlineAuthUser.isAdmin !== true || !tvSaveBtn) return;
   captureTvAdminForm();
-  tvSaveBtn.disabled = true;
+  setTvRegieSaving(true);
   if(tvForceRefreshBtn) tvForceRefreshBtn.disabled = true;
   if(tvAdminStatus){
     tvAdminStatus.textContent = 'TV-Einstellungen werden gespeichert …';
@@ -779,6 +796,7 @@ async function saveHammerschachTv(){
     const data = await authApi('/api/admin/tv',{method:'POST',body:JSON.stringify(payload)});
     hammerschachTvAdminDirty = false;
     renderHammerschachTv(data.tv);
+    closeTvRegie(true);
     if(tvAdminStatus){
       tvAdminStatus.textContent = data.message || 'Gamer-TV wurde gespeichert.';
       tvAdminStatus.className = 'tv-admin-status success';
@@ -789,17 +807,18 @@ async function saveHammerschachTv(){
       tvAdminStatus.className = 'tv-admin-status error';
     }
   }finally{
-    tvSaveBtn.disabled = false;
+    setTvRegieSaving(false);
     tvModeFields();
   }
 }
 
 async function forceHammerschachTvRefresh(){
   if(!onlineAuthUser || onlineAuthUser.isAdmin !== true || !tvForceRefreshBtn) return;
+  if(hammerschachTvAdminDirty || tvRegieSaving) return;
   captureTvAdminForm();
   tvForceRefreshBtn.disabled = true;
   if(tvAdminStatus){
-    tvAdminStatus.textContent = 'YouTube wird nach dem aktuellen Stream durchsucht …';
+    tvAdminStatus.textContent = 'Die gespeicherte YouTube-Quelle wird aktualisiert …';
     tvAdminStatus.className = 'tv-admin-status';
   }
   try{
@@ -807,7 +826,7 @@ async function forceHammerschachTvRefresh(){
     renderHammerschachTv(data.tv,{populateAdmin:false});
     if(tvAdminStatus){
       tvAdminStatus.textContent = data.message || 'Die YouTube-Suche wurde aktualisiert.';
-      tvAdminStatus.className = 'tv-admin-status success';
+      tvAdminStatus.className = tvSlotById(hammerschachTvAdminSlotId)?.autoStatus?.error ? 'tv-admin-status error' : 'tv-admin-status success';
     }
   }catch(error){
     if(tvAdminStatus){
@@ -822,7 +841,7 @@ async function forceHammerschachTvRefresh(){
 }
 
 tvChannelButtons.forEach(button=>button.addEventListener('click',()=>selectHammerschachTvSlot(button.dataset.tvSlot)));
-tvAdminSlotButtons.forEach(button=>button.addEventListener('click',()=>selectTvAdminSlot(button.dataset.tvAdminSlot)));
+tvRegieSlot.addEventListener('change',()=>selectTvAdminSlot(tvRegieSlot.value));
 if(tvPlaylistOpenBtn) tvPlaylistOpenBtn.addEventListener('click',openTvPlaylistPopup);
 if(tvPlaylistTopCloseBtn) tvPlaylistTopCloseBtn.addEventListener('click',()=>closeTvPlaylistPopup());
 if(tvPlaylistCloseBtn) tvPlaylistCloseBtn.addEventListener('click',()=>closeTvPlaylistPopup());
@@ -831,8 +850,48 @@ document.addEventListener('keydown',event=>{
   if(event.key === 'Escape' && tvPlaylistBackdrop && !tvPlaylistBackdrop.hidden) closeTvPlaylistPopup();
 });
 if(tvModeSelect) tvModeSelect.addEventListener('change',()=>{hammerschachTvAdminDirty=true;captureTvAdminForm();tvModeFields();renderTvAdminSlotTabs();});
-[tvEnabledInput,tvTitleInput,tvEventInput,tvChannelNameInput,tvChannelIdInput,tvVideoInput,tvPlaylistInput,tvDescriptionInput].forEach(input=>{
+[tvAutoChannel,tvAutoFilter,tvAutoSort,tvEnabledInput,tvTitleInput,tvEventInput,tvChannelNameInput,tvChannelIdInput,tvVideoInput,tvPlaylistInput,tvDescriptionInput].forEach(input=>{
   if(input) input.addEventListener('input',()=>{hammerschachTvAdminDirty=true;captureTvAdminForm();tvModeFields();renderTvAdminSlotTabs();});
 });
 if(tvSaveBtn) tvSaveBtn.addEventListener('click',saveHammerschachTv);
 if(tvForceRefreshBtn) tvForceRefreshBtn.addEventListener('click',forceHammerschachTvRefresh);
+
+function renderTvAutoStatus(){
+  const status=tvSlotById(hammerschachTvAdminSlotId)?.autoStatus;
+  const date=value=>value?new Date(value).toLocaleString('de-DE'):'noch nicht erfolgt';
+  document.getElementById('tvAutoStatus').textContent=status
+    ? `${status.count} verfügbare Treffer · Letzter Versuch: ${date(status.checkedAt)} · Erfolgreich: ${date(status.successAt)}${status.method?' · '+status.method:''}${status.error?' · '+status.error:''}`
+    : 'Noch kein Abruf für diese gespeicherte Quelle. Änderungen werden erst beim Speichern übernommen.';
+}
+function setTvRegieSaving(saving){
+  tvRegieSaving=saving;
+  tvRegieDialog.querySelectorAll('input,select,textarea,button,fieldset').forEach(el=>{el.disabled=saving;});
+  if(!saving) renderTvAdminSlotTabs();
+}
+async function openTvRegie(){
+  if(!onlineAuthUser?.isAdmin || tvRegieDialog.open) return;
+  if(!hammerschachTvData) await loadHammerschachTv();
+  if(!hammerschachTvData || !onlineAuthUser?.isAdmin || tvRegieDialog.open) return;
+  hammerschachTvAdminDirty=false;
+  hammerschachTvAdminDrafts={};
+  (hammerschachTvData?.slots||[]).forEach(slot=>{hammerschachTvAdminDrafts[slot.slotId]={...slot};});
+  populateTvAdminForm(tvAdminDraft(hammerschachTvAdminSlotId));
+  renderTvAdminSlotTabs();
+  tvAdminStatus.textContent='';
+  tvRegieDialog.showModal();
+  tvRegieSlot.focus();
+}
+function closeTvRegie(force=false){
+  if(!force && (tvRegieSaving || (hammerschachTvAdminDirty && !window.confirm('Ungespeicherte Änderungen verwerfen und die Regie schließen?')))) return;
+  hammerschachTvAdminDirty=false;
+  hammerschachTvAdminDrafts={};
+  tvRegieDialog.close();
+  if(tvRegieOpen && !tvRegieOpen.hidden) tvRegieOpen.focus();
+}
+document.getElementById('tvLiveBoardsEnabled').addEventListener('change',tvModeFields);
+tvRegieOpen.addEventListener('click',openTvRegie);
+document.getElementById('tvRegieClose').addEventListener('click',()=>closeTvRegie());
+document.getElementById('tvRegieCancel').addEventListener('click',()=>closeTvRegie());
+tvRegieDialog.addEventListener('cancel',event=>{event.preventDefault();closeTvRegie();});
+tvRegieDialog.addEventListener('click',event=>{if(event.target===tvRegieDialog){const r=tvRegieDialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)closeTvRegie();}});
+window.addEventListener('beforeunload',event=>{if(hammerschachTvAdminDirty){event.preventDefault();event.returnValue='';}});
