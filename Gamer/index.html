@@ -61,6 +61,7 @@
 <link rel="stylesheet" href="css/christmas-mode.css?v=20261127-weihnachten-2">
 <link rel="stylesheet" href="css/screen-fit.css?v=20261129-board-footer-1">
 <script defer src="js/screen-fit.js?v=20261129-board-footer-1"></script>
+<link rel="stylesheet" href="css/tv-regie.css?v=20261201-1">
 </head>
 <body>
 <div class="app" role="main">
@@ -390,6 +391,7 @@
 
     <section id="tvToolView" class="tv-tool-view" hidden aria-label="Gamer-TV">
       <div class="box tv-stage">
+        <div class="tv-regie-access"><button id="tvRegieOpen" class="button-flat" type="button" aria-haspopup="dialog" aria-controls="tvAdminDialog" hidden>Regie</button></div>
         <div class="tv-content">
           <div class="tv-layout">
             <div id="tvChannelSwitcher" class="tv-channel-switcher" role="tablist" aria-label="Gamer-TV-Sender" hidden>
@@ -429,45 +431,13 @@
             </div>
           </div>
 
+          <dialog id="tvAdminDialog" role="dialog" aria-modal="true" aria-labelledby="tvRegieTitle">
           <div id="tvAdminCard" class="tv-admin-card" hidden>
-            <div class="tv-admin-head">
-              <div>
-                <div class="tv-admin-title">TV-Regie</div>
-                <div class="tv-admin-subtitle">Drei unabhängige Senderplätze. Nur für Andili sichtbar; Änderungen gelten sofort für Besucher und Mitglieder.</div>
-              </div>
-            </div>
-            <div id="tvAdminSlotTabs" class="tv-admin-slot-tabs" role="tablist" aria-label="Senderplatz bearbeiten">
-              <button class="tv-admin-slot-tab active" type="button" role="tab" data-tv-admin-slot="tv1" aria-selected="true">TV 1 <span class="tv-admin-slot-state">AN</span></button>
-              <button class="tv-admin-slot-tab" type="button" role="tab" data-tv-admin-slot="tv2" aria-selected="false">TV 2 <span class="tv-admin-slot-state">AUS</span></button>
-              <button class="tv-admin-slot-tab" type="button" role="tab" data-tv-admin-slot="tv3" aria-selected="false">TV 3 <span class="tv-admin-slot-state">AUS</span></button>
-            </div>
-            <div class="tv-admin-grid">
-              <div class="tv-field">
-                <label for="tvModeSelect">Quelle</label>
-                <select id="tvModeSelect" class="tv-select">
-                  <option value="channel">Automatisch über YouTube-Kanal</option>
-                  <option value="manual">Ein bestimmtes YouTube-Video</option>
-                  <option value="playlist">Eine YouTube-Playlist</option>
-                </select>
-                <div class="tv-mode-help">Für mehrtägige Turniere ist die automatische Kanalsuche vorgesehen.</div>
-              </div>
-              <label class="tv-enabled-label"><input id="tvEnabledInput" type="checkbox" checked> Diesen Senderplatz für Mitglieder einschalten</label>
-              <fieldset class="tv-field tv-field-wide tv-liveboards-admin">
-                <legend>Liveboards für diesen Sender</legend>
-                <label><input id="tvLiveBoardsEnabled" type="checkbox"> „Liveboards öffnen“ anzeigen</label>
-                <p class="tv-mode-help">Ohne Zuordnung öffnet sich die Turnierauswahl. Zuordnungen bleiben beim Ausschalten gespeichert.</p>
-                <details id="tvLiveBoardsPicker">
-                  <summary>Bevorzugte Turniere auswählen (optional)</summary>
-                  <label for="tvLiveBoardsSearch">Turniere suchen</label>
-                  <input id="tvLiveBoardsSearch" class="tv-input" type="search" placeholder="Name des Turniers">
-                  <button id="tvLiveBoardsReload" class="button-flat" type="button">Angebot laden / aktualisieren</button>
-                  <p id="tvLiveBoardsStatus" role="status"></p>
-                  <div id="tvLiveBoardsChoices"></div>
-                </details>
-                <div id="tvLiveBoardsSelected"></div>
-                <label for="tvLiveBoardsStart">Beim Öffnen anzeigen</label>
-                <select id="tvLiveBoardsStart" class="tv-select"><option value="selection">Turnierauswahl</option><option value="first">Erstes bevorzugtes Turnier direkt öffnen</option></select>
-              </fieldset>
+            <div class="tv-admin-head"><strong id="tvRegieTitle">TV-Regie</strong><button id="tvRegieClose" type="button" class="button-flat" aria-label="Regie schließen">✕</button></div>
+            <label for="tvRegieSlot">Senderplatz bearbeiten</label>
+            <select id="tvRegieSlot" class="tv-select"><option value="tv1">TV 1 – Aktiv</option><option value="tv2">TV 2 – Inaktiv</option><option value="tv3">TV 3 – Inaktiv</option></select>
+            <label class="tv-enabled-label"><input id="tvEnabledInput" type="checkbox" role="switch"> Diesen Senderplatz einschalten</label>
+            <fieldset><legend>Sendereinstellungen</legend><div class="tv-admin-grid">
               <div class="tv-field">
                 <label for="tvTitleInput">Seitentitel</label>
                 <input id="tvTitleInput" class="tv-input" type="text" maxlength="90" value="Gamer-TV">
@@ -479,6 +449,22 @@
               <div class="tv-field">
                 <label for="tvChannelNameInput">Angezeigter Kanalname</label>
                 <input id="tvChannelNameInput" class="tv-input" type="text" maxlength="90" placeholder="z. B. FIDE chess">
+              </div>
+              <div class="tv-field tv-field-wide">
+                <label for="tvDescriptionInput">Begleittext</label>
+                <textarea id="tvDescriptionInput" class="tv-textarea" maxlength="600" placeholder="Kurze Beschreibung der Übertragung"></textarea>
+              </div>
+            </div></fieldset>
+            <fieldset><legend>Videoquelle</legend><div class="tv-admin-grid">
+              <div class="tv-field">
+                <label for="tvModeSelect">Quelle</label>
+                <select id="tvModeSelect" class="tv-select">
+                  <option value="channel">Automatische Livestream- und Replay-Suche</option>
+                  <option value="manual">Ein bestimmtes YouTube-Video</option>
+                  <option value="auto-channel">Automatischer YouTube-Kanal</option>
+                  <option value="playlist">Eine YouTube-Playlist</option>
+                </select>
+                <div id="tvLiveSearchHelp" class="tv-mode-help">Livestream-Suche berücksichtigt laufende, geplante und zuletzt beendete Übertragungen.</div>
               </div>
               <div id="tvChannelIdField" class="tv-field">
                 <label for="tvChannelIdInput">YouTube-Kanal</label>
@@ -493,17 +479,40 @@
                 <label for="tvPlaylistInput">YouTube-Playlistadresse oder Playlist-ID</label>
                 <input id="tvPlaylistInput" class="tv-input" type="text" maxlength="240" placeholder="https://www.youtube.com/playlist?list=…">
               </div>
-              <div class="tv-field tv-field-wide">
-                <label for="tvDescriptionInput">Begleittext</label>
-                <textarea id="tvDescriptionInput" class="tv-textarea" maxlength="600" placeholder="Kurze Beschreibung der Übertragung"></textarea>
+              <div id="tvAutoFields" class="tv-field tv-field-wide" hidden>
+                <label for="tvAutoChannel">YouTube-Kanal</label><input id="tvAutoChannel" class="tv-input" maxlength="160" placeholder="@TheBigGreek oder UC-Kanal-ID / Kanal-URL">
+                <label for="tvAutoFilter">Titelfilter (optional)</label><input id="tvAutoFilter" class="tv-input" maxlength="200" placeholder="z. B. Schach-WM 2026">
+                <label for="tvAutoSort">Reihenfolge</label><select id="tvAutoSort" class="tv-select"><option value="newest">Neueste zuerst</option><option value="oldest">Älteste zuerst</option></select>
+                <p class="tv-mode-help">Neue Videos werden etwa alle 30 Minuten gesucht. Groß-/Kleinschreibung im Titelfilter spielt keine Rolle. Bereits gefundene Videos bleiben erhalten. Der erste Abruf erfasst nur die zuletzt von YouTube gelieferten Videos, nicht das vollständige Kanalarchiv. Für @Handles wird die bestehende YouTube-API-Anbindung benötigt.</p>
+                <p id="tvAutoStatus" role="status"></p>
               </div>
-            </div>
+            </div></fieldset>
+              <fieldset class="tv-field tv-field-wide tv-liveboards-admin">
+                <legend>Liveboards für diesen Sender</legend>
+                <label><input id="tvLiveBoardsEnabled" type="checkbox"> „Liveboards öffnen“ anzeigen</label>
+                <p class="tv-mode-help">Ohne Zuordnung öffnet sich die Turnierauswahl. Zuordnungen bleiben beim Ausschalten gespeichert.</p>
+                <div id="tvLiveBoardsOptions">
+                <details id="tvLiveBoardsPicker">
+                  <summary>Bevorzugte Turniere auswählen (optional)</summary>
+                  <label for="tvLiveBoardsSearch">Turniere suchen</label>
+                  <input id="tvLiveBoardsSearch" class="tv-input" type="search" placeholder="Name des Turniers">
+                  <button id="tvLiveBoardsReload" class="button-flat" type="button">Angebot laden / aktualisieren</button>
+                  <p id="tvLiveBoardsStatus" role="status"></p>
+                  <div id="tvLiveBoardsChoices"></div>
+                </details>
+                <div id="tvLiveBoardsSelected"></div>
+                <label for="tvLiveBoardsStart">Beim Öffnen anzeigen</label>
+                <select id="tvLiveBoardsStart" class="tv-select"><option value="selection">Turnierauswahl</option><option value="first">Erstes bevorzugtes Turnier direkt öffnen</option></select>
+                </div>
+              </fieldset>
             <div class="tv-admin-actions">
               <button id="tvForceRefreshBtn" class="button-flat" type="button">YouTube jetzt prüfen</button>
-              <button id="tvSaveBtn" type="button">TV-Einstellungen speichern</button>
+              <button id="tvRegieCancel" class="button-flat" type="button">Abbrechen</button>
+              <button id="tvSaveBtn" type="button">Speichern</button>
             </div>
             <div id="tvAdminStatus" class="tv-admin-status" aria-live="polite"></div>
           </div>
+          </dialog>
         </div>
       </div>
     </section>
@@ -1013,6 +1022,8 @@
           <h4>25. Gamer-TV und Liveboards</h4>
           <p>Unter „Schachwelt“ erreichst du die Liveboards über „Vereinsschach“ und „Turnierschach“. Ist für einen TV-Sender ein Liveboard freigeschaltet, öffnet „Liveboards öffnen“ das Brett neben der Übertragung in einem eigenen verschiebbaren Fenster im Gamer. Du kannst es minimieren und wieder öffnen.</p>
           <p>Über <strong>„📺 Gamer-TV“</strong> direkt rechts neben „Training“ öffnest du ausgewählte Schach-Livestreams innerhalb des Gamers. Die TV-Regie kann bis zu drei parallel laufende Ereignisse als <strong>TV 1</strong>, <strong>TV 2</strong> und <strong>TV 3</strong> bereitstellen. Sind mehrere Sender aktiv, wechselst du unmittelbar oberhalb des Videofensters zwischen ihnen; der zuletzt auf diesem Gerät gewählte Sender wird beim nächsten Öffnen wiederhergestellt. Für jeden Senderplatz kann ein YouTube-Kanal einmalig hinterlegt werden; automatisch angezeigt wird zuerst der laufende Stream, danach die nächste angekündigte Übertragung und andernfalls die zuletzt beendete Übertragung als Replay. Bei einer YouTube-Playlist öffnet <strong>„📋 Videos dieser Playlist“</strong> eine übersichtliche, nummerierte Videoliste mit Vorschaubildern. Ein Klick auf einen Eintrag spielt die gewählte Übertragung direkt in Gamer-TV ab. Die Liste wird ohne zusätzlichen API-Schlüssel unmittelbar aus dem YouTube-Player übernommen. Nicht belegte Senderplätze bleiben ausgeblendet. Ist momentan keine Übertragung vorhanden, zeigt der gewählte Sender eine klare Sendepause statt eines leeren Videofensters.</p>
+          <p><strong>Automatische Videoauswahl:</strong> Ein Sender kann passende Videos eines YouTube-Kanals sammeln. Über <strong>„Videos dieses Kanals“</strong> wählst du einen Beitrag aus. Je nach Sender stehen neue oder ältere Beiträge zuerst. Neue Treffer werden ungefähr alle 30 Minuten ergänzt; dein laufendes Video wird dabei nicht unterbrochen. Bereits gefundene Beiträge bleiben in der Auswahl, auch wenn sie nicht mehr zu den neuesten Uploads gehören. Bei einer vorübergehenden Störung bleibt die letzte verfügbare Auswahl erhalten. YouTube kann einzelne Videos später sperren oder ihre Einbettung einschränken.</p>
+          <p><strong>Für die Administration:</strong> Die kleine Schaltfläche <strong>„Regie“</strong> oben rechts öffnet die Sendereinstellungen. Zuerst TV 1, TV 2 oder TV 3 wählen, dann Sender einschalten, Videoquelle und Liveboards einstellen und speichern. Beim Quellenwechsel bleiben verdeckte Einstellungen erhalten. Für einen automatischen Kanal sind Kanaladresse, UC-Kanal-ID oder @Handle möglich; ein optionaler Titelfilter berücksichtigt Groß-/Kleinschreibung nicht. Handles benötigen die vorhandene YouTube-API-Anbindung. Die erste Suche erfasst nur die zuletzt gelieferten Uploads. Abrufzeit, Treffer und Fehler stehen in der Regie. Ungespeicherte Änderungen werden beim Schließen nicht ohne Rückfrage verworfen.</p>
           <p>Der Stream startet nicht ungefragt mit Ton. Mit <strong>„↩️ Zur Startseite“</strong> beziehungsweise für Mitglieder <strong>„↩️ Zur Lobby“</strong> wird die Wiedergabe beendet und die passende Startansicht ohne Neuladen wiederhergestellt.</p>
 
           <h4>„Verein“-Berichte</h4><p>Im „Verein“-Header öffnet „📰 Berichte“ die Vereinsberichte. „Weiterlesen“ zeigt den vollständigen Text; „Zu den Ergebnissen“ führt zur verknüpften Ligatabelle im Gamer. Die Verwaltung bietet Entwurf, Vorschau und ausdrückliche Veröffentlichung. Entwürfe bleiben geschützt.</p><h4>26. Ergebnisdienst und Partienarchiv</h4>
@@ -2779,7 +2790,7 @@
 <script src="js/online-ui-elements.js?v=20261025-bbmm-1"></script>
 <script src="js/header-ui.js?v=20261201-querleiste-1"></script>
 <script src="js/dialog-ui-state.js?v=20261027-daily-reminder-1"></script>
-<script src="js/hammerschach-tv.js?v=20261028-visitor-1"></script>
+<script src="js/hammerschach-tv.js?v=20261201-regie-1"></script>
 <script src="js/league-standings.js?v=20260917-theme-3"></script>
 <script src="Mediathek/catalog.js?v=20260917-theme-3"></script>
 <script src="js/mediathek.js?v=20261021-auto-night-1"></script>
@@ -2806,7 +2817,7 @@
 <script src="js/account-profile.js?v=20260917-theme-3"></script>
 <script src="js/auth-recovery.js?v=20260918-password-reset-1"></script>
 <script src="js/rating-history.js?v=20260920-profile-1"></script>
-<script src="js/auth-account.js?v=20261028-visitor-1"></script>
+<script src="js/auth-account.js?v=20261201-regie-1"></script>
 <script src="js/tournament-themes.js?v=20260917-theme-3"></script>
 <script src="js/tournament-setup.js?v=20260927-series-3"></script>
 <script src="js/live-tournaments.js?v=20261005-gamer-brand-1"></script>
