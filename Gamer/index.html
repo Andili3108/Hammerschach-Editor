@@ -62,6 +62,7 @@
 <link rel="stylesheet" href="css/screen-fit.css?v=20261129-board-footer-1">
 <script defer src="js/screen-fit.js?v=20261129-board-footer-1"></script>
 <link rel="stylesheet" href="css/tv-regie.css?v=20261201-1">
+<link rel="stylesheet" href="css/rating-rankings.css">
 </head>
 <body>
 <div class="app" role="main">
@@ -85,9 +86,14 @@
         <div class="header-top-row">
           <div class="status header-status" id="status">Willkommen im Hammerschach-Gamer!</div>
           <div class="header-utility-actions header-people-actions" aria-label="Mitglieder, Profil und persönliche Nachrichten">
-            <div id="playerMenu" class="header-member-direct" hidden>
-              <button id="membersOpenBtn" class="button-flat name-action-btn" type="button" aria-haspopup="dialog" aria-controls="membersBackdrop">👥 Mitglieder</button>
+            <div id="playerMenu" class="header-menu" hidden>
+              <button id="playerMenuBtn" class="button-flat header-menu-button" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="playerMenuPopup">👥 Mitglieder ▾</button>
+              <div id="playerMenuPopup" class="header-menu-popup player-menu-popup" role="menu" aria-label="Mitglieder" hidden>
+                <button id="membersOpenBtn" class="header-menu-item" role="menuitem">Mitgliederliste</button>
+                <button id="memberRankBtn" class="header-menu-item" role="menuitem">Rating-Rangliste</button>
+              </div>
             </div>
+            <button id="visitorRankBtn" class="button-flat name-action-btn">🏆 Rangliste</button>
             <button id="profileOpenBtn" class="button-flat name-action-btn header-profile-btn" type="button" hidden>👤 Mein Profil</button>
             <button id="privateMessagesOpenBtn" class="button-flat name-action-btn private-messages-header-btn" type="button" aria-haspopup="dialog" aria-controls="privateMessagesBackdrop" aria-label="Persönliche Nachrichten öffnen" title="Persönliche Nachrichten" hidden><span aria-hidden="true">✉️</span><span class="private-messages-label">Nachrichten</span><span id="privateMessagesUnreadCount" class="private-messages-badge" hidden>0</span></button>
             <div class="header-icon-actions">
@@ -217,7 +223,14 @@
           </section>
           <section id="mobileNavPeopleSection">
             <h2>Personen und Kommunikation</h2>
-            <button class="mobile-nav-test-item" type="button" data-mobile-nav-target="membersOpenBtn"><span>👥</span><strong>Mitglieder</strong></button>
+            <div class="mobile-nav-accordion" data-mobile-nav-accordion-source="playerMenu">
+              <button class="mobile-nav-test-item mobile-nav-accordion-toggle" aria-expanded="false" aria-controls="mobileMemberPanel"><span>👥</span><strong>Mitglieder</strong><i>▾</i></button>
+              <div id="mobileMemberPanel" class="mobile-nav-accordion-panel" hidden>
+                <button class="mobile-nav-test-item" data-mobile-nav-target="membersOpenBtn"><strong>Mitgliederliste</strong></button>
+                <button class="mobile-nav-test-item" data-mobile-nav-target="memberRankBtn"><strong>Rating-Rangliste</strong></button>
+              </div>
+            </div>
+            <button class="mobile-nav-test-item" data-mobile-nav-target="visitorRankBtn"><span>🏆</span><strong>Rangliste</strong></button>
             <button class="mobile-nav-test-item" type="button" data-mobile-nav-target="profileOpenBtn"><span>👤</span><strong>Mein Profil</strong></button>
             <button id="mobileNavMessagesItem" class="mobile-nav-test-item" type="button" data-mobile-nav-target="privateMessagesOpenBtn" hidden><span>✉️</span><strong>Nachrichten</strong><b id="mobileNavMessagesCount" hidden>0</b></button>
           </section>
@@ -877,7 +890,7 @@
           <p>In einem Daily-Spielraum erscheint unter den Brettaktionen die Schaltfläche <strong>„Nächste fällige Partie“</strong>, sobald tatsächlich eine weitere Daily-Partie auf deinen Zug wartet. Sie führt im aktuellen Tab direkt zu dieser Partie; maßgeblich ist die zuerst ablaufende Zugfrist. Gibt es keine weitere fällige Partie, wird der Bereich platzsparend ausgeblendet.</p>
 
           <h4>9. Mitglieder finden, einladen oder eine Partie offen anbieten</h4>
-          <p>Über <strong>„👥 Mitglieder“</strong> im Header öffnest du unabhängig vom Einladungsfenster die Mitgliederliste. Sie ist ausschließlich für eingeloggte Mitglieder sichtbar; Gäste erhalten weder die Namen noch den Aktivitätsstatus der Mitglieder. Die Liste kann nach <strong>Online</strong>, <strong>innerhalb von 24 Stunden</strong> oder <strong>innerhalb von 7 Tagen</strong> gefiltert und nach letzter Aktivität oder Name sortiert werden. Konten mit noch unbestätigter Mailadresse bleiben als grauer Hinweis sichtbar und tragen den Vermerk <strong>„Anmeldung noch nicht abgeschlossen“</strong>. Ihr Profil kann angesehen werden; Einladungen, Nachrichten und Favoritenaktionen sind bis zur Bestätigung deaktiviert. Mit dem Stern am Namen markierst du ein vollständig angemeldetes Mitglied privat als <strong>Lieblingsmitglied</strong>. Favoriten stehen in beiden Sortierungen zuerst und lassen sich über <strong>„Favoriten“</strong> allein anzeigen; andere Mitglieder sehen diese persönliche Auswahl nicht. <strong>„👤 Mein Profil“</strong> steht als eigener Direktbutton neben „Mitglieder“ und führt zur eigenen Accountverwaltung. Über <strong>„Profil“</strong> in der Mitgliederliste öffnest du das Mitgliederprofil mit Profilbild beziehungsweise Buchstaben-Avatar, Mitgliedszeitraum, allen sechs Gamer-Ratings sowie freiwilligen Angaben zu echtem Namen, Schachverein, DWZ und „Über mich“. Die DWZ ist eine ungeprüfte Selbstauskunft. Leere freiwillige Felder werden nicht angezeigt. Am Brett, in der Mitgliederliste, bei Partieangeboten und im Chat öffnet ein Klick oder Antippen des verknüpften Mitgliedernamens das Profil. Mit Maus oder Trackpad erscheint nach kurzem Verweilen eine Spielerkarte mit Profilbild, Aktivitätsstatus, kurzem Profiltext, Verein und Mitgliedsdatum, soweit vorhanden. In Lobby und Mitglieder-Chat zeigt sie die vier klassischen Ratings; bei Freestyle-Partien die beiden Freestyle-Ratings. Die zur Partie passende Wertung ist hervorgehoben. Ohne gewertete Partien steht „Noch ohne Wertung“. Reine Touch-Bedienung öffnet direkt das Profil und keine Vorschau. Gastnamen haben keinen Profilzugang. Die Liste selbst erzeugt noch keinen Spielraum. In der Mitglieder-Lobby öffnet <strong>„Zur Partie einladen“</strong> die Partievorbereitung mit dem ausgewählten Mitglied als festem Empfänger. Während du dich in einem Spielraum befindest, bleibt die Liste zum Nachsehen erreichbar, eine neue Einladung wird jedoch erst wieder in der Lobby vorbereitet.</p>
+          <p>Über <strong>„Mitglieder → Mitgliederliste“</strong> im Header öffnest du unabhängig vom Einladungsfenster die Mitgliederliste. Sie ist ausschließlich für eingeloggte Mitglieder sichtbar; die öffentlichen Ranglisten zeigen nur Spielername, Rang, Rating und Partienzahl. Die Liste kann nach <strong>Online</strong>, <strong>innerhalb von 24 Stunden</strong> oder <strong>innerhalb von 7 Tagen</strong> gefiltert und nach letzter Aktivität oder Name sortiert werden. Konten mit noch unbestätigter Mailadresse bleiben als grauer Hinweis sichtbar und tragen den Vermerk <strong>„Anmeldung noch nicht abgeschlossen“</strong>. Ihr Profil kann angesehen werden; Einladungen, Nachrichten und Favoritenaktionen sind bis zur Bestätigung deaktiviert. Mit dem Stern am Namen markierst du ein vollständig angemeldetes Mitglied privat als <strong>Lieblingsmitglied</strong>. Favoriten stehen in beiden Sortierungen zuerst und lassen sich über <strong>„Favoriten“</strong> allein anzeigen; andere Mitglieder sehen diese persönliche Auswahl nicht. <strong>„👤 Mein Profil“</strong> steht als eigener Direktbutton neben „Mitglieder“ und führt zur eigenen Accountverwaltung. Über <strong>„Profil“</strong> in der Mitgliederliste öffnest du das Mitgliederprofil mit Profilbild beziehungsweise Buchstaben-Avatar, Mitgliedszeitraum, allen sechs Gamer-Ratings sowie freiwilligen Angaben zu echtem Namen, Schachverein, DWZ und „Über mich“. Die DWZ ist eine ungeprüfte Selbstauskunft. Leere freiwillige Felder werden nicht angezeigt. Am Brett, in der Mitgliederliste, bei Partieangeboten und im Chat öffnet ein Klick oder Antippen des verknüpften Mitgliedernamens das Profil. Mit Maus oder Trackpad erscheint nach kurzem Verweilen eine Spielerkarte mit Profilbild, Aktivitätsstatus, kurzem Profiltext, Verein und Mitgliedsdatum, soweit vorhanden. In Lobby und Mitglieder-Chat zeigt sie die vier klassischen Ratings; bei Freestyle-Partien die beiden Freestyle-Ratings. Die zur Partie passende Wertung ist hervorgehoben. Ohne gewertete Partien steht „Noch ohne Wertung“. Reine Touch-Bedienung öffnet direkt das Profil und keine Vorschau. Gastnamen haben keinen Profilzugang. Die Liste selbst erzeugt noch keinen Spielraum. In der Mitglieder-Lobby öffnet <strong>„Zur Partie einladen“</strong> die Partievorbereitung mit dem ausgewählten Mitglied als festem Empfänger. Während du dich in einem Spielraum befindest, bleibt die Liste zum Nachsehen erreichbar, eine neue Einladung wird jedoch erst wieder in der Lobby vorbereitet.</p>
           <p>Bei einer direkten Einladung über die Mitgliederliste legst du zunächst Farbe, Spielmodus, Bedenkzeit und Wertung fest und kannst im selben Fenster eine freiwillige persönliche Nachricht mit bis zu 300 Zeichen ergänzen. Erst <strong>„Einladung senden“</strong> erstellt den privaten Spielraum und verschickt die Einladung; <strong>„Abbrechen“</strong> hinterlässt weder einen Spielraum noch eine offene Daily-Einladung. Über die allgemeine Partievorbereitung kannst du weiterhin einen Einladungslink oder den vollständigen Einladungstext erzeugen und anschließend ein registriertes Mitglied auswählen. Online-Mitglieder werden grün markiert; standardmäßig folgen danach die zuletzt aktiven Mitglieder.</p>
           <p>Über <strong>„Partie anbieten“</strong> wird die vorbereitete Partie stattdessen unter <strong>„Offene Partien“</strong> veröffentlicht. Dort sehen andere eingeloggte Mitglieder Spielmodus, Bedenkzeit, Variante, Wertung und die noch freie Farbe und können das Angebot eindeutig annehmen. Das eigene Angebot ist ebenfalls sichtbar und kann über <strong>„Angebot zurückziehen“</strong> entfernt werden, solange noch niemand angenommen hat. Nach der Annahme verschwindet es sofort aus der Übersicht. Bei einer offenen Daily-Partie erhält der Anbieter eine E-Mail, sobald der Gegner beigetreten und die Partie automatisch gestartet ist. Ist der Anbieter mit Weiß am Zug, wird dies in derselben Nachricht mitgeteilt.</p>
           <p>Beim Einladen eines registrierten Mitglieds versendet der Gamer die Partieeinladung automatisch von <strong>hammerschach-gamer@online.de</strong> an die im Account hinterlegte Mailadresse. Eine persönliche Nachricht des Einladenden erscheint vollständig in der Mail und bei Daily Chess zusätzlich auf der Einladungskarte unter <strong>„Meine Partien“</strong>. Bei einer Daily-Einladung öffnet die rote Mail-Schaltfläche nur diese Einladung; sie nimmt sie nicht automatisch an. Erst <strong>„Annehmen“</strong> startet die Partie. Die Mailadresse des Mitglieds bleibt dabei im Worker verborgen und wird nicht an den Browser übertragen.</p>
@@ -1040,8 +1053,9 @@
 
           <h4>29. Ratings für Mitglieder</h4>
           <p>Der Partieeröffner wählt vor der Raumerstellung <strong>„Gewertet“</strong> oder <strong>„Ungewertet“</strong>. Gewertet werden nur entsprechend ausgewählte, neu gestartete Partien zwischen zwei registrierten Mitgliedern. Partien mit einem Gast bleiben unabhängig von der Auswahl ungewertet. Alle Ratingbereiche starten nach dem Glicko-2-Vorbild bei <strong>1500?</strong>; das Fragezeichen kennzeichnet ein noch vorläufiges Rating mit hoher Unsicherheit.</p>
-          <p>Es gibt sechs getrennte Ratingbereiche: <strong>Daily Classic</strong>, <strong>Daily Freestyle</strong>, <strong>Live Classic</strong>, <strong>Live Rapid</strong>, <strong>Live Blitz</strong> und <strong>Live Freestyle</strong>. Bei klassischen Live-Partien entscheidet das ausgewählte Bedenkzeit-Menü über den Ratingbereich. Jede Live-Freestyle-Partie verwendet unabhängig von der konkreten Bedenkzeit das eigene Live-Freestyle-Rating.</p>
-          <p>In den Spielerleisten direkt am Brett wird während der Partie das passende Rating beider Spieler angezeigt. Beim Gegner ergänzt der Direktvergleich in derselben Kategorie dieses gemeinsame Informationsfeld. Erst nach Partieende erscheint zusätzlich die Ratingänderung. In der Accountverwaltung und im geschützten Mitgliederprofil sind alle sechs Ratings einschließlich Partien, Siegen, Remis und Niederlagen vollständig aufgelistet.</p>
+          <p>Besucher öffnen die Rangliste über „Rangliste“, Mitglieder über „Mitglieder → Rating-Rangliste“. Ab fünf gewerteten Partien pro Kategorie erscheint der Spielername mit Rating und Partienzahl. Gleiche angezeigte Ratings teilen sich einen Platz.</p>
+          <p>Für neue Freestyle-Rapid- und Blitzpartien gibt es getrennte Ratings ab 1500. Beide Ranglisten sind für eine spätere Freischaltung vorgesehen. Frühere Live-Freestyle-Wertungen bleiben in ihrem bisherigen Bereich, ebenso weitere Live-Freestyle-Partien mit klassischer Bedenkzeit.</p>
+          <p>In den Spielerleisten direkt am Brett wird während der Partie das passende Rating beider Spieler angezeigt. Beim Gegner ergänzt der Direktvergleich in derselben Kategorie dieses gemeinsame Informationsfeld. Erst nach Partieende erscheint zusätzlich die Ratingänderung. In der Accountverwaltung und im geschützten Mitgliederprofil sind alle Ratings einschließlich Partien, Siegen, Remis und Niederlagen vollständig aufgelistet.</p>
           <p>Über <strong>„Mein Profil bearbeiten“</strong> können Mitglieder freiwillig ein Profilbild, ihren echten Namen, ihren Schachverein, eine DWZ als ungeprüfte Selbstauskunft und einen kurzen „Über mich“-Text mit höchstens 400 Zeichen hinterlegen. Über <strong>„Mein Profil ansehen“</strong> öffnest du anschließend genau dieselbe Profilansicht, die auch andere Mitglieder sehen, und kannst Darstellung und Vollständigkeit selbst kontrollieren. Von dort führt <strong>„Profil bearbeiten“</strong> direkt zurück zur Bearbeitung. Das ausgewählte Bild wird ohne zusätzliche Vorschau automatisch mittig zugeschnitten und auf 256 × 256 Pixel verkleinert. Diese Angaben sind nur für eingeloggte Mitglieder sichtbar und können jederzeit geändert oder vollständig entfernt werden.</p>
 
           <h4>30. Admin-Funktion und Systemübersicht</h4>
@@ -2806,7 +2820,7 @@
 <script src="js/admin-ticker.js?v=20261005-gamer-brand-1"></script>
 <script src="js/admin-member-delete.js?v=20260917-theme-3"></script>
 <script src="js/admin-messaging.js?v=20260917-theme-3"></script>
-<script src="js/online-session.js?v=20261126-footer-1"></script>
+<script src="js/online-session.js?v=20261202-rating"></script>
 <script src="js/game-openings.js?v=20260917-theme-3"></script>
 <script src="js/game-reactions.js?v=20260917-theme-3"></script>
 <script src="js/game-moments.js?v=20260917-theme-3"></script>
@@ -2817,7 +2831,7 @@
 <script src="js/account-profile.js?v=20260917-theme-3"></script>
 <script src="js/auth-recovery.js?v=20260918-password-reset-1"></script>
 <script src="js/rating-history.js?v=20260920-profile-1"></script>
-<script src="js/auth-account.js?v=20261201-regie-1"></script>
+<script src="js/auth-account.js?v=20261202-rating"></script>
 <script src="js/tournament-themes.js?v=20260917-theme-3"></script>
 <script src="js/tournament-setup.js?v=20260927-series-3"></script>
 <script src="js/live-tournaments.js?v=20261005-gamer-brand-1"></script>
@@ -2836,7 +2850,7 @@
 <script src="js/online-room-utils.js?v=20260917-theme-3"></script>
 <script src="js/online-ui-state.js?v=20261028-visitor-1"></script>
 <script src="js/member-directory.js?v=20261005-gamer-brand-1"></script>
-<script src="js/member-hovercard.js?v=20261127-screen-fit"></script>
+<script src="js/member-hovercard.js?v=20261202-rating"></script>
 <script src="js/member-games.js?v=20261105-list-1"></script>
 <script src="js/direct-messages.js?v=20260928-request-audit-1"></script>
 <script src="js/game-invitations.js?v=20261005-gamer-brand-1"></script>
@@ -2877,12 +2891,20 @@
 <script src="js/local-game.js?v=20261129-board-footer-1"></script>
 <script src="js/app-startup.js?v=20261028-visitor-1"></script>
 <script src="js/board-size-control.js?v=20261129-trainer-resize-2"></script>
-<script src="js/mobile-navigation.js?v=20261129-trainer-resize-2"></script>
+<script src="js/mobile-navigation.js?v=20261202-rating"></script>
 <script src="js/room-games-layout.js?v=20261201-spielerkarten-1"></script>
 <script defer src="js/gamer-settings.js?v=20261129-trainer-resize-2"></script>
 <script src="js/hsc08.js?v=20261124-verein-oeffentlich"></script>
 <script src="a/links.js"></script>
 <script src="js/notice-board.js?v=20261125-nachrichten"></script>
 <script src="js/christmas-mode.js?v=20261129-trainer-resize-2"></script>
+<dialog id="ratingRanks" aria-labelledby="rankTitle">
+  <header><h2 id="rankTitle">Rating-Rangliste</h2><form method="dialog"><button aria-label="Schließen">×</button></form></header>
+  <div class="rank-choices" aria-label="Schachart" role="group"><button data-variant="classic">Classic</button><button data-variant="freestyle">Freestyle</button></div>
+  <div class="rank-choices" aria-label="Bedenkzeit" role="group"><button data-speed="daily">Daily</button><button data-speed="rapid">Rapid</button><button data-speed="blitz">Blitz</button></div>
+  <p>Ab fünf gewerteten Partien je Kategorie.</p><p id="rankStatus" role="status"></p>
+  <table hidden><thead><tr><th>Rang</th><th>Spieler</th><th>Rating</th><th>Partien</th></tr></thead><tbody></tbody></table>
+</dialog>
+<script src="js/rating-rankings.js"></script>
 </body>
 </html>
