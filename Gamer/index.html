@@ -62,7 +62,7 @@
 <link rel="stylesheet" href="css/screen-fit.css?v=20261129-board-footer-1">
 <script defer src="js/screen-fit.js?v=20261129-board-footer-1"></script>
 <link rel="stylesheet" href="css/tv-regie.css?v=20261201-1">
-<link rel="stylesheet" href="css/rating-rankings.css">
+<link rel="stylesheet" href="css/rating-rankings.css?v=2">
 </head>
 <body>
 <div class="app" role="main">
@@ -93,7 +93,6 @@
                 <button id="memberRankBtn" class="header-menu-item" role="menuitem">Rating-Rangliste</button>
               </div>
             </div>
-            <button id="visitorRankBtn" class="button-flat name-action-btn">🏆 Rangliste</button>
             <button id="profileOpenBtn" class="button-flat name-action-btn header-profile-btn" type="button" hidden>👤 Mein Profil</button>
             <button id="privateMessagesOpenBtn" class="button-flat name-action-btn private-messages-header-btn" type="button" aria-haspopup="dialog" aria-controls="privateMessagesBackdrop" aria-label="Persönliche Nachrichten öffnen" title="Persönliche Nachrichten" hidden><span aria-hidden="true">✉️</span><span class="private-messages-label">Nachrichten</span><span id="privateMessagesUnreadCount" class="private-messages-badge" hidden>0</span></button>
             <div class="header-icon-actions">
@@ -141,6 +140,7 @@
           <button id="dailyGamesOpenBtn" class="header-menu-item" role="menuitem" type="button" aria-haspopup="dialog" aria-controls="dailyGamesBackdrop">📋 Meine Partien <span id="dailyGamesTurnCount" class="header-menu-count daily-games-turn-count" hidden>0</span></button>
               <button id="publicGamesOpenBtn" class="header-menu-item" type="button" role="menuitem">👁️ Laufende Partien</button>
               <button id="gameArchiveOpenBtn" class="header-menu-item" type="button" role="menuitem">📖 Partiechronik</button>
+              <button id="visitorRankBtn" class="header-menu-item" role="menuitem" type="button">🏆 Rangliste</button>
             </div>
           </div>
           <button id="tournamentsOpenBtn" class="button-flat name-action-btn tournaments-open-btn" type="button" aria-disabled="true">🏆 Turniere <span id="tournamentsNewBadge" class="tournaments-new-badge" hidden>NEU</span></button>
@@ -230,7 +230,6 @@
                 <button class="mobile-nav-test-item" data-mobile-nav-target="memberRankBtn"><strong>Rating-Rangliste</strong></button>
               </div>
             </div>
-            <button class="mobile-nav-test-item" data-mobile-nav-target="visitorRankBtn"><span>🏆</span><strong>Rangliste</strong></button>
             <button class="mobile-nav-test-item" type="button" data-mobile-nav-target="profileOpenBtn"><span>👤</span><strong>Mein Profil</strong></button>
             <button id="mobileNavMessagesItem" class="mobile-nav-test-item" type="button" data-mobile-nav-target="privateMessagesOpenBtn" hidden><span>✉️</span><strong>Nachrichten</strong><b id="mobileNavMessagesCount" hidden>0</b></button>
           </section>
@@ -263,6 +262,7 @@
 
                 <button class="mobile-nav-test-item mobile-nav-accordion-item" type="button" data-mobile-nav-target="publicGamesOpenBtn"><span>👁️</span><strong>Laufende Partien</strong></button>
                 <button class="mobile-nav-test-item mobile-nav-accordion-item" type="button" data-mobile-nav-target="gameArchiveOpenBtn"><span>📖</span><strong>Partiechronik</strong></button>
+                <button class="mobile-nav-test-item mobile-nav-accordion-item" type="button" data-mobile-nav-target="visitorRankBtn"><span>🏆</span><strong>Rangliste</strong></button>
               </div>
             </div>
             <button class="mobile-nav-test-item" type="button" data-mobile-nav-target="tournamentsOpenBtn"><span>🏆</span><strong>Turniere</strong><b id="mobileNavTournamentsNewBadge" class="mobile-nav-tournaments-new" hidden>NEU</b></button>
@@ -1053,7 +1053,7 @@
 
           <h4>29. Ratings für Mitglieder</h4>
           <p>Der Partieeröffner wählt vor der Raumerstellung <strong>„Gewertet“</strong> oder <strong>„Ungewertet“</strong>. Gewertet werden nur entsprechend ausgewählte, neu gestartete Partien zwischen zwei registrierten Mitgliedern. Partien mit einem Gast bleiben unabhängig von der Auswahl ungewertet. Alle Ratingbereiche starten nach dem Glicko-2-Vorbild bei <strong>1500?</strong>; das Fragezeichen kennzeichnet ein noch vorläufiges Rating mit hoher Unsicherheit.</p>
-          <p>Besucher öffnen die Rangliste über „Rangliste“, Mitglieder über „Mitglieder → Rating-Rangliste“. Ab fünf gewerteten Partien pro Kategorie erscheint der Spielername mit Rating und Partienzahl. Gleiche angezeigte Ratings teilen sich einen Platz.</p>
+          <p>Besucher öffnen die Rangliste über „Partien → Rangliste“, Mitglieder über „Mitglieder → Rating-Rangliste“. Ab fünf gewerteten Partien pro Kategorie erscheint der Spielername mit Rating und Partienzahl. Gleiche angezeigte Ratings teilen sich einen Platz.</p>
           <p>Für neue Freestyle-Rapid- und Blitzpartien gibt es getrennte Ratings ab 1500. Beide Ranglisten sind für eine spätere Freischaltung vorgesehen. Frühere Live-Freestyle-Wertungen bleiben in ihrem bisherigen Bereich, ebenso weitere Live-Freestyle-Partien mit klassischer Bedenkzeit.</p>
           <p>In den Spielerleisten direkt am Brett wird während der Partie das passende Rating beider Spieler angezeigt. Beim Gegner ergänzt der Direktvergleich in derselben Kategorie dieses gemeinsame Informationsfeld. Erst nach Partieende erscheint zusätzlich die Ratingänderung. In der Accountverwaltung und im geschützten Mitgliederprofil sind alle Ratings einschließlich Partien, Siegen, Remis und Niederlagen vollständig aufgelistet.</p>
           <p>Über <strong>„Mein Profil bearbeiten“</strong> können Mitglieder freiwillig ein Profilbild, ihren echten Namen, ihren Schachverein, eine DWZ als ungeprüfte Selbstauskunft und einen kurzen „Über mich“-Text mit höchstens 400 Zeichen hinterlegen. Über <strong>„Mein Profil ansehen“</strong> öffnest du anschließend genau dieselbe Profilansicht, die auch andere Mitglieder sehen, und kannst Darstellung und Vollständigkeit selbst kontrollieren. Von dort führt <strong>„Profil bearbeiten“</strong> direkt zurück zur Bearbeitung. Das ausgewählte Bild wird ohne zusätzliche Vorschau automatisch mittig zugeschnitten und auf 256 × 256 Pixel verkleinert. Diese Angaben sind nur für eingeloggte Mitglieder sichtbar und können jederzeit geändert oder vollständig entfernt werden.</p>
@@ -2898,12 +2898,15 @@
 <script src="a/links.js"></script>
 <script src="js/notice-board.js?v=20261125-nachrichten"></script>
 <script src="js/christmas-mode.js?v=20261129-trainer-resize-2"></script>
-<dialog id="ratingRanks" aria-labelledby="rankTitle">
-  <header><h2 id="rankTitle">Rating-Rangliste</h2><form method="dialog"><button aria-label="Schließen">×</button></form></header>
-  <div class="rank-choices" aria-label="Schachart" role="group"><button data-variant="classic">Classic</button><button data-variant="freestyle">Freestyle</button></div>
-  <div class="rank-choices" aria-label="Bedenkzeit" role="group"><button data-speed="daily">Daily</button><button data-speed="rapid">Rapid</button><button data-speed="blitz">Blitz</button></div>
-  <p>Ab fünf gewerteten Partien je Kategorie.</p><p id="rankStatus" role="status"></p>
+<dialog id="ratingRanks" class="invite-modal members-modal" aria-labelledby="rankTitle">
+  <header class="list-dialog-title-row"><h3 id="rankTitle">Rating-Rangliste</h3><form method="dialog"><button class="button-flat list-dialog-close-icon" aria-label="Schließen">×</button></form></header>
+  <div class="member-search-box members-search-box">
+  <div class="members-filter-group rank-choices" aria-label="Schachart" role="group"><button class="members-filter-btn" data-variant="classic">Classic</button><button class="members-filter-btn" data-variant="freestyle">Freestyle</button></div>
+  <div class="members-filter-group rank-choices" aria-label="Bedenkzeit" role="group"><button class="members-filter-btn" data-speed="daily">Daily</button><button class="members-filter-btn" data-speed="rapid">Rapid</button><button class="members-filter-btn" data-speed="blitz">Blitz</button></div>
+  <p class="member-search-hint">Ab fünf gewerteten Partien je Kategorie.</p><p id="rankStatus" role="status"></p>
   <table hidden><thead><tr><th>Rang</th><th>Spieler</th><th>Rating</th><th>Partien</th></tr></thead><tbody></tbody></table>
+  </div>
+  <form method="dialog" class="members-actions"><button>Schließen</button></form>
 </dialog>
 <script src="js/rating-rankings.js"></script>
 </body>
