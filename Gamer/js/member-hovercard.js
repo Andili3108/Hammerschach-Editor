@@ -7,7 +7,6 @@ const MemberHovercard = (() => {
   const hoverDevice = window.matchMedia('(any-hover: hover) and (any-pointer: fine)');
   let card = null, anchor = null, openTimer = 0, closeTimer = 0, revision = 0;
   let keyboardNavigation = false, activeMemberId = '';
-  const labels = {daily_classic:'Daily', live_classic:'Live Classic', live_rapid:'Rapid', live_blitz:'Blitz', daily_freestyle:'Daily', live_freestyle:'Live', freestyle_rapid:'Rapid', freestyle_blitz:'Blitz'};
   const signedIn = () => !!(onlineAuthToken && onlineAuthUser);
   const node = (tag, className, text) => {
     const element = document.createElement(tag);
@@ -75,9 +74,10 @@ const MemberHovercard = (() => {
     card.style.top = Math.max(margin, Math.min(top, height - size.height - margin)) / scale + 'px';
   }
   function ratingKeys(target){
-    return String(target.ratingType || '').includes('freestyle') || target.variant === 'freestyle960'
-      ? ['daily_freestyle','live_freestyle','freestyle_rapid','freestyle_blitz']
-      : ['daily_classic','live_classic','live_rapid','live_blitz'];
+    const variant = String(target.ratingType || '').includes('freestyle') || target.variant === 'freestyle960' ? 'freestyle' : 'classic';
+    const keys = RATING_TYPE_ORDER.filter(item => item.variant === variant).map(item => item.key);
+    if(target.ratingType === 'live_freestyle') keys.push(target.ratingType);
+    return keys;
   }
   function render(member, target){
     const panel = ensureCard();
@@ -101,11 +101,12 @@ const MemberHovercard = (() => {
     const ratings = node('div', 'member-hovercard-ratings');
     let provisional = false;
     keys.forEach(key => {
-      const rating = normalizeClientRating((member.ratings || {})[key], key, labels[key]);
+      const info = RATING_TYPE_ORDER.find(item => item.key === key);
+      const label = info.speed ? info.speed[0].toUpperCase() + info.speed.slice(1) : info.label;
+      const rating = normalizeClientRating((member.ratings || {})[key], key, label);
       const relevant = key === target.ratingType;
       const item = node('div', 'member-hovercard-rating' + (relevant ? ' is-current' : ''));
-      item.appendChild(node('span', 'member-hovercard-rating-label', labels[key]));
-      const info = RATING_TYPE_ORDER.find(item => item.key === key);
+      item.appendChild(node('span', 'member-hovercard-rating-label', label));
       item.appendChild(createRatingHistoryButton(member, info, rating, 'member-hovercard-rating-value'));
       if(!rating.games) item.appendChild(node('span', 'member-hovercard-unrated', 'Noch ohne Wertung'));
       if(relevant) item.appendChild(node('span', 'member-hovercard-current', 'Diese Partie'));
@@ -231,8 +232,8 @@ function memberCardRoomContext(){
   const control = onlineRoomTimeControl || {};
   const setup = onlineRoomGameSetup || {};
   const freestyle = setup.variant === 'freestyle960';
-  const derived = control.mode === 'daily' ? (freestyle ? 'daily_freestyle' : 'daily_classic')
-    : freestyle ? (['rapid','blitz'].includes(control.category) ? 'freestyle_' + control.category : 'live_freestyle') : ({classic:'live_classic', rapid:'live_rapid', blitz:'live_blitz'}[control.category] || '');
+  const speed = control.mode === 'daily' ? 'daily' : control.category === 'classic' ? 'standard' : control.category;
+  const derived = clientRatingKey(freestyle ? 'freestyle' : 'classic', speed);
   return {ratingType:onlineRatingState && onlineRatingState.type || derived, variant:setup.variant};
 }
 function refreshBoardMemberLinks(){

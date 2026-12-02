@@ -1,15 +1,19 @@
 'use strict';
 
 const RATING_TYPE_ORDER = [
-  {key:'daily_classic', label:'Daily Classic'},
-  {key:'daily_freestyle', label:'Daily Freestyle'},
-  {key:'live_classic', label:'Live Classic'},
-  {key:'live_rapid', label:'Live Rapid'},
-  {key:'live_blitz', label:'Live Blitz'},
-  {key:'live_freestyle', label:'Live Freestyle'},
-  {key:'freestyle_rapid', label:'Freestyle Rapid'},
-  {key:'freestyle_blitz', label:'Freestyle Blitz'}
+  {key:'daily_classic', variant:'classic', speed:'daily', label:'Classic · Daily'},
+  {key:'live_classic', variant:'classic', speed:'standard', label:'Classic · Standard'},
+  {key:'live_rapid', variant:'classic', speed:'rapid', label:'Classic · Rapid'},
+  {key:'live_blitz', variant:'classic', speed:'blitz', label:'Classic · Blitz'},
+  {key:'daily_freestyle', variant:'freestyle', speed:'daily', label:'Freestyle · Daily'},
+  {key:'freestyle_standard', variant:'freestyle', speed:'standard', label:'Freestyle · Standard'},
+  {key:'freestyle_rapid', variant:'freestyle', speed:'rapid', label:'Freestyle · Rapid'},
+  {key:'freestyle_blitz', variant:'freestyle', speed:'blitz', label:'Freestyle · Blitz'},
+  {key:'live_freestyle', variant:'archive', label:'Live Freestyle · Altbestand'}
 ];
+function clientRatingKey(variant, speed){
+  return RATING_TYPE_ORDER.find(item => item.variant === variant && item.speed === speed)?.key || '';
+}
 const RATING_PROVISIONAL_DEVIATION = 110;
 
 

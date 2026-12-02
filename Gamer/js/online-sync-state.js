@@ -610,15 +610,7 @@ function normalizeHeadToHeadState(value){
   };
 }
 function headToHeadShortLabel(state){
-  const labels = {
-    daily_classic:'Daily Classic',
-    daily_freestyle:'Daily Freestyle',
-    live_classic:'Classic',
-    live_rapid:'Rapid',
-    live_blitz:'Blitz',
-    live_freestyle:'Freestyle'
-  };
-  return labels[String(state && state.ratingType || '')] || String(state && state.label || 'Modus');
+  return RATING_TYPE_ORDER.find(item => item.key === state?.ratingType)?.label || state?.label || 'Modus';
 }
 function updateHeadToHeadUi(){
   if(whiteHeadToHeadEl) whiteHeadToHeadEl.hidden = true;

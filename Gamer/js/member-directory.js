@@ -187,28 +187,7 @@ function setMemberProfileStatus(message, kind){
 }
 function renderMemberProfileRatings(ratings){
   if(!memberProfileRatingsGrid) return;
-  memberProfileRatingsGrid.innerHTML = '';
-  const source = ratings && typeof ratings === 'object' ? ratings : {};
-  const frag = document.createDocumentFragment();
-  RATING_TYPE_ORDER.forEach(info => {
-    const rating = normalizeClientRating(source[info.key], info.key, info.label);
-    const card = document.createElement('div');
-    card.className = 'auth-rating-card';
-    const name = document.createElement('div');
-    name.className = 'auth-rating-name';
-    name.textContent = info.label;
-    const value = createRatingHistoryButton(() => memberProfileTarget, info, rating);
-    const meta = document.createElement('div');
-    meta.className = 'auth-rating-meta';
-    meta.textContent = rating.games === 0
-      ? 'Noch keine gewertete Partie'
-      : rating.games + ' Partie' + (rating.games === 1 ? '' : 'n') + ' · ' + rating.wins + ' S · ' + rating.draws + ' R · ' + rating.losses + ' N';
-    card.appendChild(name);
-    card.appendChild(value);
-    card.appendChild(meta);
-    frag.appendChild(card);
-  });
-  memberProfileRatingsGrid.appendChild(frag);
+  renderProfileRatingCards(memberProfileRatingsGrid, ratings || {}, () => memberProfileTarget);
 }
 function closeMemberProfileDialog(){
   if(memberProfileBackdrop) memberProfileBackdrop.hidden = true;

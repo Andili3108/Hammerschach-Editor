@@ -9,23 +9,24 @@
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
     if (saved && ['classic','freestyle'].includes(saved.variant)) variant = saved.variant;
-    if (saved && ['daily','rapid','blitz'].includes(saved.speed)) speed = saved.speed;
+    if (saved && ['daily','standard','rapid','blitz'].includes(saved.speed)) speed = saved.speed;
   } catch (_) {}
 
   async function render() {
     const request = ++generation;
-    if (variant === 'freestyle') speed = 'daily';
+    if (variant === 'freestyle' && ['rapid','blitz'].includes(speed)) speed = 'daily';
     try { localStorage.setItem(storageKey, JSON.stringify({variant,speed})); } catch (_) {}
     for (const button of dialog.querySelectorAll('[data-variant], [data-speed]')) {
       const mode = button.dataset.speed;
-      button.disabled = !!mode && variant === 'freestyle' && mode !== 'daily';
+      button.disabled = !!mode && variant === 'freestyle' && ['rapid','blitz'].includes(mode);
       if (mode) button.textContent = mode[0].toUpperCase() + mode.slice(1) + (button.disabled ? ' · bald' : '');
       button.setAttribute('aria-pressed', String(mode ? mode === speed : button.dataset.variant === variant));
     }
+    document.getElementById('rankStandardHint').hidden = speed !== 'standard';
     table.hidden = true;
     body.replaceChildren();
     status.textContent = 'Rangliste wird geladen …';
-    const type = speed === 'daily' ? 'daily_' + variant : 'live_' + speed;
+    const type = clientRatingKey(variant, speed);
     try {
       const {rows} = await authApi('/api/rating-rankings?type=' + type);
       if (request !== generation || !dialog.open) return;
