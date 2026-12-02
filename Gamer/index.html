@@ -89,8 +89,8 @@
             <div id="playerMenu" class="header-menu" hidden>
               <button id="playerMenuBtn" class="button-flat header-menu-button" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="playerMenuPopup">👥 Mitglieder ▾</button>
               <div id="playerMenuPopup" class="header-menu-popup player-menu-popup" role="menu" aria-label="Mitglieder" hidden>
-                <button id="membersOpenBtn" class="header-menu-item" role="menuitem">Mitgliederliste</button>
-                <button id="memberRankBtn" class="header-menu-item" role="menuitem">Rating-Rangliste</button>
+                <button id="membersOpenBtn" class="header-menu-item" role="menuitem"><span aria-hidden="true">👥</span> Mitgliederliste</button>
+                <button id="memberRankBtn" class="header-menu-item" role="menuitem"><span aria-hidden="true">🏆</span> Rating-Rangliste</button>
               </div>
             </div>
             <button id="profileOpenBtn" class="button-flat name-action-btn header-profile-btn" type="button" hidden>👤 Mein Profil</button>
@@ -226,8 +226,8 @@
             <div class="mobile-nav-accordion" data-mobile-nav-accordion-source="playerMenu">
               <button class="mobile-nav-test-item mobile-nav-accordion-toggle" aria-expanded="false" aria-controls="mobileMemberPanel"><span>👥</span><strong>Mitglieder</strong><i>▾</i></button>
               <div id="mobileMemberPanel" class="mobile-nav-accordion-panel" hidden>
-                <button class="mobile-nav-test-item" data-mobile-nav-target="membersOpenBtn"><strong>Mitgliederliste</strong></button>
-                <button class="mobile-nav-test-item" data-mobile-nav-target="memberRankBtn"><strong>Rating-Rangliste</strong></button>
+                <button class="mobile-nav-test-item mobile-nav-accordion-item" type="button" data-mobile-nav-target="membersOpenBtn"><span aria-hidden="true">👥</span><strong>Mitgliederliste</strong></button>
+                <button class="mobile-nav-test-item mobile-nav-accordion-item" type="button" data-mobile-nav-target="memberRankBtn"><span aria-hidden="true">🏆</span><strong>Rating-Rangliste</strong></button>
               </div>
             </div>
             <button class="mobile-nav-test-item" type="button" data-mobile-nav-target="profileOpenBtn"><span>👤</span><strong>Mein Profil</strong></button>
