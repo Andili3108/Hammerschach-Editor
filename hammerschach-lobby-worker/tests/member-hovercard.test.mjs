@@ -50,11 +50,12 @@ test('Brett liefert Profilkennungen nur bei explizitem Mitgliederzugriff, auch f
   assert.equal(member.black.profileId,'');
   assert.equal(member.black.guest,true);
 });
-test('Partiekategorien verwenden genau die sechs vorhandenen Wertungen', () => {
+test('Historische Partien behalten ihre gespeicherte Kategorie oder den damaligen Sammelbereich', () => {
   const c=server();
   for(const [row,expected] of [
     [{mode:'daily',variant:'standard'},'daily_classic'],
     [{mode:'daily',variant:'freestyle960'},'daily_freestyle'],
+    [{mode:'live',variant:'freestyle960',rating_type:'freestyle_standard'},'freestyle_standard'],
     [{mode:'live',variant:'freestyle960',time_label:'Blitz 5+0'},'live_freestyle'],
     [{mode:'live',time_label:'Classic 30+0'},'live_classic'],
     [{mode:'live',time_label:'Rapid 15+10'},'live_rapid'],

@@ -10,7 +10,15 @@ const source = readFileSync(new URL('../src/index.js', import.meta.url), 'utf8')
 async function fixture(t){
   const db = new DatabaseSync(':memory:'); t.after(() => db.close());
   db.exec("CREATE TABLE users (id TEXT PRIMARY KEY, username TEXT); INSERT INTO users VALUES ('member001','Andili'),('member002','Gegner');");
-  const env = {DB:{prepare(sql){
+  const env = {DB:{async batch(statements){
+    db.exec('BEGIN');
+    try {
+      const results=[];
+      for(const statement of statements) results.push(await statement.run());
+      db.exec('COMMIT');
+      return results;
+    } catch (error) { db.exec('ROLLBACK'); throw error; }
+  },prepare(sql){
     let args=[];
     return {bind(...values){args=values; return this;},async first(){return db.prepare(sql).get(...args);},async all(){return {results:db.prepare(sql).all(...args)};},async run(){return db.prepare(sql).run(...args);}};
   }}};
@@ -75,7 +83,7 @@ test('Freestyle-Zuordnung, Mindestpartien, geteilter Rang und öffentliche Felde
   for (const speed of ['rapid','blitz','classic']) {
     const control = {key:'300+0',category:speed};
     assert.equal(context.ratingTypeFromGame(control,{variant:'standard'}),'live_'+speed);
-    assert.equal(context.ratingTypeFromGame(control,{variant:'freestyle960'}),speed === 'classic' ? 'live_freestyle' : 'freestyle_'+speed);
+    assert.equal(context.ratingTypeFromGame(control,{variant:'freestyle960'}),speed === 'classic' ? 'freestyle_standard' : 'freestyle_'+speed);
   }
   db.exec("INSERT INTO users VALUES ('member003','Drei'),('member004','Vier')");
   const insert = db.prepare('INSERT INTO user_ratings(user_id,rating_type,rating,games,updated_at) VALUES(?,?,?,?,CURRENT_TIMESTAMP)');
@@ -90,4 +98,62 @@ test('Freestyle-Zuordnung, Mindestpartien, geteilter Rang und öffentliche Felde
     url.searchParams.set('type','freestyle_rapid');
     assert.deepEqual((await (await context.handleAuthApi(req,env,url)).json()).rows,[]);
   }
+});
+
+test('Alle acht Konten vom Partiestart bis zu Profil, Verlauf und Rangliste', async t => {
+  const {db,context,env,api} = await fixture(t);
+  const room = vm.runInContext('new GameRoom({storage:{get:async()=>true}}, {})',context);
+  room.getSecurePlayers = async()=>({white:{userId:'member001'},black:{userId:'member002'}});
+  const playerIds = {whiteUserId:'member001',blackUserId:'member002'};
+  for(const [variant,keys] of [
+    ['standard',['daily_classic','live_classic','live_rapid','live_blitz']],
+    ['freestyle960',['daily_freestyle','freestyle_standard','freestyle_rapid','freestyle_blitz']]
+  ]){
+    for(const [i,category] of ['daily','classic','rapid','blitz'].entries()){
+      const type = keys[i];
+      const start = await room.ratingMetaForStart({key:['86400+0','5400+30','900+10','180+2'][i],category},{variant});
+      assert.equal(start.ratingType,type);
+      assert.equal(start.ratingRated,true);
+      for(let game=0;game<5;game++){
+        const payload={...playerIds,roomId:type+'-'+game,ratingType:start.ratingType,result:'1-0'};
+        assert.equal((await context.rateCompletedGame(env,payload)).ok,true);
+        assert.equal((await context.rateCompletedGame(env,payload)).alreadyRated,true);
+      }
+      const profile = await context.getUserRatings(env,'member001');
+      assert.equal(profile[type].games,5);
+      assert.equal(profile[type].wins,5);
+      const history=(await api('type='+type)).body;
+      assert.equal(history.points.length,5);
+      assert.equal(history.points[0].before,1500);
+      assert.equal(history.points.at(-1).rating,profile[type].rating);
+      const url=new URL('https://example.invalid/api/rating-rankings?type='+type);
+      const rows=(await (await context.handleAuthApi(new Request(url),env,url)).json()).rows;
+      assert.equal(rows[0].rating,profile[type].rating);
+      assert.equal(rows[0].username,'Andili');
+    }
+  }
+  // An already started game may still finish under the historical key.
+  await context.rateCompletedGame(env,{...playerIds,roomId:'old-active',ratingType:'live_freestyle',result:'0-1'});
+  const profile=await context.getUserRatings(env,'member001');
+  assert.equal(profile.live_freestyle.games,1);
+  assert.equal(profile.freestyle_standard.games,5);
+  assert.equal((await api('type=live_freestyle')).body.total,1);
+  const url=new URL('https://example.invalid/api/rating-rankings?type=live_freestyle');
+  assert.equal((await context.handleAuthApi(new Request(url),env,url)).status,400);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM rated_games').get().n,41);
+});
+
+test('Überlappende Abschlüsse nutzen die zuletzt gespeicherte Wertung', async t=>{
+  const {db,context,env}=await fixture(t);
+  const service=vm.runInContext('new GameRoom({}, {})',context);
+  service.env=env;
+  const finish = roomId => service.fetch(new Request('https://rating-service.internal/rate-game',{
+    method:'POST',headers:{'content-type':'application/json'},
+    body:JSON.stringify({roomId,ratingType:'freestyle_standard',whiteUserId:'member001',blackUserId:'member002',result:'1-0'})
+  }));
+  const responses=await Promise.all([finish('game-one'),finish('game-two')]);
+  for(const response of responses) assert.equal(response.status,200);
+  const rows=db.prepare('SELECT white_rating_before,white_rating_after FROM rated_games ORDER BY rowid').all();
+  assert.equal(rows.length,2);
+  assert.equal(rows[1].white_rating_before,rows[0].white_rating_after);
 });
