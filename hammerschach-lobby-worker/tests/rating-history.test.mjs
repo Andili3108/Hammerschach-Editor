@@ -88,13 +88,17 @@ test('Freestyle-Zuordnung, Mindestpartien, geteilter Rang und öffentliche Felde
   db.exec("INSERT INTO users VALUES ('member003','Drei'),('member004','Vier')");
   const insert = db.prepare('INSERT INTO user_ratings(user_id,rating_type,rating,games,updated_at) VALUES(?,?,?,?,CURRENT_TIMESTAMP)');
   for (const [id,rating,count] of [['member001',1600.2,5],['member002',1600.4,8],['member003',1500,5],['member004',1800,4]]) insert.run(id,'daily_classic',rating,count);
+  await context.ensureUserPublicProfilesTable(env);
+  db.exec("INSERT INTO user_public_profiles(user_id,avatar_key,real_name,updated_at) VALUES ('member001','private-avatar-path','Privater Name','today')");
   for (const member of [false,true]) {
     const url = new URL('https://example.invalid/api/rating-rankings');
     const req = new Request(url,{headers:member?{authorization:'Bearer test'}:{}});
     const response = await context.handleAuthApi(req,env,url);
     const {rows} = await response.json();
     assert.deepEqual(rows.map(row=>row.rank),[1,1,3]);
-    assert.deepEqual(Object.keys(rows[0]).sort(),(member?['id']:[]).concat(['games','rank','rating','username']).sort());
+    assert.deepEqual(Object.keys(rows[0]).sort(),(member?['id','hasAvatar','avatarUpdatedAt']:[]).concat(['games','rank','rating','username']).sort());
+    if (member) assert.equal(rows[0].hasAvatar,1);
+    assert.doesNotMatch(JSON.stringify(rows),/private-avatar-path|Privater Name/);
     url.searchParams.set('type','freestyle_rapid');
     assert.deepEqual((await (await context.handleAuthApi(req,env,url)).json()).rows,[]);
   }
