@@ -7589,7 +7589,9 @@ const RATING_TYPES = Object.freeze([
   { key:'live_classic', label:'Live Classic' },
   { key:'live_rapid', label:'Live Rapid' },
   { key:'live_blitz', label:'Live Blitz' },
-  { key:'live_freestyle', label:'Live Freestyle' }
+  { key:'live_freestyle', label:'Live Freestyle'},
+  {key:'freestyle_rapid', label:'Freestyle Rapid'},
+  {key:'freestyle_blitz', label:'Freestyle Blitz'}
 ]);
 const RATING_TYPE_KEYS = new Set(RATING_TYPES.map(item => item.key));
 let ratingTablesReady = false;
@@ -7603,8 +7605,8 @@ function ratingTypeFromGame(timeControl, setup) {
   if (!control) return null;
   const variant = setup && String(setup.variant || '').toLowerCase() === 'freestyle960' ? 'freestyle960' : 'standard';
   if (control.mode === 'daily') return variant === 'freestyle960' ? 'daily_freestyle' : 'daily_classic';
-  if (variant === 'freestyle960') return 'live_freestyle';
   const category = String(control.category || '').toLowerCase();
+  if (variant === 'freestyle960') return ['rapid','blitz'].includes(category) ? 'freestyle_' + category : 'live_freestyle';
   if (category === 'classic') return 'live_classic';
   if (category === 'rapid') return 'live_rapid';
   if (category === 'blitz') return 'live_blitz';
@@ -10790,6 +10792,24 @@ async function applyModerationAction(env,adminUser,body){
 
 async function handleAuthApi(request, env, url) {
   if (!env || !env.DB) return dbMissingResponse();
+
+  if (url.pathname === '/api/rating-rankings' && request.method === 'GET') {
+    const type = url.searchParams.get('type') || 'daily_classic';
+    if (!['daily_classic','live_rapid','live_blitz','daily_freestyle','freestyle_rapid','freestyle_blitz'].includes(type)) {
+      return json({ok:false, message:'Unbekannte Rangliste.'}, {status:400});
+    }
+    const session = await lookupAuthSession(env, bearerTokenFromRequest(request));
+    await ensureRatingTables(env);
+    const {results} = await env.DB.prepare(
+      `SELECT u.username, ROUND(r.rating) AS rating, r.games,
+              RANK() OVER (ORDER BY ROUND(r.rating) DESC) AS rank
+              ${session ? ', u.id' : ''}
+         FROM user_ratings r JOIN users u ON u.id = r.user_id
+        WHERE r.rating_type = ? AND r.games >= 5
+        ORDER BY rank, u.username COLLATE NOCASE, u.id`
+    ).bind(type).all();
+    return json({ok:true, rows:results}, {headers:{'Cache-Control':'private, no-store', Vary:'Authorization'}});
+  }
 
   const cornerResponse = await handleSchacheckeApi(request, env, url, {json, lookupAuthSession, bearerTokenFromRequest, isAdminUser});
   if (cornerResponse) return cornerResponse;
@@ -15251,13 +15271,12 @@ export class GameRoom {
     return '';
   }
 
-  async headToHeadStateFor(info, players, timeControl, gameSetup) {
+  async headToHeadStateFor(info, players, ratingType) {
     const viewerUserId = String(info && info.userId || '');
     const viewerRole = this.playerRoleForUser(players, viewerUserId);
     if (!viewerUserId || !viewerRole) return null;
     const opponentSlot = viewerRole === 'w' ? players.black : players.white;
     const opponentUserId = String(opponentSlot && opponentSlot.userId || '');
-    const ratingType = ratingTypeFromGame(timeControl, gameSetup);
     if (!opponentUserId || !ratingType) return null;
 
     const cacheKey = [viewerUserId, opponentUserId, ratingType].join('|');
@@ -17721,7 +17740,7 @@ export class GameRoom {
       const pgn = buildCompletedPgnDocument({game, timeControl, setup, moves, whiteName, blackName, tournamentMeta});
       const mode = timeControl && timeControl.mode === 'daily' ? 'daily' : 'live';
       const rated = Number(game.ratingSystemVersion || 0) === RATING_SYSTEM_VERSION ? !!game.ratingRated : (await this.state.storage.get('ratedRequested')) !== false;
-      const ratingType = ratingTypeFromGame(timeControl, setup);
+      const ratingType = game.ratingType || ratingTypeFromGame(timeControl, setup);
       const isPublic = true;
       const spectatorId = isPublic ? cleanPublicWatchId((await this.state.storage.get('publicWatchId')) || '') : '';
       const tournamentId = tournamentMeta && tournamentMeta.tournamentId ? String(tournamentMeta.tournamentId).slice(0, 128) : '';
@@ -18100,7 +18119,7 @@ export class GameRoom {
     const tournamentMeta = (await this.state.storage.get('tournamentMeta')) || null;
     if (timed.game && timed.game.ended) await this.finalizeRatingIfNeeded(timed.game);
     const rating = await this.buildRatingState(timed.game || null, storedTimeControl, storedGameSetup);
-    const headToHead = await this.headToHeadStateFor(info, players, storedTimeControl, storedGameSetup);
+    const headToHead = await this.headToHeadStateFor(info, players, timed.game?.ratingType || ratingTypeFromGame(storedTimeControl, storedGameSetup));
     const rematch = await this.rematchStateFor(info, players, timed.game || null, tournamentMeta);
     const roomId = cleanRoomId(info.room || (await this.state.storage.get('roomId')) || '');
     let gameReactions = null;
