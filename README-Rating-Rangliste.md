@@ -1,9 +1,22 @@
-# Rating-Rangliste
+# Gamer-Ratings und Ranglisten
 
-Prüfpaket auf Basis des freigegebenen lokalen Projektordners. Zur Einführung Worker und Gamer-Oberfläche gemeinsam aktualisieren. Die SQL-Datei kann anschließend einmalig als Info-Center-Entwurf importiert und im Info-Center redaktionell freigegeben werden.
+Gamer-Dateien und Lobby-Worker gemeinsam aktualisieren. Die bestehenden Tabellen nehmen die neue Kategorie ohne Datenmigration auf. Bei Bedarf legt Info-Center-Ratingkategorien.sql einen neuen Entwurf an. Der Import ist wiederholbar.
 
-Classic verwendet Daily Classic, Live Rapid und Live Blitz. Freestyle-Daily verwendet Daily Freestyle. Neue Freestyle-Rapid- und Blitzpartien zählen ab Aktualisierung auf getrennte Ratingkonten ab 1500. Beide Ranglisten sind im Menü sichtbar und noch gesperrt. Der öffentliche Lesezugang unterstützt alle sechs Kategorien. Bereits begonnene Partien behalten ihre festgelegte Wertung. Bestehende Live-Freestyle-Werte und Verläufe bleiben erhalten, klassische Freestyle-Live-Bedenkzeiten zählen weiterhin dort. Es gibt keine rückwirkende Aufteilung.
+| Bedenkzeit | Classic | Freestyle |
+|---|---|---|
+| Daily | daily_classic | daily_freestyle |
+| Standard | live_classic | freestyle_standard |
+| Rapid | live_rapid | freestyle_rapid |
+| Blitz | live_blitz | freestyle_blitz |
 
-Ab fünf gewerteten Partien in derselben Kategorie wird eine Platzierung angezeigt. Diese Zugangsschwelle gilt unabhängig von der Unsicherheit des Ratings. Das gerundete Rating bestimmt Rang und Gleichstand, zum Beispiel 1, 1, 3. Bei Gleichstand ordnet der Spielername die Zeilen. Alle Spieler auf Rang 1 bis 3 erhalten die Hervorhebung.
+Der Worker legt beim Partiestart Schachart und Bedenkzeit fest. Die Standard-Auswahl verwendet intern weiterhin die bestehende Zeitsteuerung „classic“. Das Glicko-2-Verfahren, der Startwert 1500 und die bisherigen Kriterien für gewertete Partien gelten weiter. Gleichzeitig eintreffende Abschlüsse verarbeitet der zentrale Ratingdienst nacheinander. Eine erneut gemeldete Raum-ID wird nur einmal gewertet.
 
-Geprüft mit lokaler SQLite-Testdatenbank und fünf automatisierten Tests zu Ratingverlauf, Kategoriezuordnung und Ranglistenabfrage. Browserprüfung mit Testdaten für Besucher und Mitglieder bei 1440 × 900 (Hell), 820 × 1180 (Sanft) und 390 × 844 (Dunkel) in Chromium. Geprüft wurden Menüaufruf, Datenanzeige, eigene Markierung, gesperrte Freestyle-Auswahl und horizontale Überbreite. Echte Apple-Geräte, produktive Daten, vollständige Onlinepartien und Veröffentlichung waren nicht Teil dieser Prüfung.
+Classic Standard führt das Konto Live Classic fort. Bereits vorhandene getrennte Rapid-, Blitz- und Daily-Konten bleiben erhalten. Frühere Live-Freestyle-Partien wurden gemeinsam gewertet. Auch die gespeicherte Veränderung einer einzelnen Partie beruht auf diesem gemeinsamen Konto. Deshalb werden diese Werte nicht auf neue Kategorien umgebucht. Ein bereits gestartetes Spiel mit festgeschriebener alter Kategorie schließt auf diesem Konto ab. Im eigenen Konto und im Mitgliederprofil erscheinen Altwert und Verlauf bei mindestens einer solchen Partie unter „Frühere Wertung“. Der Altbestand hat keine Rangliste. Freestyle Standard beginnt eigenständig bei 1500?.
+
+Sechs Ranglisten sind in der Oberfläche auswählbar. Die zwei Freestyle-Ranglisten für Rapid und Blitz bleiben bis zur Freischaltung gesperrt. Die öffentliche Abfrage unterstützt alle acht aktiven Kategorien. Die Platzierung erfordert fünf gewertete Partien je Kategorie und richtet sich nach dem gerundeten Rating, bei Gleichstand etwa 1, 1, 3. Nur eine bestätigte Mitgliedersitzung erhält Profilkennungen.
+
+## Lokal geprüft
+
+Elf automatisierte Tests mit Testdaten. Die Prüfung umfasst die acht Startkategorien, Speicherung von je fünf Ergebnissen, wiederholte und gleichzeitige Abschlussmeldungen, Zähler, Ratingverlauf, Mindestpartien, Gleichstände, öffentlichen Datenumfang und Abgrenzung des Altbestands. Historische Daten ohne gespeicherten Freestyle-Ratingtyp bleiben im damaligen Sammelbereich.
+
+Chromium mit Testdaten: Besucher- und Mitgliedermenüs, beide Standard-Ranglisten, Sperren, eigene Markierung, Anzeige von acht Profilkarten und optionalem Altbestand im eigenen sowie im Mitgliederprofil. Bildschirmgrößen 1440 × 900 (Hell), 820 × 1180 (Sanft) und 390 × 844 (Dunkel). Für die Prüfung wurden weder produktive Konten noch echte Apple-Geräte verwendet.
