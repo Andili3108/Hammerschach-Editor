@@ -10798,11 +10798,13 @@ async function handleAuthApi(request, env, url) {
     }
     const session = await lookupAuthSession(env, bearerTokenFromRequest(request));
     await ensureRatingTables(env);
+    if (session) await ensureUserPublicProfilesTable(env);
     const {results} = await env.DB.prepare(
       `SELECT u.username, ROUND(r.rating) AS rating, r.games,
               RANK() OVER (ORDER BY ROUND(r.rating) DESC) AS rank
-              ${session ? ', u.id' : ''}
+              ${session ? ", u.id, (COALESCE(p.avatar_key, '') <> '') AS hasAvatar, p.avatar_updated_at AS avatarUpdatedAt" : ''}
          FROM user_ratings r JOIN users u ON u.id = r.user_id
+         ${session ? 'LEFT JOIN user_public_profiles p ON p.user_id = u.id' : ''}
         WHERE r.rating_type = ? AND r.games >= 5
         ORDER BY rank, u.username COLLATE NOCASE, u.id`
     ).bind(type).all();
