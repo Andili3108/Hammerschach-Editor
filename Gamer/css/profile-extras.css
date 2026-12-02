@@ -54,3 +54,10 @@ button.rating-history-link:focus-visible{outline:2px solid var(--ui-accent);outl
   .rating-history-detail{font-size:12px;}
 }
 html.dark-mode .rating-history-ranges button[aria-pressed="true"]{color:var(--ui-page)!important;}
+
+.auth-ratings-grid .rating-group-title {
+  grid-column:1 / -1;
+  margin:8px 0 0;
+  color:var(--ui-accent);
+  font-size:15px;
+}
