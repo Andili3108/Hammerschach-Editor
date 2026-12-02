@@ -9,7 +9,6 @@ const RATING_TYPE_ORDER = [
   {key:'freestyle_standard', variant:'freestyle', speed:'standard', label:'Freestyle · Standard'},
   {key:'freestyle_rapid', variant:'freestyle', speed:'rapid', label:'Freestyle · Rapid'},
   {key:'freestyle_blitz', variant:'freestyle', speed:'blitz', label:'Freestyle · Blitz'},
-  {key:'live_freestyle', variant:'archive', label:'Live Freestyle · Altbestand'}
 ];
 function clientRatingKey(variant, speed){
   return RATING_TYPE_ORDER.find(item => item.variant === variant && item.speed === speed)?.key || '';

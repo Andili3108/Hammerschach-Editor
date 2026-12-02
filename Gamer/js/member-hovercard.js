@@ -75,9 +75,7 @@ const MemberHovercard = (() => {
   }
   function ratingKeys(target){
     const variant = String(target.ratingType || '').includes('freestyle') || target.variant === 'freestyle960' ? 'freestyle' : 'classic';
-    const keys = RATING_TYPE_ORDER.filter(item => item.variant === variant).map(item => item.key);
-    if(target.ratingType === 'live_freestyle') keys.push(target.ratingType);
-    return keys;
+    return RATING_TYPE_ORDER.filter(item => item.variant === variant).map(item => item.key);
   }
   function render(member, target){
     const panel = ensureCard();
