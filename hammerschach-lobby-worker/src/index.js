@@ -6810,7 +6810,7 @@ async function listGameArchive(env, sessionUser, url) {
   const variant = url.searchParams.get('variant');
   if (variant === GAME_VARIANT_STANDARD || variant === GAME_VARIANT_FREESTYLE) { clauses.push('games.variant = ?'); values.push(variant); }
   const speed = url.searchParams.get('speed');
-  if (speed === 'classic' || speed === 'rapid' || speed === 'blitz') { clauses.push('games.rating_type = ?'); values.push('live_' + speed); }
+  if (speed === 'classic' || speed === 'rapid' || speed === 'blitz') { clauses.push('games.rating_type IN (?, ?)'); values.push('live_' + speed, 'freestyle_' + (speed === 'classic' ? 'standard' : speed)); }
   const result = url.searchParams.get('result');
   if (['1-0','0-1','1/2-1/2'].includes(result)) { clauses.push('games.result = ?'); values.push(result); }
   const tournament = url.searchParams.get('tournament');
@@ -7145,7 +7145,7 @@ function ratingTypeFromCompletedGameRow(row) {
   if (mode === 'daily') return variant === GAME_VARIANT_FREESTYLE ? 'daily_freestyle' : 'daily_classic';
   if (variant === GAME_VARIANT_FREESTYLE) return 'live_freestyle';
   const label = String(row && row.time_label || '').toLowerCase();
-  if (label.includes('classic')) return 'live_classic';
+  if (label.includes('classic') || label.includes('standard')) return 'live_classic';
   if (label.includes('rapid')) return 'live_rapid';
   if (label.includes('blitz')) return 'live_blitz';
   return '';
@@ -7584,14 +7584,15 @@ const RATING_PERIOD_MS = 24 * 60 * 60 * 1000;
 const RATING_SYSTEM_VERSION = 1;
 const RATING_SERVICE_ROOM = '__hammerschach_rating_service_v1__';
 const RATING_TYPES = Object.freeze([
-  { key:'daily_classic', label:'Daily Classic' },
-  { key:'daily_freestyle', label:'Daily Freestyle' },
-  { key:'live_classic', label:'Live Classic' },
-  { key:'live_rapid', label:'Live Rapid' },
-  { key:'live_blitz', label:'Live Blitz' },
-  { key:'live_freestyle', label:'Live Freestyle'},
-  {key:'freestyle_rapid', label:'Freestyle Rapid'},
-  {key:'freestyle_blitz', label:'Freestyle Blitz'}
+  {key:'daily_classic', variant:'classic', speed:'daily', label:'Classic · Daily'},
+  {key:'live_classic', variant:'classic', speed:'standard', label:'Classic · Standard'},
+  {key:'live_rapid', variant:'classic', speed:'rapid', label:'Classic · Rapid'},
+  {key:'live_blitz', variant:'classic', speed:'blitz', label:'Classic · Blitz'},
+  {key:'daily_freestyle', variant:'freestyle', speed:'daily', label:'Freestyle · Daily'},
+  {key:'freestyle_standard', variant:'freestyle', speed:'standard', label:'Freestyle · Standard'},
+  {key:'freestyle_rapid', variant:'freestyle', speed:'rapid', label:'Freestyle · Rapid'},
+  {key:'freestyle_blitz', variant:'freestyle', speed:'blitz', label:'Freestyle · Blitz'},
+  {key:'live_freestyle', variant:'archive', label:'Live Freestyle · Altbestand'}
 ]);
 const RATING_TYPE_KEYS = new Set(RATING_TYPES.map(item => item.key));
 let ratingTablesReady = false;
@@ -7603,14 +7604,11 @@ function ratingTypeInfo(key) {
 function ratingTypeFromGame(timeControl, setup) {
   const control = cleanTimeControl(timeControl || null);
   if (!control) return null;
-  const variant = setup && String(setup.variant || '').toLowerCase() === 'freestyle960' ? 'freestyle960' : 'standard';
-  if (control.mode === 'daily') return variant === 'freestyle960' ? 'daily_freestyle' : 'daily_classic';
+  const variant = String(setup?.variant || '').toLowerCase() === 'freestyle960' ? 'freestyle' : 'classic';
   const category = String(control.category || '').toLowerCase();
-  if (variant === 'freestyle960') return ['rapid','blitz'].includes(category) ? 'freestyle_' + category : 'live_freestyle';
-  if (category === 'classic') return 'live_classic';
-  if (category === 'rapid') return 'live_rapid';
-  if (category === 'blitz') return 'live_blitz';
-  return null;
+  const speed = control.mode === 'daily' ? 'daily' : category === 'classic' ? 'standard' : category;
+  if (speed === 'daily' && control.mode !== 'daily') return null;
+  return RATING_TYPES.find(item => item.variant === variant && item.speed === speed)?.key || null;
 }
 
 function ratingDisplayValue(rating, deviation) {
@@ -7678,9 +7676,9 @@ async function ensureRatingRowsForUser(env, userId) {
 function normalizeRatingRow(row, typeKey = '') {
   const info = ratingTypeInfo(typeKey || (row && row.rating_type));
   if (!info) return null;
-  const rating = Number.isFinite(Number(row && row.rating)) ? Number(row.rating) : RATING_START;
-  const deviation = Number.isFinite(Number(row && row.deviation)) ? Number(row.deviation) : RATING_START_DEVIATION;
-  const volatility = Number.isFinite(Number(row && row.volatility)) ? Number(row.volatility) : RATING_START_VOLATILITY;
+  const rating = row && Number.isFinite(Number(row.rating)) ? Number(row.rating) : RATING_START;
+  const deviation = row && Number.isFinite(Number(row.deviation)) ? Number(row.deviation) : RATING_START_DEVIATION;
+  const volatility = row && Number.isFinite(Number(row.volatility)) ? Number(row.volatility) : RATING_START_VOLATILITY;
   const games = Math.max(0, Math.floor(Number(row && row.games || 0)));
   return {
     key: info.key,
@@ -10795,7 +10793,7 @@ async function handleAuthApi(request, env, url) {
 
   if (url.pathname === '/api/rating-rankings' && request.method === 'GET') {
     const type = url.searchParams.get('type') || 'daily_classic';
-    if (!['daily_classic','live_rapid','live_blitz','daily_freestyle','freestyle_rapid','freestyle_blitz'].includes(type)) {
+    if (!ratingTypeInfo(type)?.speed) {
       return json({ok:false, message:'Unbekannte Rangliste.'}, {status:400});
     }
     const session = await lookupAuthSession(env, bearerTokenFromRequest(request));
@@ -16401,7 +16399,10 @@ export class GameRoom {
       const body = await readJsonBody(request);
       if (!body) return json({ok:false, code:'BAD_JSON', message:'Ratingdaten konnten nicht gelesen werden.'}, {status:400});
       try {
-        const result = await rateCompletedGame(this.env, body);
+        // All rooms submit here. Serialize read/compute/write across simultaneous finishes.
+        const pending = (this.ratingWriteQueue || Promise.resolve()).then(() => rateCompletedGame(this.env, body));
+        this.ratingWriteQueue = pending.catch(() => {});
+        const result = await pending;
         return json(result, {status:result.ok ? 200 : 400});
       } catch (_) {
         return json({ok:false, code:'RATING_UPDATE_FAILED', message:'Die Ratingwertung konnte nicht gespeichert werden.'}, {status:500});
