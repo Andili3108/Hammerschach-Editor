@@ -168,19 +168,24 @@ function renderAccountRatings(){
 
 function renderProfileRatingCards(grid, ratings, member){
   const frag = document.createDocumentFragment();
-  let group;
-  RATING_TYPE_ORDER.forEach(info => {
-    if(info.variant === 'archive' && !(ratings[info.key]?.games > 0)) return;
-    if(group !== info.variant){
-      group = info.variant;
-      const title = document.createElement('h4');
-      title.className = 'rating-group-title';
-      title.textContent = {classic:'Classic', freestyle:'Freestyle', archive:'Frühere Wertung'}[group];
-      frag.appendChild(title);
-    }
+  function heading(text, archived = false){
+    const title = document.createElement('h4');
+    title.className = 'rating-group-title' + (archived ? ' rating-archive' : '');
+    title.textContent = text;
+    frag.append(title);
+  }
+  heading('Classic');
+  heading('Freestyle');
+  const paired = ['daily','standard','rapid','blitz'].flatMap(speed =>
+    RATING_TYPE_ORDER.filter(info => info.speed === speed)
+  );
+  const archive = RATING_TYPE_ORDER.find(info => info.variant === 'archive');
+  if(archive && ratings[archive.key]?.games > 0) paired.push(archive);
+  paired.forEach(info => {
+    if(info.variant === 'archive') heading('Frühere Wertung', true);
     const rating = normalizeClientRating(ratings[info.key], info.key, info.label);
     const card = document.createElement('div');
-    card.className = 'auth-rating-card';
+    card.className = info.variant === 'archive' ? 'auth-rating-card rating-archive' : 'auth-rating-card';
     const name = document.createElement('div');
     name.className = 'auth-rating-name';
     name.textContent = info.speed ? info.speed[0].toUpperCase() + info.speed.slice(1) : info.label;
