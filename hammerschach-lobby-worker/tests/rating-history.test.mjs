@@ -14,7 +14,7 @@ async function fixture(t){
     let args=[];
     return {bind(...values){args=values; return this;},async first(){return db.prepare(sql).get(...args);},async all(){return {results:db.prepare(sql).all(...args)};},async run(){return db.prepare(sql).run(...args);}};
   }}};
-  const context=vm.createContext({console,Response,Request,URL,Headers,TextEncoder,TextDecoder,setTimeout,clearTimeout,handleRatingHistoryApi});
+  const context=vm.createContext({console,Response,Request,URL,Headers,TextEncoder,TextDecoder,setTimeout,clearTimeout,handleSchacheckeApi:async()=>null,handleRatingHistoryApi});
   vm.runInContext(source,context);
   context.lookupAuthSession=async(_,token)=>token==='test'?{user:{id:'member002'}}:null;
   await context.ensureRatingTables(env);
@@ -26,7 +26,7 @@ async function fixture(t){
     const res=await context.handleAuthApi(new Request(url,{headers:token?{authorization:'Bearer '+token}:{}}),env,url);
     return {status:res.status,cache:res.headers.get('cache-control'),body:await res.json()};
   };
-  return {db,add,api};
+  return {db,add,api,context,env};
 }
 test('Authentifizierung, Validierung, unbekanntes Mitglied und leere Historie',async t=>{
   const {api}=await fixture(t);
@@ -68,4 +68,26 @@ test('Ältere Seiten bleiben bei neuen Wertungen stabil und verlieren keine Zeit
   const second=(await api('&offset=500&snapshot='+first.snapshot)).body;
   assert.equal(second.points.length,3); assert.equal(second.nextOffset,null); assert.equal(second.total,503);
   assert.deepEqual([...second.points,...first.points].map(p=>p.rating),Array.from({length:503},(_,i)=>1501+i));
+});
+
+test('Freestyle-Zuordnung, Mindestpartien, geteilter Rang und öffentliche Felder', async t => {
+  const {db,context,env} = await fixture(t);
+  for (const speed of ['rapid','blitz','classic']) {
+    const control = {key:'300+0',category:speed};
+    assert.equal(context.ratingTypeFromGame(control,{variant:'standard'}),'live_'+speed);
+    assert.equal(context.ratingTypeFromGame(control,{variant:'freestyle960'}),speed === 'classic' ? 'live_freestyle' : 'freestyle_'+speed);
+  }
+  db.exec("INSERT INTO users VALUES ('member003','Drei'),('member004','Vier')");
+  const insert = db.prepare('INSERT INTO user_ratings(user_id,rating_type,rating,games,updated_at) VALUES(?,?,?,?,CURRENT_TIMESTAMP)');
+  for (const [id,rating,count] of [['member001',1600.2,5],['member002',1600.4,8],['member003',1500,5],['member004',1800,4]]) insert.run(id,'daily_classic',rating,count);
+  for (const member of [false,true]) {
+    const url = new URL('https://example.invalid/api/rating-rankings');
+    const req = new Request(url,{headers:member?{authorization:'Bearer test'}:{}});
+    const response = await context.handleAuthApi(req,env,url);
+    const {rows} = await response.json();
+    assert.deepEqual(rows.map(row=>row.rank),[1,1,3]);
+    assert.deepEqual(Object.keys(rows[0]).sort(),(member?['id']:[]).concat(['games','rank','rating','username']).sort());
+    url.searchParams.set('type','freestyle_rapid');
+    assert.deepEqual((await (await context.handleAuthApi(req,env,url)).json()).rows,[]);
+  }
 });
