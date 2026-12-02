@@ -55,8 +55,10 @@ button.rating-history-link:focus-visible{outline:2px solid var(--ui-accent);outl
 }
 html.dark-mode .rating-history-ranges button[aria-pressed="true"]{color:var(--ui-page)!important;}
 
+.auth-ratings-grid:has(.rating-group-title) {grid-template-columns:repeat(2,minmax(0,1fr))}
+.auth-ratings-grid .rating-archive {grid-column:1 / -1}
+.auth-ratings-grid .rating-group-title:nth-child(2) {color:var(--ui-info)}
 .auth-ratings-grid .rating-group-title {
-  grid-column:1 / -1;
   margin:8px 0 0;
   color:var(--ui-accent);
   font-size:15px;

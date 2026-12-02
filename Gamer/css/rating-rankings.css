@@ -4,7 +4,25 @@
 }
 
 #ratingRanks:not([open]) {display:none}
-#ratingRanks[open] {display:block;width:min(720px,94vw);max-height:88dvh;overflow:auto;color:var(--ui-text)}
+html:has(#ratingRanks[open]),body:has(#ratingRanks[open]) {overflow:hidden!important;overscroll-behavior:none}
+#ratingRanks[open] {
+  --rank-top:8dvh;
+  display:flex;flex-direction:column;position:fixed;inset:var(--rank-top) 0 auto;margin:0 auto;
+  width:min(720px,calc(100vw - 24px));height:min(640px,calc(100dvh - var(--rank-top) - 16px));
+  max-height:none;box-sizing:border-box;overflow:hidden;color:var(--ui-text);overscroll-behavior:none;
+}
+html.gamer-screen-fit #ratingRanks {zoom:calc(1 / var(--gamer-screen-scale))}
+#ratingRanks .members-search-box {display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+#ratingRanks header,#ratingRanks form,#ratingRanks .rank-choices {flex-shrink:0}
+#rankCards {min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;list-style:none;padding:0 3px;margin:0}
+@media(max-width:600px),(max-height:500px){
+  #ratingRanks[open] {--rank-top:calc(16px + env(safe-area-inset-top));height:calc(100dvh - var(--rank-top) - 12px - env(safe-area-inset-bottom))}
+}
+@media(max-height:500px){
+  #ratingRanks[open] {padding-block:6px}
+  #ratingRanks .members-actions {display:none}
+  #ratingRanks .members-search-box,#ratingRanks .rank-choices {margin-block:2px}
+}
 #ratingRanks::backdrop {background:rgb(0 0 0 / .48)}
 #ratingRanks {--rank-accent:var(--ui-accent)}
 #ratingRanks:has([data-variant=freestyle][aria-pressed=true]) {--rank-accent:var(--ui-info)}
@@ -14,15 +32,14 @@
 #ratingRanks button:disabled {color:var(--ui-muted);opacity:.7;cursor:default}
 #ratingRanks p {font-size:.9em;color:var(--ui-muted);margin:12px 0}
 #rankStatus:empty {display:none}
-#ratingRanks table {width:100%;border-collapse:separate;border-spacing:0 6px;font-variant-numeric:tabular-nums}
-#ratingRanks th,#ratingRanks td {padding:8px clamp(4px,1vw,10px);border-bottom:1px solid var(--ui-line);text-align:right}
-#ratingRanks th {background:var(--ui-surface-alt);font-size:.87em}
-#ratingRanks th:first-child,#ratingRanks td:first-child {text-align:center;width:3em}
-#ratingRanks th:nth-child(2),#ratingRanks td:nth-child(2) {text-align:left;overflow-wrap:anywhere}
-#ratingRanks .podium td:first-child {color:var(--rank-accent);font-weight:bold}
-#ratingRanks tbody td {border-block:1px solid rgb(var(--ui-line-rgb) / .18);background:var(--ui-surface)}
-#ratingRanks tbody td:first-child {border-left:1px solid var(--ui-line);border-radius:12px 0 0 12px}
-#ratingRanks tbody td:last-child {border-right:1px solid var(--ui-line);border-radius:0 12px 12px 0}
-#ratingRanks .own td {background:var(--ui-surface-alt)}
-#ratingRanks .own td:first-child {box-shadow:inset 3px 0 var(--rank-accent)}
-#ratingRanks td .rank-name {display:inline-block;max-width:100%;min-height:36px;padding:3px 0;overflow-wrap:anywhere;border:0;background:transparent;box-shadow:none;border-radius:0;color:var(--ui-info);font:inherit;font-weight:bold;text-align:left;text-decoration:underline;text-underline-offset:3px}
+
+#rankCards .rank-card {display:flex;align-items:center;gap:clamp(6px,1vw,12px);margin:0 0 7px;padding:9px 10px}
+#rankCards .podium {border-inline-start:4px solid #e6c46e}
+#rankCards .own {border-inline-start:4px solid #843f46;background:var(--ui-surface-alt)}
+#rankCards .rank-position {font-weight:bold;font-variant-numeric:tabular-nums;color:var(--ui-muted)}
+#rankCards .rank-person {min-width:0;flex:1;overflow-wrap:anywhere}
+#rankCards .rank-name {font:inherit;font-weight:bold;color:var(--ui-text)}
+#rankCards button.rank-name {width:auto;padding:3px 0;border:0;background:transparent;box-shadow:none;text-align:left;overflow-wrap:anywhere}
+#rankCards button.rank-name:hover {text-decoration:underline}
+#rankCards .rank-score {display:grid;text-align:right;color:var(--ui-accent);font-variant-numeric:tabular-nums}
+#rankCards .rank-score small {font-size:11px;color:var(--ui-muted)}
