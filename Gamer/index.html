@@ -49,7 +49,7 @@
 <link rel="stylesheet" href="css/gamer-appearance.css?v=20261127-background-1">
 <link rel="stylesheet" href="css/member-hovercard.css?v=20260919-playercard-1">
 <link rel="stylesheet" href="css/article-unread.css?v=20260919-compact-3">
-<link rel="stylesheet" href="css/profile-extras.css?v=20261202-acht-wertungen">
+<link rel="stylesheet" href="css/profile-extras.css?v=20261202-rangkarten">
 <link rel="stylesheet" href="css/training-impulses.css?v=20260925-1">
 <link rel="stylesheet" href="css/live-board.css?v=20261012-tv-boards-1">
 <link rel="stylesheet" href="css/schachecke.css?v=20261011-3">
@@ -62,7 +62,7 @@
 <link rel="stylesheet" href="css/screen-fit.css?v=20261129-board-footer-1">
 <script defer src="js/screen-fit.js?v=20261129-board-footer-1"></script>
 <link rel="stylesheet" href="css/tv-regie.css?v=20261201-1">
-<link rel="stylesheet" href="css/rating-rankings.css?v=2">
+<link rel="stylesheet" href="css/rating-rankings.css?v=20261202-rangkarten">
 </head>
 <body>
 <div class="app" role="main">
@@ -1054,7 +1054,7 @@
           <h4>29. Ratings für Mitglieder</h4>
           <p>Der Partieeröffner wählt vor der Raumerstellung <strong>„Gewertet“</strong> oder <strong>„Ungewertet“</strong>. Gewertet werden nur entsprechend ausgewählte, neu gestartete Partien zwischen zwei registrierten Mitgliedern. Partien mit einem Gast bleiben unabhängig von der Auswahl ungewertet. Alle Ratingbereiche starten nach dem Glicko-2-Vorbild bei <strong>1500?</strong>; das Fragezeichen kennzeichnet ein noch vorläufiges Rating mit hoher Unsicherheit.</p>
           <p>Besucher öffnen die Rangliste über „Partien → Rangliste“, Mitglieder über „Mitglieder → Rating-Rangliste“. Ab fünf gewerteten Partien pro Kategorie erscheint der Spielername mit Rating und Partienzahl. Gleiche angezeigte Ratings teilen sich einen Platz.</p>
-          <p>Classic und Freestyle haben je vier Wertungen: Daily, Standard (live mit klassischer Bedenkzeit), Rapid und Blitz. Die Ranglisten für Freestyle Rapid und Blitz werden später freigeschaltet. Das frühere gemeinsame Live-Freestyle-Rating findest du bei gespielten Partien im Profil unter „Frühere Wertung“.</p>
+          <p>Classic und Freestyle haben je vier Wertungen: Daily, Standard (live mit klassischer Bedenkzeit), Rapid und Blitz. Alle acht Ranglisten sind frei zugänglich. Das frühere gemeinsame Live-Freestyle-Rating findest du bei gespielten Partien im Profil unter „Frühere Wertung“.</p>
           <p>In den Spielerleisten direkt am Brett wird während der Partie das passende Rating beider Spieler angezeigt. Beim Gegner ergänzt der Direktvergleich in derselben Kategorie dieses gemeinsame Informationsfeld. Erst nach Partieende erscheint zusätzlich die Ratingänderung. In der Accountverwaltung und im geschützten Mitgliederprofil sind alle Ratings einschließlich Partien, Siegen, Remis und Niederlagen vollständig aufgelistet.</p>
           <p>Über <strong>„Mein Profil bearbeiten“</strong> können Mitglieder freiwillig ein Profilbild, ihren echten Namen, ihren Schachverein, eine DWZ als ungeprüfte Selbstauskunft und einen kurzen „Über mich“-Text mit höchstens 400 Zeichen hinterlegen. Über <strong>„Mein Profil ansehen“</strong> öffnest du anschließend genau dieselbe Profilansicht, die auch andere Mitglieder sehen, und kannst Darstellung und Vollständigkeit selbst kontrollieren. Von dort führt <strong>„Profil bearbeiten“</strong> direkt zurück zur Bearbeitung. Das ausgewählte Bild wird ohne zusätzliche Vorschau automatisch mittig zugeschnitten und auf 256 × 256 Pixel verkleinert. Diese Angaben sind nur für eingeloggte Mitglieder sichtbar und können jederzeit geändert oder vollständig entfernt werden.</p>
 
@@ -2831,7 +2831,7 @@
 <script src="js/account-profile.js?v=20260917-theme-3"></script>
 <script src="js/auth-recovery.js?v=20260918-password-reset-1"></script>
 <script src="js/rating-history.js?v=20260920-profile-1"></script>
-<script src="js/auth-account.js?v=20261202-acht-wertungen"></script>
+<script src="js/auth-account.js?v=20261202-rangkarten"></script>
 <script src="js/tournament-themes.js?v=20260917-theme-3"></script>
 <script src="js/tournament-setup.js?v=20260927-series-3"></script>
 <script src="js/live-tournaments.js?v=20261005-gamer-brand-1"></script>
@@ -2904,10 +2904,10 @@
   <div class="members-filter-group rank-choices" aria-label="Schachart" role="group"><button class="members-filter-btn" data-variant="classic">Classic</button><button class="members-filter-btn" data-variant="freestyle">Freestyle</button></div>
   <div class="members-filter-group rank-choices" aria-label="Bedenkzeit" role="group"><button class="members-filter-btn" data-speed="daily">Daily</button><button class="members-filter-btn" data-speed="standard" title="Live mit klassischer Bedenkzeit">Standard</button><button class="members-filter-btn" data-speed="rapid">Rapid</button><button class="members-filter-btn" data-speed="blitz">Blitz</button></div>
   <p class="member-search-hint"><span id="rankStandardHint" hidden>Standard: live mit klassischer Bedenkzeit. </span>Ab fünf gewerteten Partien je Kategorie.</p><p id="rankStatus" role="status"></p>
-  <table hidden><thead><tr><th>Rang</th><th>Spieler</th><th>Rating</th><th>Partien</th></tr></thead><tbody></tbody></table>
+  <ol id="rankCards" tabindex="0" aria-label="Platzierungen"></ol>
   </div>
   <form method="dialog" class="members-actions"><button>Schließen</button></form>
 </dialog>
-<script src="js/rating-rankings.js?v=20261202-acht-wertungen"></script>
+<script src="js/rating-rankings.js?v=20261202-rangkarten"></script>
 </body>
 </html>
