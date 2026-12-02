@@ -8,7 +8,7 @@ VALUES
 'Im Profil findest du jetzt für jede Schachart vier eigene Wertungen.',
 'Unter Meine Ratings und im Mitgliederprofil stehen jeweils Daily, Standard, Rapid und Blitz. Standard ist eine Live-Partie mit klassischer Bedenkzeit. Ein Klick auf eine Wertung öffnet den zugehörigen Verlauf.
 
-Dein bisheriges Live Classic findest du unter Classic · Standard wieder. Hast du Partien im früheren Sammelbereich Live Freestyle gespielt, findest du sie im Profil unter Frühere Wertung. Neue Freestyle-Standard-Partien beginnen in einem eigenen Bereich bei 1500?.
+Dein bisheriges Live Classic findest du unter Classic · Standard wieder. Neue Freestyle-Standard-Partien beginnen in einem eigenen Bereich bei 1500?.
 
 Besucher finden die Ranglisten unter Partien → Rangliste, Mitglieder unter Mitglieder → Rating-Rangliste. Alle acht Ranglisten sind auswählbar. Nach fünf gewerteten Partien in einer Kategorie erscheinst du in deren Rangliste. Die Spielerkarten lassen sich direkt im Fenster durchscrollen.',
 'draft',strftime('%Y-%m-%dT%H:%M:%fZ','now'),0,'system',strftime('%Y-%m-%dT%H:%M:%fZ','now'),strftime('%Y-%m-%dT%H:%M:%fZ','now'));
