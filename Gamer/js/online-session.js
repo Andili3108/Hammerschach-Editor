@@ -6,7 +6,9 @@ const RATING_TYPE_ORDER = [
   {key:'live_classic', label:'Live Classic'},
   {key:'live_rapid', label:'Live Rapid'},
   {key:'live_blitz', label:'Live Blitz'},
-  {key:'live_freestyle', label:'Live Freestyle'}
+  {key:'live_freestyle', label:'Live Freestyle'},
+  {key:'freestyle_rapid', label:'Freestyle Rapid'},
+  {key:'freestyle_blitz', label:'Freestyle Blitz'}
 ];
 const RATING_PROVISIONAL_DEVIATION = 110;
 

@@ -285,6 +285,11 @@
   function runSourceAction(source){
     if(sourceDisabled(source) || source.hidden) return;
     closeDrawer(false);
+    if (source.id === 'visitorRankBtn' || source.id === 'memberRankBtn') {
+      openButton.focus();
+      source.click();
+      return;
+    }
     requestAnimationFrame(() => source.click());
   }
 

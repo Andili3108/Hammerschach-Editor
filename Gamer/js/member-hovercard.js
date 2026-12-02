@@ -7,7 +7,7 @@ const MemberHovercard = (() => {
   const hoverDevice = window.matchMedia('(any-hover: hover) and (any-pointer: fine)');
   let card = null, anchor = null, openTimer = 0, closeTimer = 0, revision = 0;
   let keyboardNavigation = false, activeMemberId = '';
-  const labels = {daily_classic:'Daily', live_classic:'Live Classic', live_rapid:'Rapid', live_blitz:'Blitz', daily_freestyle:'Daily', live_freestyle:'Live'};
+  const labels = {daily_classic:'Daily', live_classic:'Live Classic', live_rapid:'Rapid', live_blitz:'Blitz', daily_freestyle:'Daily', live_freestyle:'Live', freestyle_rapid:'Rapid', freestyle_blitz:'Blitz'};
   const signedIn = () => !!(onlineAuthToken && onlineAuthUser);
   const node = (tag, className, text) => {
     const element = document.createElement(tag);
@@ -76,7 +76,7 @@ const MemberHovercard = (() => {
   }
   function ratingKeys(target){
     return String(target.ratingType || '').includes('freestyle') || target.variant === 'freestyle960'
-      ? ['daily_freestyle','live_freestyle']
+      ? ['daily_freestyle','live_freestyle','freestyle_rapid','freestyle_blitz']
       : ['daily_classic','live_classic','live_rapid','live_blitz'];
   }
   function render(member, target){
@@ -232,7 +232,7 @@ function memberCardRoomContext(){
   const setup = onlineRoomGameSetup || {};
   const freestyle = setup.variant === 'freestyle960';
   const derived = control.mode === 'daily' ? (freestyle ? 'daily_freestyle' : 'daily_classic')
-    : freestyle ? 'live_freestyle' : ({classic:'live_classic', rapid:'live_rapid', blitz:'live_blitz'}[control.category] || '');
+    : freestyle ? (['rapid','blitz'].includes(control.category) ? 'freestyle_' + control.category : 'live_freestyle') : ({classic:'live_classic', rapid:'live_rapid', blitz:'live_blitz'}[control.category] || '');
   return {ratingType:onlineRatingState && onlineRatingState.type || derived, variant:setup.variant};
 }
 function refreshBoardMemberLinks(){

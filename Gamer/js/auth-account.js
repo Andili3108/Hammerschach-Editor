@@ -321,6 +321,8 @@ function updateAuthUi(){
   }
   if(playerMenuEl){
     playerMenuEl.hidden = !loggedIn;
+    document.getElementById('visitorRankBtn').hidden = loggedIn;
+    document.getElementById('memberRankBtn').hidden = !loggedIn;
     if(!loggedIn) closePlayerMenu();
   }
   if(profileOpenBtn){
