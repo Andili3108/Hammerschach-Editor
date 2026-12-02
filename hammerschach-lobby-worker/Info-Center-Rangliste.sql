@@ -6,7 +6,7 @@ INSERT OR IGNORE INTO info_center_items
 VALUES
 ('rating-rangliste-20261202','update','Die Gamer-Rangliste ist da',
 'Entdecke die Platzierungen in Classic und Freestyle.',
-'Als Besucher öffnest du die Rangliste direkt im Menü. Als Mitglied findest du sie unter Mitglieder → Rating-Rangliste und erkennst deinen Platz am Zusatz „du“.
+'Als Besucher öffnest du die Rangliste unter Partien → Rangliste. Als Mitglied findest du sie unter Mitglieder → Rating-Rangliste und erkennst deinen Platz am Zusatz „du“.
 
 Wähle Classic oder Freestyle und danach die Bedenkzeit. Ab fünf gewerteten Partien in derselben Kategorie erscheint dein Spielername mit Rating und Partienzahl. Bei gleichem angezeigtem Rating teilt ihr euch den Platz.
 
