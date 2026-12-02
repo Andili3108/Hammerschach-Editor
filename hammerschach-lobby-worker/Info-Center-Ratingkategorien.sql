@@ -10,5 +10,5 @@ VALUES
 
 Dein bisheriges Live Classic findest du unter Classic · Standard wieder. Hast du Partien im früheren Sammelbereich Live Freestyle gespielt, findest du sie im Profil unter Frühere Wertung. Neue Freestyle-Standard-Partien beginnen in einem eigenen Bereich bei 1500?.
 
-Besucher finden die Ranglisten unter Partien → Rangliste, Mitglieder unter Mitglieder → Rating-Rangliste. Beide Standard-Ranglisten sind auswählbar. Nach fünf gewerteten Partien in einer Kategorie erscheinst du in deren Rangliste. Freestyle Rapid und Blitz zählen bereits getrennt. Ihre Ranglisten werden später freigeschaltet.',
+Besucher finden die Ranglisten unter Partien → Rangliste, Mitglieder unter Mitglieder → Rating-Rangliste. Alle acht Ranglisten sind auswählbar. Nach fünf gewerteten Partien in einer Kategorie erscheinst du in deren Rangliste. Die Spielerkarten lassen sich direkt im Fenster durchscrollen.',
 'draft',strftime('%Y-%m-%dT%H:%M:%fZ','now'),0,'system',strftime('%Y-%m-%dT%H:%M:%fZ','now'),strftime('%Y-%m-%dT%H:%M:%fZ','now'));

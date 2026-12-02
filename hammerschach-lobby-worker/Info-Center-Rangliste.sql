@@ -10,5 +10,5 @@ VALUES
 
 Wähle Classic oder Freestyle und danach die Bedenkzeit. Ab fünf gewerteten Partien in derselben Kategorie erscheint dein Spielername mit Rating und Partienzahl. Bei gleichem angezeigtem Rating teilt ihr euch den Platz.
 
-Für neue Freestyle-Rapid- und Blitzpartien zählt der Gamer bereits getrennt. Die beiden Ranglisten werden später freigeschaltet.',
+Alle acht Ranglisten sind zugänglich. Auch Freestyle Rapid und Blitz haben eigene Platzierungen.',
 'draft',strftime('%Y-%m-%dT%H:%M:%fZ','now'),0,'system',strftime('%Y-%m-%dT%H:%M:%fZ','now'),strftime('%Y-%m-%dT%H:%M:%fZ','now'));
