@@ -3080,8 +3080,9 @@ html.dark-mode .tournament-bracket-slot.winner .tournament-bracket-score{color:#
 }
 
 /* Einheitlicher, jederzeit erreichbarer Abschluss fuer lange Dialoge. */
-.list-dialog-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex:0 0 auto;}
-.list-dialog-title-row h3{min-width:0;flex:1 1 auto;}
+.list-dialog-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:0 0 auto;margin-bottom:12px;}
+.list-dialog-title-row h3{min-width:0;flex:1 1 auto;margin:0;}
+.list-dialog-title-row>form{display:flex;margin:0;flex:0 0 auto;}
 .list-dialog-close-icon{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;flex:0 0 38px;padding:0!important;border-radius:11px!important;font-size:23px!important;line-height:1!important;}
 .private-messages-mobile-back{display:none!important;}
 
