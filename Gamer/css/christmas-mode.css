@@ -77,3 +77,41 @@ html.christmas-mode.member-lobby-view .lobby-christmas-ornaments { display:block
 @media(prefers-reduced-motion:reduce) {
   #mobileNavTestStatus.lobby-welcome-rotating { animation:none; }
 }
+
+/* Fixed overlay within .app's stacking context, below dialogs and menus.
+   Cancel the existing body zoom so tower sizes stay in viewport CSS pixels. */
+.christmas-snow {
+  position:fixed; inset:0; z-index:20; overflow:hidden;
+  pointer-events:none; user-select:none;
+  zoom:calc(1 / var(--gamer-screen-scale, 1));
+}
+.christmas-snow * { pointer-events:none; }
+.christmas-snow-fall {
+  position:absolute; top:-24px; width:var(--snow-size); height:var(--snow-size);
+  left:calc(3% + var(--snow-index) * (94% / 18));
+  opacity:var(--snow-opacity);
+  animation:christmas-snow-fall var(--snow-duration) var(--snow-delay) linear infinite;
+}
+.christmas-snow-fall > span {
+  display:block; width:100%; height:100%;
+  background:url('../assets/snow-tower.svg') center / contain no-repeat;
+  filter:drop-shadow(0 1px 1px rgba(0,0,0,.18));
+  animation:christmas-snow-sway var(--snow-sway) var(--snow-delay) ease-in-out infinite alternate;
+}
+@keyframes christmas-snow-fall {
+  from { transform:translateY(0); }
+  to { transform:translateY(calc(100vh + 48px)); }
+}
+@keyframes christmas-snow-sway {
+  from { transform:translateX(-9px) rotate(-9deg); }
+  to { transform:translateX(9px) rotate(9deg); }
+}
+@media(max-width:700px) {
+  .christmas-snow-fall { left:calc(3% + var(--snow-index) * (94% / 10)); }
+  .christmas-snow-fall:nth-child(n+11) { display:none; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .christmas-snow { display:none !important; }
+  .christmas-snow * { animation:none !important; }
+}
+html.member-lobby-view .christmas-snow { display:none !important; }
