@@ -8,6 +8,36 @@
   const backdrop = document.getElementById('adminOverviewBackdrop');
   const toggle = document.getElementById('christmasModeToggle');
   const status = document.getElementById('seasonalAdminStatus');
+  // Only the anonymous start view gets snow; existing lobby decoration stays intact.
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let snow;
+  function syncSnow() {
+    const active = enabled && !welcome.hidden && !document.hidden && !reducedMotion.matches
+      && !document.documentElement.classList.contains('member-lobby-view');
+    if (!active) {
+      snow?.remove();
+      snow = null;
+      return;
+    }
+    if (snow) return;
+    snow = document.createElement('div');
+    snow.className = 'christmas-snow';
+    snow.setAttribute('aria-hidden', 'true');
+    // A fixed pool, CSS transforms only: no animation loop, timers or layout reads.
+    for (let i = 0; i < 18; i++) {
+      const flake = document.createElement('span');
+      flake.className = 'christmas-snow-fall';
+      flake.style.cssText = `--snow-index:${i};--snow-size:${6 + (i * 7 % 9)}px;`
+        + `--snow-opacity:${0.38 + (i % 5) * 0.1};--snow-duration:${24 + (i * 7 % 17)}s;`
+        + `--snow-delay:-${i * 3.7}s;--snow-sway:${5 + i % 5}s;`;
+      flake.append(document.createElement('span'));
+      snow.append(flake);
+    }
+    document.querySelector('.app').append(snow);
+  }
+  reducedMotion.addEventListener('change', syncSnow);
+  document.addEventListener('visibilitychange', syncSnow);
+  new MutationObserver(syncSnow).observe(document.documentElement, {attributes:true, attributeFilter:['class']});
   // Reuse the existing fir artwork. Fit each branch only into measured free space.
   const headers = [...document.querySelectorAll('.shell > header')];
   const decorations = headers.map((header, headerIndex) => {
@@ -101,6 +131,7 @@
     panel.hidden = !enabled || welcome.hidden;
     if (panel.hidden && video.querySelector('iframe')) video.replaceChildren(consent);
     document.documentElement.classList.toggle('christmas-mode', enabled);
+    syncSnow();
     adminPanel.hidden = !isCurrentUserAdmin();
     toggle.disabled = !known || saving;
     if (!saving) toggle.checked = enabled;
