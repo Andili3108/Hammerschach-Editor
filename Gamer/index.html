@@ -39,7 +39,7 @@
   } catch(_){ }
 </script>
 <!-- Design v11: produktive Hammerschach-Turnierzentrale -->
-  <link rel="stylesheet" href="css/gamer.css?v=20261203-dialog-header-1" />
+  <link rel="stylesheet" href="css/gamer.css?v=20261205-webapp" />
 <link rel="stylesheet" href="css/move-notation.css?v=20260917-theme-3">
 <link rel="stylesheet" href="css/my-games-overview.css?v=20261201-zugpfeile-1">
 <link rel="stylesheet" href="css/member-games.css?v=20260917-theme-3">
@@ -103,6 +103,7 @@
                 <button id="firstStepsOpenBtn" class="header-menu-item" type="button" role="menuitem">🚀 Erste Schritte</button>
                 <button id="infoGuideOpenBtn" class="header-menu-item" type="button" role="menuitem">📖 Handbuch</button>
                 <button id="leitbildOpenBtn" class="header-menu-item" type="button" role="menuitem">🤝 Unser Leitbild</button>
+                <button id="webAppOpenBtn" class="header-menu-item" type="button" role="menuitem">📲 Gamer als WebApp</button>
                 </div>
               </div>
       <button id="themeToggleBtn" class="button-flat theme-toggle-btn" type="button" aria-haspopup="dialog" aria-label="Einstellungen öffnen" title="Einstellungen">⚙</button>
@@ -218,6 +219,7 @@
                 <button class="mobile-nav-test-item mobile-nav-accordion-item" type="button" data-mobile-nav-target="firstStepsOpenBtn"><span>🚀</span><strong>Erste Schritte</strong></button>
                 <button class="mobile-nav-test-item mobile-nav-accordion-item" type="button" data-mobile-nav-target="infoGuideOpenBtn"><span>📖</span><strong>Handbuch</strong></button>
                 <button class="mobile-nav-test-item mobile-nav-accordion-item" type="button" data-mobile-nav-target="leitbildOpenBtn"><span>🤝</span><strong>Unser Leitbild</strong></button>
+                <button class="mobile-nav-test-item mobile-nav-accordion-item" type="button" data-mobile-nav-target="webAppOpenBtn"><span>📲</span><strong>Gamer als WebApp</strong></button>
               </div>
             </div>
           </section>
@@ -821,6 +823,68 @@
       </div>
     </div>
 
+    <div id="webAppBackdrop" class="info-backdrop" hidden>
+      <div class="info-modal" role="dialog" aria-modal="true" aria-labelledby="webAppTitle">
+        <div class="list-dialog-title-row">
+          <h3 id="webAppTitle">Gamer als WebApp</h3>
+          <button id="webAppCloseBtn" class="button-flat list-dialog-close-icon" type="button" aria-label="Gamer als WebApp schließen">×</button>
+        </div>
+        <div class="info-scroll" tabindex="0">
+          <p>Wusstest du schon, dass du den Hammerschach-Gamer wie eine App nutzen kannst? In wenigen Schritten holst du ihn direkt auf dein Gerät. Dazu brauchst du weder den App Store noch den Google Play Store.</p>
+          <ul>
+            <li>Einmal auf den Hammerschach-Turm tippen und schon bist du im Gamer.</li>
+            <li>Im eigenen App-Fenster bleibt ohne die üblichen Browserleisten mehr Platz fürs Schachbrett.</li>
+            <li>Neuerungen kommen über die Website. Du musst keine App-Updates einspielen.</li>
+            <li>Der zusätzliche Speicherbedarf ist in der Regel gering.</li>
+            <li>Der Gamer bleibt kostenlos und werbefrei.</li>
+          </ul>
+          <h4>So geht’s auf deinem Gerät</h4>
+          <p>Öffne zuerst <strong>hammerschach-gamer.de</strong> im angegebenen Browser. Wähle dann hier die passende Anleitung.</p>
+          <details>
+            <summary>📱 iPhone und iPad · Safari</summary>
+            <ol>
+              <li>Tippe auf <strong>Teilen</strong> (Quadrat mit Pfeil nach oben). Je nach iPhone-Ansicht findest du es unter <strong>Mehr (…)</strong>.</li>
+              <li>Wähle <strong>Zum Home-Bildschirm</strong> oder <strong>Zu Home-Bildschirm hinzufügen</strong>. Auf dem iPad tippe bei Bedarf zuerst auf <strong>Mehr</strong>. Fehlt der Eintrag am iPhone, scrolle zu <strong>Aktionen bearbeiten</strong> und füge ihn hinzu.</li>
+              <li>Falls angezeigt, aktiviere <strong>Als Web-App öffnen</strong>. Tippe auf <strong>Hinzufügen</strong>. Jetzt kannst du den Gamer über den Turm auf deinem Home-Bildschirm starten.</li>
+            </ol>
+          </details>
+          <details>
+            <summary>📱 Android · Chrome</summary>
+            <ol>
+              <li>Tippe neben der Adressleiste auf die drei Punkte <strong>⋮</strong>.</li>
+              <li>Wähle <strong>Installieren und Verknüpfung erstellen</strong> oder, je nach Version, <strong>Zum Startbildschirm hinzufügen</strong>.</li>
+              <li>Tippe auf <strong>Installieren</strong> und bestätige. Öffne den Gamer anschließend über das App-Symbol. Wird nur eine Verknüpfung angeboten, kann diese im Browser starten.</li>
+            </ol>
+          </details>
+          <details>
+            <summary>💻 Mac · Safari</summary>
+            <ol>
+              <li>Ab macOS Sonoma 14 findest du oben in der Menüleiste unter <strong>Ablage</strong> den Eintrag <strong>Zum Dock hinzufügen</strong>.</li>
+              <li>Übernimm den vorgeschlagenen Namen oder gib einen eigenen ein. Klicke auf <strong>Hinzufügen</strong>.</li>
+              <li>Klicke künftig im Dock auf den Hammerschach-Turm.</li>
+            </ol>
+          </details>
+          <details>
+            <summary>🖥️ Mac und Windows · Chrome</summary>
+            <ol>
+              <li>Klicke rechts oben auf die drei Punkte <strong>⋮</strong> und öffne <strong>Streamen, speichern und teilen</strong>.</li>
+              <li>Wähle <strong>Seite als App installieren…</strong>. Siehst du bereits ein Installationssymbol in der Adressleiste, kannst du auch darauf klicken.</li>
+              <li>Bestätige mit <strong>Installieren</strong>. Der Gamer öffnet sich in einem eigenen Fenster. Unter Windows findest du ihn über die Startmenü-Suche. Am Mac kannst du das geöffnete Symbol per Rechtsklick im Dock unter <strong>Optionen → Im Dock behalten</strong> festhalten.</li>
+            </ol>
+          </details>
+          <details>
+            <summary>🖥️ Windows · Edge</summary>
+            <ol>
+              <li>Klicke rechts oben auf die drei Punkte <strong>…</strong>. Öffne <strong>Weitere Tools → Apps</strong>. In manchen Versionen findest du <strong>Apps</strong> direkt im Menü.</li>
+              <li>Wähle <strong>Diese Website als App installieren</strong> und bestätige mit <strong>Installieren</strong>. Du kannst auch den Installationshinweis in der Adressleiste nutzen, wenn Edge ihn anzeigt.</li>
+              <li>Möchtest du den Gamer ans Startmenü anheften? Öffne <strong>edge://apps</strong> in Edge, wähle beim Gamer <strong>Details</strong> und dann <strong>An Start anheften</strong>.</li>
+            </ol>
+          </details>
+          <p><strong>Weil Schach einfach hammermäßig ist!</strong></p>
+        </div>
+      </div>
+    </div>
+
     <div id="infoBackdrop" class="info-backdrop" hidden>
       <div class="info-modal" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
         <h3 id="infoTitle">Gamer – Handbuch</h3>
@@ -831,14 +895,14 @@
           <h5>📌 Schwarzes Brett – Turniere und Vereinsmeldungen</h5>
           <p>Auf der Besucher-Startseite und in der Lobby teilt sich das Schwarze Brett eine Karte mit dem <strong>Gamer-Ticker</strong>. Wähle <strong>„📌 Schwarzes Brett“</strong>, um regionale Turniereinladungen und Vereinsmeldungen zu sehen. Beim ersten Besuch ist der Ticker ausgewählt. Danach merkt sich dein Browser den zuletzt gewählten Reiter. Auch wenn du in der Lobby zum Chat und wieder zurück wechselst, findest du deine Auswahl wieder.</p>
           <p>Die zuletzt veröffentlichte Meldung steht oben. <strong>„NEU“</strong> kennzeichnet jede Meldung in den ersten sieben Tagen nach der Veröffentlichung. Die Zahl am Reiter zeigt, wie viele Meldungen gerade neu sind. Ein Klick auf einen Titel öffnet die vollständige Meldung. Je nach Beitrag findest du dort Bilder, Dateianhänge oder die Schaltflächen <strong>„Zur Ausschreibung“</strong> und <strong>„Zur Turnierseite“</strong>. Anhänge und externe Links öffnen sich in einem eigenen Tab. Mit <strong>„Schließen“</strong> kehrst du zur Liste zurück.</p>
-          <p>Im Dropdown <strong>„❓ Hilfe &amp; Infos“</strong> stehen die Punkte <strong>„🚀 Erste Schritte“</strong>, <strong>„📖 Handbuch“</strong> und <strong>„🤝 Unser Leitbild“</strong>. Nach dem ersten erfolgreichen Login erscheint das Leitbild einmalig automatisch; die Bestätigung wird dem Account zugeordnet, damit der Hinweis nicht auf jedem Gerät erneut erscheint.</p>
+          <p>Im Dropdown <strong>„❓ Hilfe &amp; Infos“</strong> stehen die Punkte <strong>„🚀 Erste Schritte“</strong>, <strong>„📖 Handbuch“</strong>, <strong>„🤝 Unser Leitbild“</strong> und <strong>„📲 Gamer als WebApp“</strong>. Nach dem ersten erfolgreichen Login erscheint das Leitbild einmalig automatisch; die Bestätigung wird dem Account zugeordnet, damit der Hinweis nicht auf jedem Gerät erneut erscheint.</p>
           <p><strong>Daily Chess ist ausschließlich für registrierte und eingeloggte Mitglieder verfügbar.</strong> Beide Spieler benötigen einen Account, damit ihre Spielerplätze auch nach mehreren Tagen und auf einem anderen Gerät sicher wiedererkannt werden.</p>
           <p>Nach einer neuen Registrierung muss die Mailadresse über den zugesandten Bestätigungslink bestätigt werden. Erst danach ist der Login möglich. Der Gamer zeigt die Empfängeradresse nach der Registrierung und nach einem wegen ausstehender Bestätigung abgewiesenen Login erneut an. Dort kann eine fehlerhafte Adresse korrigiert oder eine neue Bestätigungsmail angefordert werden.</p>
           <p>Nach dem Login kannst du über die Account-Schaltfläche deinen Benutzernamen, deine Mailadresse und dein Kennwort ändern. Zum Schutz ist jeweils das aktuelle Kennwort erforderlich. Eine neue Mailadresse wird erst übernommen, nachdem sie über den zugesandten Link bestätigt wurde; bis dahin bleibt die bisherige Adresse aktiv. Über <strong>„Kennwort vergessen?“</strong> kann ein zeitlich begrenzter Einmal-Link angefordert werden. Ein normaler Account kann außerdem gelöscht werden, sofern keine laufende Live- oder Daily-Partie mehr besteht. Eine noch nicht abgeschlossene Teilnahme an einem laufenden Turnier verhindert die Löschung ebenfalls, auch zwischen Runden und bei Freilosen. Ausnahmen gelten nach dem endgültigen Ausscheiden aus einem reinen K.-o.-Turnier oder nach Abschluss der eigenen Final- beziehungsweise Platzierungsspiele sowie bei pausierter Arena-Teilnahme ohne offene Partie. In Turnieren mit Gruppenphase bleibt die Sperre bis zum Turnierende bestehen. Offene, noch nicht angenommene Daily-Einladungen werden dabei zurückgezogen; beendete Partien bleiben als gemeinsame Partiedokumentation erhalten und werden auf der Seite des gelöschten Accounts anonymisiert. Der Administrator-Account kann weder umbenannt noch selbst gelöscht werden.</p>
           <p>Login, Registrierung und Wiederherstellungsfunktionen sind gegen automatisierte Serienversuche begrenzt. Nach mehreren fehlgeschlagenen Versuchen kann deshalb vorübergehend eine kurze Wartezeit erscheinen. Sicherheitsrelevante Vorgänge werden ohne Speicherung der Klartext-IP-Adresse protokolliert, damit auffällige Zugriffe später nachvollzogen werden können.</p>
 
           <p>Nach dem Login erscheint auf der Startseite die Mitglieder-Lobby mit dem festen <strong>Mitglieder-Chat</strong>. Über <strong>„♟️ Spielen“</strong> im Header öffnest du die Partievorbereitung als eigenes Fenster. Dadurch bleibt die Lobby auch auf Smartphones kompakt. Erst beim Öffnen einer Partie oder eines Zuschauerlinks erscheint wieder die vollständige Spielansicht mit Brett und rechter Spalte.</p>
-          <p>Die aktuelle Desktop-Navigation hält häufig genutzte Ziele direkt bereit: <strong>„🔎 Angebote“</strong>, <strong>„♟️ Spielen“</strong> und <strong>„♟️ Partien“</strong>. Dieses Menü bündelt <strong>„📋 Meine Partien“</strong>, <strong>„👁️ Laufende Partien“</strong> und <strong>„📖 Partiechronik“</strong>. Besucher finden am Ende dieses Menüs die Rangliste. Unter <strong>„♜ Schachwelt“</strong> liegen Ergebnisdienst, Partienarchiv und <strong>„📰 Schach aktuell“</strong>; der redaktionelle Bereich unterscheidet zwischen Turnierberichten und den Schach-News. Das Menü <strong>„🎯 Training“</strong> enthält ausschließlich Lern-, Trainings- und Analysefunktionen. <strong>„📺 Gamer-TV“</strong> folgt als eigener Zugang direkt rechts neben „Training“. Mitglieder, Mein Profil und Nachrichten bilden eine separate Personenreihe; Erste Schritte, Handbuch und Leitbild liegen unter <strong>„❓ Hilfe &amp; Infos“</strong>. Das Zahnrad rechts neben der Hilfe öffnet die Einstellungen. In der Desktop-Lobby ist der doppelte Turnierzugang im Header ausgeblendet; in einem Spielraum oder integrierten Bereich bleibt <strong>„🏆 Turniere“</strong> an seiner bisherigen Position. Dort ersetzt <strong>„↩️ Zur Lobby“</strong> außerdem die Schaltfläche für eine neue Partie.</p>
+          <p>Die aktuelle Desktop-Navigation hält häufig genutzte Ziele direkt bereit: <strong>„🔎 Angebote“</strong>, <strong>„♟️ Spielen“</strong> und <strong>„♟️ Partien“</strong>. Dieses Menü bündelt <strong>„📋 Meine Partien“</strong>, <strong>„👁️ Laufende Partien“</strong> und <strong>„📖 Partiechronik“</strong>. Besucher finden am Ende dieses Menüs die Rangliste. Unter <strong>„♜ Schachwelt“</strong> liegen Ergebnisdienst, Partienarchiv und <strong>„📰 Schach aktuell“</strong>; der redaktionelle Bereich unterscheidet zwischen Turnierberichten und den Schach-News. Das Menü <strong>„🎯 Training“</strong> enthält ausschließlich Lern-, Trainings- und Analysefunktionen. <strong>„📺 Gamer-TV“</strong> folgt als eigener Zugang direkt rechts neben „Training“. Mitglieder, Mein Profil und Nachrichten bilden eine separate Personenreihe; Erste Schritte, Handbuch, Leitbild und die WebApp-Anleitung liegen unter <strong>„❓ Hilfe &amp; Infos“</strong>. Das Zahnrad rechts neben der Hilfe öffnet die Einstellungen. In der Desktop-Lobby ist der doppelte Turnierzugang im Header ausgeblendet; in einem Spielraum oder integrierten Bereich bleibt <strong>„🏆 Turniere“</strong> an seiner bisherigen Position. Dort ersetzt <strong>„↩️ Zur Lobby“</strong> außerdem die Schaltfläche für eine neue Partie.</p>
           <p>Die Schach-News sind für Besucher vollständig und ohne Registrierung lesbar. Im mittig angeordneten Dropdown „Schach-News“ wählst du den gewünschten Artikel aus.</p>
           <p>Auf dem Spielbrett kannst du eine Figur entweder wie bisher antippen und anschließend das Zielfeld wählen oder sie direkt mit Maus beziehungsweise Finger dorthin ziehen. Beim Ziehen dient das gesamte Feld der Figur als großzügige Grifffläche. Ein ungültiger Ablageversuch verändert die Stellung nicht; die Figur bleibt ausgewählt und die erlaubten Zielfelder werden weiterhin angezeigt.</p>
 
@@ -2811,7 +2875,7 @@
 <script src="Mediathek/catalog.js?v=20260917-theme-3"></script>
 <script src="js/mediathek.js?v=20261021-auto-night-1"></script>
 <script src="js/training-impulses.js?v=20261130-frame-size-1"></script>
-<script src="js/embedded-tools.js?v=20261129-board-footer-1"></script>
+<script src="js/embedded-tools.js?v=20261205-webapp"></script>
 <script src="js/member-avatars.js?v=20260917-theme-3"></script>
 <script src="js/lobby-welcome.js?v=20261127-weihnachten-2"></script>
 <script src="js/lobby-chat-unread.js?v=20261011-2"></script>
@@ -2847,7 +2911,7 @@
 <script src="js/open-offers.js?v=20261028-visitor-1"></script>
 <script src="js/public-games.js?v=20260917-theme-3"></script>
 <script src="js/game-archive.js?v=20260917-theme-3"></script>
-<script src="js/info-dialogs.js?v=20260917-theme-3"></script>
+<script src="js/info-dialogs.js?v=20261205-webapp"></script>
 <script src="js/policy-dialogs.js?v=20260917-theme-3"></script>
 <script src="js/online-room-utils.js?v=20260917-theme-3"></script>
 <script src="js/online-ui-state.js?v=20261028-visitor-1"></script>
