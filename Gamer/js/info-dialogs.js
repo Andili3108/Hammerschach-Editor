@@ -36,3 +36,24 @@ if(infoCloseBtn) infoCloseBtn.addEventListener('click', closeInfoDialog);
 if(infoBackdrop) infoBackdrop.addEventListener('click', ev => { if(ev.target === infoBackdrop) closeInfoDialog(); });
 document.addEventListener('keydown', ev => { if(ev.key === 'Escape' && infoBackdrop && !infoBackdrop.hidden) closeInfoDialog(); });
 
+const webAppBackdrop = document.getElementById('webAppBackdrop');
+const webAppScroll = webAppBackdrop.querySelector('.info-scroll');
+document.getElementById('webAppOpenBtn').addEventListener('click', () => {
+  webAppScroll.querySelectorAll('details[open]').forEach(section => { section.open = false; });
+  webAppBackdrop.hidden = false;
+  webAppScroll.scrollTop = 0;
+  webAppScroll.focus();
+});
+
+function closeWebAppDialog(){
+  webAppBackdrop.hidden = true;
+  const mobileMenu = document.getElementById('mobileNavTestOpen');
+  (mobileMenu.getClientRects().length ? mobileMenu : infoMenuBtn).focus();
+}
+document.getElementById('webAppCloseBtn').addEventListener('click', closeWebAppDialog);
+webAppBackdrop.addEventListener('click', event => {
+  if(event.target === webAppBackdrop) closeWebAppDialog();
+});
+document.addEventListener('keydown', event => {
+  if(event.key === 'Escape' && !webAppBackdrop.hidden) closeWebAppDialog();
+});

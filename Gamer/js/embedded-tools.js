@@ -840,7 +840,7 @@ if(tournamentReportToolFrame)tournamentReportToolFrame.addEventListener('load',(
   postTournamentReportToolMessage({type:'hammerschach-tournament-report-visibility',visible:tournamentReportToolActive});
 });
 // Opening the Partien menu or Meine Partien dialog preserves the current tool.
-[newGameBtn,createOnlineBtn,newGameMenuBtn,membersOpenBtn,profileOpenBtn,privateMessagesOpenBtn,openOffersOpenBtn,tournamentsOpenBtn,publicGamesOpenBtn,gameArchiveOpenBtn,authOpenBtn,firstStepsOpenBtn,infoGuideOpenBtn,leitbildOpenBtn].forEach(button=>{
+[newGameBtn,createOnlineBtn,newGameMenuBtn,membersOpenBtn,profileOpenBtn,privateMessagesOpenBtn,openOffersOpenBtn,tournamentsOpenBtn,publicGamesOpenBtn,gameArchiveOpenBtn,authOpenBtn,firstStepsOpenBtn,infoGuideOpenBtn,leitbildOpenBtn,document.getElementById('webAppOpenBtn')].forEach(button=>{
   if(button)button.addEventListener('click',closeEmbeddedTools,{capture:true});
 });
 // Keep the outer section and its painted frame at the same height when
