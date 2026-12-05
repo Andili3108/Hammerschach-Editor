@@ -3818,3 +3818,14 @@ html.dark-mode .color-mode-toggle::before {
     line-height: 1.25;
   }
 }
+
+#webAppBackdrop details {
+  border-top: 1px solid rgb(var(--ui-line-rgb) / .25);
+}
+#webAppBackdrop summary {
+  padding: .7em 0;
+  cursor: pointer;
+  font-weight: 700;
+}
+#webAppBackdrop ol { margin: 0 0 .8em; padding-inline-start: 1.8em; }
+#webAppBackdrop details:last-of-type { margin-bottom: .8em; }
