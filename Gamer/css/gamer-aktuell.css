@@ -1,0 +1,31 @@
+.gamer-aktuell {display:none;box-sizing:border-box;min-width:0;align-items:center;height:28px;overflow:hidden;border:1px solid rgb(var(--ui-line-rgb) / .2);border-radius:8px;background:var(--ui-surface-alt);color:var(--ui-text)}
+.gamer-aktuell .aktuell-item,.gamer-aktuell .aktuell-pause {border:0!important;box-shadow:none!important;border-radius:0;background:transparent!important;color:inherit;font:inherit;min-height:0!important;height:100%;margin:0}
+.gamer-aktuell .aktuell-item {display:flex;align-items:center;gap:8px;padding:0 9px;width:100%;min-width:0;text-align:left;font-size:14px}
+.gamer-aktuell .aktuell-tag {font-weight:700;color:var(--ui-accent);white-space:nowrap}
+.gamer-aktuell .aktuell-text {flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.gamer-aktuell .aktuell-pause {padding:0 8px;border-left:1px solid rgb(var(--ui-line-rgb) / .2)!important;font-size:12px}
+.gamer-aktuell button:focus-visible {outline:2px solid currentColor;outline-offset:-3px}
+.gamer-aktuell button:hover {text-decoration:underline}
+@media(min-width:1101px) {
+  html.visitor-start-view:not(.mobile-nav-test-active,.desktop-board-header-active,.hsc08-active) .gamer-aktuell[data-aktuell=start]:not([hidden]) {display:flex;grid-row:1;grid-column:1/6;width:min(100%,560px)}
+}
+@media(min-width:950px) {
+  html.member-lobby-view:not(.hsc08-active) .gamer-aktuell[data-aktuell=lobby]:not([hidden]) {display:flex;flex:0 1 540px}
+}
+.gamer-aktuell[hidden],.gamer-aktuell [hidden],.aktuell-admin [hidden] {display:none!important}
+.gamer-aktuell button:hover:not(:disabled),.gamer-aktuell button:active:not(:disabled) {transform:none}
+.aktuell-admin {box-sizing:border-box;width:min(720px,94vw);max-height:88dvh;overflow:auto;background:var(--ui-surface);color:var(--ui-text);border:1px solid rgb(var(--ui-line-rgb) / .25);border-radius:15px;padding:20px;font:inherit}
+.aktuell-admin::backdrop {background:#0007}
+.aktuell-admin header,.aktuell-admin .aktuell-actions {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.aktuell-admin h3,.aktuell-admin h4 {margin:0 0 8px;color:var(--ui-accent)}
+.aktuell-admin fieldset {margin:12px 0;padding:12px;border:1px solid rgb(var(--ui-line-rgb) / .24);border-radius:8px}
+.aktuell-admin .aktuell-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.aktuell-admin label {display:grid;gap:4px;align-content:start}
+.aktuell-admin label:has(input[type=checkbox]) {display:flex;gap:6px;align-items:center}
+.aktuell-admin :is(input:not([type=checkbox]),select) {width:100%;box-sizing:border-box;min-width:0;padding:7px;background:var(--ui-surface-alt);color:var(--ui-text);font:inherit;border:1px solid rgb(var(--ui-line-rgb) / .35);border-radius:6px}
+.aktuell-admin .aktuell-list {display:grid;gap:4px;margin-bottom:12px}
+.aktuell-admin .aktuell-list button {text-align:left;overflow-wrap:anywhere}
+.aktuell-admin [role=status] {min-height:1.3em}
+.aktuell-admin [role=alert] {color:var(--ui-accent);font-weight:bold}
+.aktuell-admin .gamer-aktuell:not([hidden]) {display:flex}
+@media(max-width:600px){.aktuell-admin .aktuell-fields{grid-template-columns:1fr}}
