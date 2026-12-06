@@ -272,8 +272,8 @@ function openInfoCenter(itemId){
   if(infoCenterBackdrop){ infoCenterBackdrop.hidden = false; delete infoCenterBackdrop.dataset.adminPreview; }
   renderInfoCenterList();
   const requested = String(itemId || '');
-  const selected = infoCenterItems.find(item => String(item.id) === requested) || infoCenterItems[0] || null;
-  if(selected) openInfoCenterItem(selected.id);
+  const selectedId = requested || infoCenterItems[0]?.id;
+  if(selectedId) openInfoCenterItem(selectedId);
   else renderInfoCenterDetail(null);
 }
 

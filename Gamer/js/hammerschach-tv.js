@@ -662,6 +662,7 @@ function renderSelectedTvSlot(){
   hammerschachScheduleHeightReport(true);
 }
 
+let pendingTvSlot = '';
 function selectHammerschachTvSlot(slotId, options){
   const normalized = String(slotId || '').toLowerCase();
   const slot = tvSlotById(normalized);
@@ -683,7 +684,9 @@ function renderHammerschachTv(tv, options){
   const enabledSlots = slots.filter(slot=>slot.enabled === true);
   const previousSelectedSlotId = hammerschachTvSelectedSlotId;
   const currentStillAvailable = enabledSlots.some(slot=>slot.slotId===hammerschachTvSelectedSlotId);
-  if(!currentStillAvailable){
+  if(pendingTvSlot && enabledSlots.some(slot=>slot.slotId===pendingTvSlot)){
+    hammerschachTvSelectedSlotId = pendingTvSlot;
+  } else if(!currentStillAvailable){
     const stored = tvStoredSelectedSlot();
     const preferred = enabledSlots.find(slot=>slot.slotId===stored)
       || enabledSlots.find(slot=>slot.slotId===raw.defaultSlotId)
@@ -692,6 +695,7 @@ function renderHammerschachTv(tv, options){
       || slots[0];
     hammerschachTvSelectedSlotId = preferred ? preferred.slotId : 'tv1';
   }
+  pendingTvSlot = '';
   if(previousSelectedSlotId && hammerschachTvSelectedSlotId !== previousSelectedSlotId) resetHammerschachTvPlayer();
   renderSelectedTvSlot();
 

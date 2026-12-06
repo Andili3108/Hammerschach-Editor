@@ -991,6 +991,13 @@ function renderDailyGames(games){
         } else if(typeof createIntegratedChessChronicleCard === 'function'){
           dailyGamesListEl.appendChild(createIntegratedChessChronicleCard(chronicleGame));
         }
+        if(roomId && roomId===chronicleFocusRoom){
+          const card=dailyGamesListEl.lastElementChild;
+          chronicleFocusRoom='';
+          card.tabIndex=-1;
+          card.focus({preventScroll:true});
+          card.scrollIntoView({block:'center'});
+        }
       });
       return;
     }
@@ -1257,9 +1264,11 @@ function stopDailyGamesPresenceRefresh(){
   if(dailyGamesPresenceRefreshTimer){ clearInterval(dailyGamesPresenceRefreshTimer); dailyGamesPresenceRefreshTimer = null; }
 }
 let dailyGamesReturnFocus = null;
+let chronicleFocusRoom = '';
 function openDailyGamesDialog(tournamentOnly, options){
   options = options || {};
   dailyGamesReturnFocus = document.activeElement;
+  chronicleFocusRoom = options.chronicleRoom || '';
   if(!onlineAuthToken || !onlineAuthUser){ openAuthDialog('login'); return; }
   dailyGamesTournamentOnly = tournamentOnly === true;
   const invitationFromAddress = !!dailyInvitationRoomFromAddress() || !!rematchInvitationFromAddress();

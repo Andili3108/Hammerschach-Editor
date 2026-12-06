@@ -66,6 +66,7 @@
     document.documentElement.classList.add('notice-board-open');
     overview(manage);
   }
+  window.openGamerNotice = (id = '') => openBoard(id, false);
   manageButton.addEventListener('click',()=>openBoard('',true));
   function updateCount(){
     manageButton.hidden=!eligible();
