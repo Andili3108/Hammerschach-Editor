@@ -3600,6 +3600,9 @@ renderBoardFromView();
   const archiveSelect=document.getElementById('archiveSelect');
   const archiveReloadBtn=document.getElementById('archiveReloadBtn');
   const archiveStatus=document.getElementById('archiveStatus');
+  const directTarget = new URLSearchParams(location.search);
+  let directArchive = directTarget.get('archive') || '';
+  let directGame = directTarget.get('game') || '';
   const SELECTED_KEY='hammerschachReaderArchiveSelectedV1';
   const DEFAULT_ARCHIVES=[
     {id:'archive_1',name:'SV Ruhrgebiet',file:'SVRuhrgebiet.txt'},
@@ -3640,6 +3643,12 @@ renderBoardFromView();
     }
     archives.forEach(item=>{const option=document.createElement('option');option.value=item.id;option.textContent=item.name;archiveSelect.appendChild(option);});
     let selected='';try{selected=localStorage.getItem(SELECTED_KEY)||'';}catch(_){}
+    if(directArchive) {
+      if(!archives.some(item=>item.id===directArchive)) {
+        directArchive='';directGame='';setArchiveStatus('Dieses Archiv ist nicht mehr verfügbar.','error');return;
+      }
+      selected=directArchive;
+    }
     if(!archives.some(item=>item.id===selected))selected=archives[0].id;
     archiveSelect.value=selected;archiveSelect.disabled=false;if(archiveReloadBtn)archiveReloadBtn.disabled=false;
     loadSelectedArchive();
@@ -3650,6 +3659,15 @@ renderBoardFromView();
     if(archiveSelect)archiveSelect.disabled=true;if(archiveReloadBtn)archiveReloadBtn.disabled=true;
     try{
       await loadArchiveFile(selected.file,selected.name);
+      if(directArchive===selected.id && directGame) {
+        const index=importedGames.findIndex(({headers:h})=>{
+          const key=h.GameId?'id:'+h.GameId:JSON.stringify(['White','Black','Date','Event','Round','Site'].map(k=>h[k]||''));
+          return key===directGame;
+        });
+        if(index<0) throw Error('Diese Archivpartie ist nicht mehr verfügbar.');
+        loadGameByIndex(index);
+      }
+      directArchive='';directGame='';
       try{localStorage.setItem(SELECTED_KEY,selected.id);}catch(_){}
     }catch(error){
       importedGames=[];currentGameIndex=-1;setArchiveStatus(error&&error.message?error.message:'Das Archiv konnte nicht geladen werden.','error');
