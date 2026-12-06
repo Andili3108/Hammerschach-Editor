@@ -154,7 +154,9 @@ window.GamerAktuell = (() => {
       slots[s].update(data);
       delay=Math.max(50,Math.min(60000,data.next-data.serverNow));
       const expires=Math.min(...data.items.filter(e=>e.until).map(e=>e.until));
-      if(Number.isFinite(expires)) expiryTimer=setTimeout(()=>slots[s].update({...data,items:data.items.filter(e=>!e.until || e.until>expires)}),Math.max(0,expires-data.serverNow));
+      // Longer deadlines are revisited by the regular feed refresh. Passing
+      // more than 2^31-1 ms to setTimeout would expire the message immediately.
+      if(Number.isFinite(expires) && expires-data.serverNow<=60000) expiryTimer=setTimeout(()=>slots[s].update({...data,items:data.items.filter(e=>!e.until || e.until>expires)}),Math.max(0,expires-data.serverNow));
     } catch {if(ticket===generation) slots[s].clear();}
     if(ticket===generation) refreshTimer=setTimeout(()=>sync(true),delay);
   }
