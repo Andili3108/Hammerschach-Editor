@@ -83,10 +83,13 @@ test('Speicherlimit schützt den Server; vorhandene Reads bleiben abrufbar',asyn
  const x=fixture(t);await ensureArticleReads(x.env);const stmt=x.sql.prepare('INSERT INTO article_reads VALUES(?,?)');for(let i=0;i<1000;i++)stmt.run('a','news:test-'+i);
  assert.equal((await x.call('POST','a',{read:[A]})).status,409);assert.equal((await (await x.call('GET','a')).json()).read.length,1000);
 });
-test('News-Katalog zählt den Olympiadebericht und die drei bisherigen neuen News',()=>{
- const source=readFileSync(new URL('../../Gamer/js/embedded-tools.js',import.meta.url),'utf8');
- const registries=source.slice(source.indexOf('const TOURNAMENT_REPORTS ='),source.indexOf('const SCHACH_CURRENT_STORAGE_KEY'));
- const c=vm.createContext({});vm.runInContext(registries+';globalThis.reports=TOURNAMENT_REPORTS;globalThis.news=SCHACH_NEWS;',c);
- assert.deepEqual(Object.entries(c.news).filter(([,a])=>a.notify!==false).map(([id])=>'news:'+id),['news:schacholympiade-2026',A,B,C]);
- assert.equal(Object.values(c.reports).filter(a=>a.notify!==false).length,0);
+test('Der gemeinsame Artikelkatalog erhält die bisherigen Lesekennungen und Meldeoptionen',()=>{
+ const source=readFileSync(new URL('../../Gamer/js/schach-aktuell-katalog.js',import.meta.url),'utf8');
+ const c=vm.createContext({});const catalog=vm.runInContext(source+';HammerschachArticleCatalog',c);
+ for(const id of ['blitz-finals-2027','schacholympiade-2026',...[A,B,C].map(key=>key.slice(5))]){
+   assert.ok(catalog.SCHACH_NEWS[id]);assert.notEqual(catalog.SCHACH_NEWS[id].notify,false);
+ }
+ for(const id of ['schulbrett-weltspitze','freestyle-neu-denken'])assert.equal(catalog.SCHACH_NEWS[id].notify,false);
+ for(const id of ['unna-open-2025','quick-round-robin-2026'])assert.equal(catalog.TOURNAMENT_REPORTS[id].notify,false);
+ assert.ok(catalog.TOURNAMENT_REPORTS['bbmm-2026']);assert.notEqual(catalog.TOURNAMENT_REPORTS['bbmm-2026'].notify,false);
 });
