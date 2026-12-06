@@ -1,5 +1,6 @@
 import {resolveAutoChannel} from './tv-auto-channel.js';
 import { handleSeasonalApi } from './seasonal-design.js';
+import { handleAktuell } from './gamer-aktuell.js';
 import { handleNoticeBoard } from './notice-board.js';
 import { handleHsc08 } from './hsc08.js';
 import { processDailyLowTimeReminders, sendDailyLowTimeReminder, dailyLowTimeSnapshot } from './daily-low-time.js';
@@ -19749,6 +19750,19 @@ export class GameRoom {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+
+    if (url.pathname === '/api/gamer-aktuell') {
+      try {
+        return await handleAktuell(request, env, {
+          json, session: req => lookupAuthSession(env, bearerTokenFromRequest(req)),
+          isAdmin: user => isAdminUser(user, env), ensureAdminSettingsTable,
+          loadTvConfig, ensureInfoCenterTables, ensureTournamentTables, ensureChessChronicleTable
+        });
+      } catch (error) {
+        console.error('Gamer-Aktuell', error.message);
+        return json({ok:false, message:'Gamer-Aktuell ist momentan nicht verfügbar.'}, {status:503, headers:{'cache-control':'no-store'}});
+      }
+    }
 
     if (url.pathname === '/api/notice-board' || url.pathname.startsWith('/api/notice-board/')) {
       try {

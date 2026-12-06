@@ -57,7 +57,7 @@ async function ensureReaderArchiveSettings(env) {
   )`).run();
 }
 
-async function loadReaderArchiveConfig(env) {
+export async function loadReaderArchiveConfig(env) {
   await ensureReaderArchiveSettings(env);
   const row = await env.DB.prepare(
     `SELECT setting_value FROM admin_settings WHERE setting_key = ? LIMIT 1`
