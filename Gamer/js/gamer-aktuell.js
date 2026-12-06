@@ -137,7 +137,13 @@ window.GamerAktuell = (() => {
     } catch(error) {if(key===identityNow()){sync(true);alert(error.message);}}
   }
   for(const host of document.querySelectorAll('[data-aktuell]')) slots[host.dataset.aktuell]=strip(host,activate);
+  const lobbyHost=document.querySelector('[data-aktuell="lobby"]');
+  function placeLobbyStrip() {
+    const status = root.classList.contains('mobile-nav-test-active') ? $('mobileNavTestStatus') : $('status');
+    if (lobbyHost.parentElement !== status.parentElement) status.before(lobbyHost);
+  }
   async function sync(force=false) {
+    placeLobbyStrip();
     const key=identityNow();
     if(key===identity && !force) return;
     const changed=key!==identity;

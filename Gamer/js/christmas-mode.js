@@ -79,7 +79,7 @@
           bottom:rect.bottom/scale, width:rect.width/scale, height:rect.height/scale};
       }
       const bounds = layoutRect(header);
-      const occupied = [...header.querySelectorAll('a,button,img,.status,.online-panel,.mobile-nav-test-status,.mobile-nav-test-brand')]
+      const occupied = [...header.querySelectorAll('a,button,img,.gamer-aktuell,.status,.online-panel,.mobile-nav-test-status,.mobile-nav-test-brand')]
         .filter(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden')
         .map(layoutRect);
       for (const branch of layer.children) {
