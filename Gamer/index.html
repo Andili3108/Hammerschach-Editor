@@ -58,12 +58,12 @@
   <link rel="stylesheet" href="css/visitor-lobby.css?v=20261123-visitor-1">
 <link rel="stylesheet" href="css/game-list-view.css?v=20261105-1">
   <link rel="stylesheet" href="css/notice-board.css?v=20261125-nachrichten">
-<link rel="stylesheet" href="css/christmas-mode.css?v=20261203-schneetuerme">
+<link rel="stylesheet" href="css/christmas-mode.css?v=20261206-lobbyzweige">
 <link rel="stylesheet" href="css/screen-fit.css?v=20261129-board-footer-1">
 <script defer src="js/screen-fit.js?v=20261129-board-footer-1"></script>
 <link rel="stylesheet" href="css/tv-regie.css?v=20261201-1">
 <link rel="stylesheet" href="css/rating-rankings.css?v=20261202-rangkarten">
-  <link rel="stylesheet" href="css/gamer-aktuell.css">
+  <link rel="stylesheet" href="css/gamer-aktuell.css?v=20261206-header">
 </head>
 <body>
 <div class="app" role="main">
@@ -86,6 +86,7 @@
         </div>
         <div class="header-top-row">
           <div class="gamer-aktuell" data-aktuell="start" hidden></div>
+          <div class="gamer-aktuell" data-aktuell="lobby" hidden></div>
           <div class="status header-status" id="status">Willkommen im Hammerschach-Gamer!</div>
           <div class="header-utility-actions header-people-actions" aria-label="Mitglieder, Profil und persönliche Nachrichten">
             <div id="playerMenu" class="header-menu" hidden>
@@ -681,7 +682,6 @@
           <div class="lobby-chat-toggle-wrap">
             <button id="lobbyChatTab" class="side-toggle-btn" type="button" aria-pressed="false" aria-controls="lobbyChatPanel">Chat<span id="lobbyChatUnread" class="lobby-chat-unread" aria-live="polite" hidden></span></button>
           </div>
-          <div class="gamer-aktuell" data-aktuell="lobby" hidden></div>
           <div class="global-chat-presence" aria-live="polite"><span class="global-chat-presence-dot" aria-hidden="true"></span><span id="globalChatOnlineCount">0 Mitglieder online</span></div>
         </div>
         <div id="lobbyChatPanel" class="global-chat-layout" role="region" aria-label="Mitglieder-Chat" hidden>
@@ -2969,7 +2969,7 @@
 <script src="js/hsc08.js?v=20261124-verein-oeffentlich"></script>
 <script src="a/links.js"></script>
 <script src="js/notice-board.js?v=20261205-aktuell"></script>
-<script src="js/christmas-mode.js?v=20261203-schneetuerme"></script>
+<script src="js/christmas-mode.js?v=20261206-lobbyzweige"></script>
 <dialog id="ratingRanks" class="invite-modal members-modal" aria-labelledby="rankTitle">
   <header class="list-dialog-title-row"><h3 id="rankTitle">Rating-Rangliste</h3><form method="dialog"><button class="button-flat list-dialog-close-icon" aria-label="Schließen">×</button></form></header>
   <div class="member-search-box members-search-box">
@@ -2981,7 +2981,7 @@
   <form method="dialog" class="members-actions"><button>Schließen</button></form>
 </dialog>
 <script src="js/rating-rankings.js?v=20261202-rangkarten"></script>
-<script src="js/gamer-aktuell.js?v=20261206-expiry-fix"></script>
+<script src="js/gamer-aktuell.js?v=20261206-header"></script>
 <script src="js/admin-gamer-aktuell.js"></script>
 </body>
 </html>
