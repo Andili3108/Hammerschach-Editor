@@ -109,19 +109,20 @@ window.GamerAktuell = (() => {
   let identity='',generation=0,refreshTimer,expiryTimer,previewToken='';
   const previewActive=()=>!!previewToken && previewToken===onlineAuthToken && onlineAuthUser?.isAdmin===true;
   const queryFor=surface=>({surface,mode:surface==='lobby' && previewActive()?'preview':'feed'});
-  function touchLayoutHidden() {
-    if(!matchMedia('(pointer:coarse)').matches) return false;
-    const shortSide=Math.min(screen.width,screen.height);
-    if(shortSide>0 && shortSide<600) return true;
-    // The Gamer may live in a tall, auto-sized frame on a landscape iPad.
-    const orientation=screen.orientation?.type;
+  function touchPortrait() {
+    if (!matchMedia('(pointer:coarse)').matches) return false;
+    const orientation = screen.orientation?.type;
     return orientation ? orientation.startsWith('portrait') : matchMedia('(orientation:portrait)').matches;
+  }
+  function touchLayoutHidden() {
+    const shortSide=Math.min(screen.width,screen.height);
+    return touchPortrait() || (matchMedia('(pointer:coarse)').matches && shortSide>0 && shortSide<600);
   }
   function surface() {
     if(document.hidden || $('memberLobby').hidden || embeddedToolActive() ||
-       root.classList.contains('hsc08-active') || root.classList.contains('local-game-open') || touchLayoutHidden()) return '';
-    if(root.classList.contains('visitor-start-view') && !root.classList.contains('mobile-nav-test-active') && innerWidth>=1101) return 'start';
-    if(root.classList.contains('member-lobby-view') && onlineAuthToken && onlineAuthUser && innerWidth>=950) return 'lobby';
+       root.classList.contains('hsc08-active') || root.classList.contains('local-game-open')) return '';
+    if(root.classList.contains('visitor-start-view') && (touchPortrait() || (!root.classList.contains('mobile-nav-test-active') && innerWidth>=1101 && !touchLayoutHidden()))) return 'start';
+    if(root.classList.contains('member-lobby-view') && onlineAuthToken && onlineAuthUser && (touchPortrait() || (innerWidth>=950 && !touchLayoutHidden()))) return 'lobby';
     return '';
   }
   const identityNow=()=>{const s=surface();return s && s+'|'+(s==='lobby'?onlineAuthToken:'')+'|'+queryFor(s).mode;};
@@ -138,12 +139,16 @@ window.GamerAktuell = (() => {
   }
   for(const host of document.querySelectorAll('[data-aktuell]')) slots[host.dataset.aktuell]=strip(host,activate);
   const lobbyHost=document.querySelector('[data-aktuell="lobby"]');
-  function placeLobbyStrip() {
+  const startHost=document.querySelector('[data-aktuell="start"]');
+  function placeStrips() {
     const status = root.classList.contains('mobile-nav-test-active') ? $('mobileNavTestStatus') : $('status');
-    if (lobbyHost.parentElement !== status.parentElement) status.before(lobbyHost);
+    if (startHost.parentElement !== status.parentElement) status.after(startHost);
+    startHost.classList.toggle('aktuell-hochkant',touchPortrait());
+    const anchor = touchPortrait() ? $('globalChatOnlineCount').parentElement : status;
+    if (lobbyHost.parentElement !== anchor.parentElement) anchor.before(lobbyHost);
   }
   async function sync(force=false) {
-    placeLobbyStrip();
+    placeStrips();
     const key=identityNow();
     if(key===identity && !force) return;
     const changed=key!==identity;
