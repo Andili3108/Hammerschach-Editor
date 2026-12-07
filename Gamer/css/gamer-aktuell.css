@@ -86,3 +86,17 @@ html.visitor-start-view .gamer-aktuell.aktuell-hochkant {height:auto}
   }
   html.visitor-start-view .header-main:has(.aktuell-hochkant:not([hidden])) .match-actions > :is(button,.header-menu) {grid-row:4}
 }
+
+@media (max-width:600px) {
+  .global-chat-header > [data-aktuell=lobby] {grid-area:2 / 1 / 3 / -1}
+  .global-chat-header:has(> [data-aktuell=lobby]:not([hidden])) > .global-chat-presence {grid-area:1 / 3}
+  .global-chat-header .gamer-aktuell .aktuell-tag {display:inline;margin-inline-end:.4em;font-size:inherit}
+  .global-chat-header .gamer-aktuell .aktuell-item,
+  #mobileNavTestHeader .aktuell-hochkant .aktuell-item {
+    display:block;
+    line-height:1.3;
+    text-align:start;
+  }
+  #mobileNavTestHeader .aktuell-hochkant .aktuell-tag {margin-inline-end:.4em}
+  #mobileNavTestHeader .aktuell-hochkant .aktuell-item > :last-child {margin-inline-start:.25em}
+}
