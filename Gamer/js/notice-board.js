@@ -37,6 +37,16 @@
   const isNew=n=>!!n.publishedAt && Date.now()+offset-Date.parse(n.publishedAt)>=0 && Date.now()+offset-Date.parse(n.publishedAt)<7*86400000;
   const tabs=['newsTickerTab','newsBoardTab'].map(id=>document.getElementById(id));
   const rows=document.getElementById('noticeBoardRows'), manageButton=document.getElementById('noticeBoardManage');
+  const portalsDialog = document.getElementById('tournamentPortalsDialog');
+  const portalsButton = document.getElementById('tournamentPortalsOpen');
+  portalsButton.addEventListener('click', () => {
+    portalsDialog.showModal();
+  });
+  for (const control of portalsDialog.querySelectorAll('[data-close]')) {
+    control.addEventListener('click', () => portalsDialog.close());
+  }
+  portalsDialog.addEventListener('close', () => portalsButton.focus({preventScroll:true}));
+
   const pref='hammerschach.noticeBoard.newsTab';
   let selectedId='', listKey='', loaded=false;
   function selectTab(index,remember){
