@@ -57,7 +57,7 @@
 <script src="js/board-pinch-zoom.js?v=20261127-screen-fit"></script>
   <link rel="stylesheet" href="css/visitor-lobby.css?v=20261123-visitor-1">
 <link rel="stylesheet" href="css/game-list-view.css?v=20261105-1">
-  <link rel="stylesheet" href="css/notice-board.css?v=20261125-nachrichten">
+  <link rel="stylesheet" href="css/notice-board.css?v=20261207-turnierportale">
 <link rel="stylesheet" href="css/christmas-mode.css?v=20261206-lobbyzweige">
 <link rel="stylesheet" href="css/screen-fit.css?v=20261129-board-footer-1">
 <script defer src="js/screen-fit.js?v=20261129-board-footer-1"></script>
@@ -729,7 +729,10 @@
             </div>
             <div id="newsBoardPane" role="tabpanel" aria-labelledby="newsBoardTab" hidden>
               <div id="noticeBoardRows">Meldungen werden geladen…</div>
-              <button id="noticeBoardManage" class="button-flat" type="button" hidden>Meldungen verwalten</button>
+              <div class="notice-board-pane-actions">
+                <button id="noticeBoardManage" class="button-flat" type="button" hidden>Meldungen verwalten</button>
+                <button id="tournamentPortalsOpen" class="button-flat" type="button" aria-haspopup="dialog" aria-controls="tournamentPortalsDialog">Weitere Turniere</button>
+              </div>
             </div>
           </section>
         </div>
@@ -2968,7 +2971,24 @@
 <script defer src="js/gamer-settings.js?v=20261129-trainer-resize-2"></script>
 <script src="js/hsc08.js?v=20261124-verein-oeffentlich"></script>
 <script src="a/links.js"></script>
-<script src="js/notice-board.js?v=20261205-aktuell"></script>
+<dialog id="tournamentPortalsDialog" class="notice-board-dialog" aria-labelledby="tournamentPortalsTitle">
+  <header>
+    <h2 id="tournamentPortalsTitle">Weitere Turniere</h2>
+    <button class="button-flat" type="button" aria-label="Weitere Turniere schließen" data-close>✕</button>
+  </header>
+  <div class="notice-board-content">
+    <p>Weitere interessante Schachturniere findest du auf folgenden externen Turnierportalen.</p>
+    <ul class="tournament-portals">
+      <li><a href="https://osc-schach.de/turnierkalender.html" target="_blank" rel="noopener noreferrer">OSC Rheinhausen</a><small>Regionaler Turnierkalender</small></li>
+      <li><a href="https://chessmojo.com/turniere/nordrhein-westfalen/" target="_blank" rel="noopener noreferrer">ChessMojo</a><small>Schachturniere in Nordrhein-Westfalen</small></li>
+      <li><a href="https://www.schachbund.de/index.php/turnierdatenbank-nordrhein-westfalen.html" target="_blank" rel="noopener noreferrer">Deutscher Schachbund</a><small>Turnierdatenbank Nordrhein-Westfalen</small></li>
+      <li><a href="https://chessport.de/" target="_blank" rel="noopener noreferrer">Chessport</a><small>Überregionale Turniersuche</small></li>
+      <li><a href="https://bezirk.sbhamm.de/" target="_blank" rel="noopener noreferrer">Schachbezirk Hamm</a><small>Regionale Schachveranstaltungen</small></li>
+    </ul>
+  </div>
+  <footer><button class="button-flat" type="button" data-close>Schließen</button></footer>
+</dialog>
+<script src="js/notice-board.js?v=20261207-turnierportale"></script>
 <script src="js/christmas-mode.js?v=20261206-lobbyzweige"></script>
 <dialog id="ratingRanks" class="invite-modal members-modal" aria-labelledby="rankTitle">
   <header class="list-dialog-title-row"><h3 id="rankTitle">Rating-Rangliste</h3><form method="dialog"><button class="button-flat list-dialog-close-icon" aria-label="Schließen">×</button></form></header>
