@@ -47,3 +47,42 @@
 .aktuell-admin [role=alert] {color:var(--ui-accent);font-weight:bold}
 .aktuell-admin .gamer-aktuell:not([hidden]) {display:flex}
 @media(max-width:600px){.aktuell-admin .aktuell-fields{grid-template-columns:1fr}}
+
+/* Hochkant steht die Lobby-Meldung zwischen den beiden Chat-Bedienelementen. */
+.member-lobby-view .global-chat-header:has(> [data-aktuell=lobby]:not([hidden])) {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  gap:6px;
+}
+.member-lobby-view .global-chat-header > [data-aktuell=lobby]:not([hidden]) {
+  display:flex;
+  height:auto;
+}
+.global-chat-header .gamer-aktuell .aktuell-item {
+  display:block;
+  padding:4px 6px;
+  line-height:1.2;
+}
+.global-chat-header .aktuell-tag {display:block;font-size:12px}
+.global-chat-header .aktuell-text {white-space:normal;overflow-wrap:anywhere}
+.global-chat-header .aktuell-item > :last-child {margin-left:3px}
+.global-chat-header .aktuell-pause {align-self:stretch;height:auto;padding:0 4px}
+
+/* Die Besuchermeldung erhält im Hochformat eine eigene Zeile nach dem Status. */
+html.visitor-start-view #mobileNavTestHeader:has(> .aktuell-hochkant:not([hidden])) {flex-wrap:wrap}
+html.visitor-start-view #mobileNavTestHeader > .aktuell-hochkant:not([hidden]) {
+  display:flex;
+  order:2;
+  flex:0 0 100%;
+}
+html.visitor-start-view .gamer-aktuell.aktuell-hochkant {height:auto}
+.aktuell-hochkant .aktuell-item {height:auto;padding:6px 9px}
+.aktuell-hochkant .aktuell-text {white-space:normal;overflow-wrap:anywhere}
+.aktuell-hochkant .aktuell-pause {height:auto;align-self:stretch}
+@media(min-width:1101px) {
+  html.visitor-start-view:not(.mobile-nav-test-active,.desktop-board-header-active,.hsc08-active) .header-top-row > .aktuell-hochkant:not([hidden]) {
+    grid-area:3 / 1 / 4 / -1;
+    width:100%;
+  }
+  html.visitor-start-view .header-main:has(.aktuell-hochkant:not([hidden])) .match-actions > :is(button,.header-menu) {grid-row:4}
+}
