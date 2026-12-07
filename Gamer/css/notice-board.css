@@ -33,4 +33,12 @@
 #noticeBoardRows button{text-align:left;overflow-wrap:anywhere;background:transparent;color:var(--ui-text);border:0;border-bottom:1px solid var(--ui-line);border-radius:0;box-shadow:none;padding:10px 4px;min-height:44px}
 #noticeBoardRows small{display:block;color:var(--ui-muted);margin-top:3px}
 #noticeBoardRows .notice-board-new{margin-left:6px}
-#noticeBoardManage{margin-top:8px}
+.notice-board-pane-actions{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:8px}
+#tournamentPortalsOpen{margin-inline-start:auto}
+#tournamentPortalsDialog{max-width:36rem;height:auto}
+.tournament-portals{list-style:none;padding:0;margin:0}
+.tournament-portals li{padding:8px 0;border-top:1px solid rgb(var(--ui-line-rgb) / .2)}
+.tournament-portals a{color:var(--ui-accent);font-weight:700;text-decoration:underline;padding:4px 0;display:inline-block}
+.tournament-portals a::after{content:" ↗"}
+.tournament-portals small{display:block;color:var(--ui-muted)}
+html:has(#tournamentPortalsDialog[open]){overflow:hidden}
