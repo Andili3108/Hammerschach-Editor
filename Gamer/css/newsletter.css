@@ -2,6 +2,13 @@
 .newsletter-dialog::backdrop{background:#121720aa}
 .newsletter-dialog>header,.newsletter-actions,.newsletter-mast{display:flex;gap:.65rem;align-items:center;flex-wrap:wrap}
 .newsletter-dialog>header{justify-content:space-between;padding:.65rem 1rem;background:var(--ui-surface-alt)}
+@media screen {
+  .newsletter-dialog[aria-label="Gamer-Newsletter"] > header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+}
 .newsletter-dialog>header button{font-size:1.35rem}
 .newsletter-body,.newsletter-message{padding:0 clamp(12px,3vw,28px)}
 .newsletter-body{padding-bottom:1.4rem}
