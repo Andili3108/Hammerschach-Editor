@@ -18,6 +18,7 @@ window.GamerAktuell = (() => {
   }
   function navigate(action) {
     switch(action.type) {
+      case 'newsletter': return window.GamerNewsletter.open(action.id);
       case 'button': return $(action.button)?.click();
       case 'info': return openInfoCenter(action.id);
       case 'board': return window.openGamerNotice(action.id);

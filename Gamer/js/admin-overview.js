@@ -257,6 +257,7 @@ function openAdminOverview(){
   }
   if(authBackdrop) authBackdrop.hidden = true;
   if(adminOverviewBackdrop) adminOverviewBackdrop.hidden = false;
+  window.GamerNewsletter?.pending();
   refreshAdminOverview();
 }
 function closeAdminOverview(reopenAccount){
