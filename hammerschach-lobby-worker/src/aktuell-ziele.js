@@ -9,7 +9,7 @@ const memo = (ctx, key, get) => {
   if (!ctx.cache.has(key)) ctx.cache.set(key, Promise.resolve().then(get));
   return ctx.cache.get(key);
 };
-async function asset(ctx, path, method = 'GET') {
+export async function asset(ctx, path, method = 'GET') {
   const root=new URL(ctx.env.GAMER_PUBLIC_URL);
   let url=new URL(path, root);
   for(let hop=0;hop<4 && url.origin===root.origin;hop++) {
@@ -122,6 +122,9 @@ async function archiveGames(ctx, archive) {
   });
 }
 export const areas = {
+  newsletter:{label:'Gamer-Newsletter',action:'newsletter',source:async ctx=>
+    (await rows(ctx.db.prepare("SELECT number,title FROM newsletter_issue WHERE status='Aktiviert' ORDER BY number DESC")))
+    .map(r=>item(String(r.number),'Nr. '+r.number+' · '+r.title))},
   news:{label:'Schach aktuell',action:'article',source:articles},
   info:{label:'Info-Center',action:'info',source:info},
   board:{label:'Schwarzes Brett',action:'board',source:notices},

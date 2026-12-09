@@ -1,3 +1,4 @@
+import {newsletter,prepareNewsletter} from './newsletter.js';
 import {resolveAutoChannel} from './tv-auto-channel.js';
 import { handleSeasonalApi } from './seasonal-design.js';
 import { handleAktuell } from './gamer-aktuell.js';
@@ -19751,6 +19752,14 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    if (url.pathname === '/api/newsletter') {
+      try {
+        return await newsletter(request,env,{json,session:req=>lookupAuthSession(env,bearerTokenFromRequest(req)),isAdmin:user=>isAdminUser(user,env)});
+      } catch(error) {
+        console.error('Gamer-Newsletter',error.message);
+        return json({ok:false,message:'Newsletter momentan nicht verfügbar.'},{status:503,headers:{'cache-control':'no-store'}});
+      }
+    }
     if (url.pathname === '/api/gamer-aktuell') {
       try {
         return await handleAktuell(request, env, {
@@ -19943,6 +19952,10 @@ export default {
         }
       } catch (error) { console.error('Daily-Zeitwarnungen fehlgeschlagen', error && error.message); }
       if(_event && _event.cron === '* * * * *') return;
+      if (_event?.cron === '17 3 * * *') {
+        try { await prepareNewsletter(env); }
+        catch(error) { console.error('Newsletter-Entwurf',error.message); }
+      }
       try { if (env && env.DB) await ensureAccountRecoveryTable(env); }
       catch (_) { console.error('Scheduled account recovery cleanup failed'); }
       try { await pruneDailyGamerStats(env); }
