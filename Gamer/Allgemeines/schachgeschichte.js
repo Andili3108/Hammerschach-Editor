@@ -65,7 +65,7 @@ const CHESS_HISTORY_ARTICLE = `
       <p>Für den Vereinsabend hat der Rechner noch etwas anderes verändert. Zwei Menschen können heute dieselbe Stellung vor sich haben, obwohl der eine in Hamm und der andere ganz woanders sitzt. Nach der Partie lässt sich der kritische Moment wieder aufrufen. Vielleicht zeigt die Analyse sofort den Gewinnzug. Warum beide ihn am Brett übersehen haben, ist meistens die interessantere Unterhaltung. Und spätestens wenn einer fragt „Noch eine?“, ist man wieder bei dem, was seit Jahrhunderten funktioniert.</p>
     </section>
     <section class="knowledge-sources">
-      <h2>Auf Deutsch weiterlesen</h2>
+      <h2>Quellen zum Weiterlesen</h2>
       <ul>
         <li><a target="_blank" rel="noopener noreferrer" href="https://de.wikipedia.org/wiki/Geschichte_des_Schachspiels">Geschichte des Schachspiels</a> und <a target="_blank" rel="noopener noreferrer" href="https://de.wikipedia.org/wiki/Libro_de_los_juegos">das Spielebuch von Alfons X.</a></li>
         <li><a target="_blank" rel="noopener noreferrer" href="https://de.wikipedia.org/wiki/Lewis-Schachfiguren">Die Lewis-Schachfiguren und ihre Gesichter</a></li>
