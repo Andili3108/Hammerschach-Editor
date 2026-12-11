@@ -3,9 +3,11 @@
 const generalKnowledgeView = document.getElementById('generalKnowledgeView');
 const whyChessToolBtn = document.getElementById('whyChessToolBtn');
 const chessHistoryToolBtn = document.getElementById('chessHistoryToolBtn');
+const chessHealthToolBtn = document.getElementById('chessHealthToolBtn');
 const knowledgeTitles = {
   'warum-schach': 'Warum Schach?',
-  'schachgeschichte': 'Die Geschichte des Schachs'
+  'schachgeschichte': 'Die Geschichte des Schachs',
+  'schach-und-gesundheit': 'Schach und Gesundheit'
 };
 let activeKnowledgeArticle = '';
 let generalKnowledgeActive = false;
@@ -33,8 +35,12 @@ function setGeneralKnowledgeView(tool){
 
   if(generalKnowledgeView.dataset.article !== article){
     generalKnowledgeView.querySelector('.knowledge-article')?.remove();
-    generalKnowledgeView.insertAdjacentHTML('afterbegin',
-      article === 'warum-schach' ? WHY_CHESS_ARTICLE : CHESS_HISTORY_ARTICLE);
+    const articles = {
+      'warum-schach': WHY_CHESS_ARTICLE,
+      'schachgeschichte': CHESS_HISTORY_ARTICLE,
+      'schach-und-gesundheit': CHESS_HEALTH_ARTICLE
+    };
+    generalKnowledgeView.insertAdjacentHTML('afterbegin', articles[article]);
     generalKnowledgeView.dataset.article = article;
     generalKnowledgeView.querySelector('.knowledge-learning')?.addEventListener('click', () => {
       openEmbeddedToolFromCurrentContext('learning');
@@ -52,6 +58,8 @@ function setGeneralKnowledgeView(tool){
 
 whyChessToolBtn?.addEventListener('click', () => openEmbeddedToolFromCurrentContext('warum-schach'));
 chessHistoryToolBtn?.addEventListener('click', () => openEmbeddedToolFromCurrentContext('schachgeschichte'));
+
+chessHealthToolBtn?.addEventListener('click', () => openEmbeddedToolFromCurrentContext('schach-und-gesundheit'));
 
 const WHY_CHESS_ARTICLE = `
 <article class="knowledge-article">
