@@ -1,0 +1,86 @@
+'use strict';
+
+const generalKnowledgeView = document.getElementById('generalKnowledgeView');
+const whyChessToolBtn = document.getElementById('whyChessToolBtn');
+let generalKnowledgeActive = false;
+let whyChessAddressHandled = false;
+
+function takeWhyChessAddress(){
+  if(whyChessAddressHandled) return false;
+  whyChessAddressHandled = true;
+  const url = new URL(window.location.href);
+  if(url.searchParams.get('wissen') !== 'warum-schach') return false;
+  url.searchParams.delete('wissen');
+  try{ window.history.replaceState(window.history.state, '', url); }catch(_){}
+  return true;
+}
+
+function setGeneralKnowledgeView(active){
+  if(generalKnowledgeActive === active) return;
+  generalKnowledgeActive = active;
+  document.documentElement.classList.toggle('general-knowledge-active', active);
+  generalKnowledgeView.hidden = !active;
+  if(!active) return;
+
+  if(!generalKnowledgeView.querySelector('article')){
+    generalKnowledgeView.insertAdjacentHTML('afterbegin', WHY_CHESS_ARTICLE);
+    generalKnowledgeView.querySelector('.knowledge-learning').addEventListener('click', () => {
+      openEmbeddedToolFromCurrentContext('learning');
+    });
+  }
+  requestAnimationFrame(() => {
+    if(!generalKnowledgeActive) return;
+    window.scrollTo(0, 0);
+    document.getElementById('whyChessTitle').focus({preventScroll:true});
+  });
+}
+
+whyChessToolBtn?.addEventListener('click', () => openEmbeddedToolFromCurrentContext('warum-schach'));
+
+const WHY_CHESS_ARTICLE = `
+<article class="knowledge-article">
+  <header class="knowledge-hero">
+    <div>
+      <p class="knowledge-category">Schachwelt · Allgemeines</p>
+      <h1 id="whyChessTitle" tabindex="-1">Warum Schach?</h1>
+      <p class="knowledge-lead">Ein Brett, zwei Menschen und eine Menge Ideen. Mehr braucht es für einen guten Schachabend oft gar nicht.</p>
+    </div>
+    <figure>
+      <img src="./Allgemeines/schach-am-tisch.jpg" width="1320" height="880" alt="Zwei Menschen sitzen an einem Holztisch mit einem Schachbrett. Im Vordergrund steht ein dunkler Springer.">
+      <figcaption>Illustration für den Hammerschach-Gamer · KI-generiert</figcaption>
+    </figure>
+  </header>
+
+  <div class="knowledge-story">
+    <section>
+      <h2>Am Brett kommt man ins Gespräch</h2>
+      <p>Am Küchentisch zeigt die Oma ihrem Enkel, wie der Springer zieht. Ein paar Partien später überrascht er sie mit einer Springergabel. Im Verein ergibt sich aus der Frage „Hast du noch Zeit für eine Runde?“ manchmal ein ganzer Abend. Und online kannst du dich mit jemandem am Brett treffen, der weit weg wohnt. Gerade wenn im Digitalen vieles schnell nebenherläuft, ist es schön, sich mit einem anderen Menschen bewusst Zeit für eine Partie zu nehmen.</p>
+    </section>
+    <section>
+      <h2>Du entscheidest, wie es weitergeht</h2>
+      <p>Deine Dame ist angegriffen. Ziehst du sie weg, tauschst du sie ab oder drohst du selbst etwas Stärkeres? Wer sich die Stellung genau ansieht, entdeckt oft mehr als eine Möglichkeit. Du überlegst, was dein Gegenüber vorhat, und wählst deinen Zug selbst. Manchmal trägt ein Plan über mehrere Züge. Manchmal reicht die Antwort deines Gegenübers, um dich auf eine ganz andere Idee zu bringen. Genau das macht Schach taktisch, strategisch und kreativ.</p>
+    </section>
+    <section>
+      <h2>Ein Fehler gehört dazu</h2>
+      <p>Ein Turm steht ungedeckt und ist plötzlich weg. Ärgerlich, klar. Jetzt beginnt die nächste Frage: Was geht in dieser Stellung noch? Nach der Partie könnt ihr den Moment gemeinsam nachspielen. Vielleicht habt ihr beide dieselbe Drohung übersehen. Vielleicht hatte dein Gegenüber vor einem Zug genauso viel Respekt wie du. Solche Gespräche können genauso viel Spaß machen wie ein gelungener Angriff.</p>
+    </section>
+    <section>
+      <h2>Eine Partie im eigenen Tempo</h2>
+      <p>Nach einem vollen Tag ist eine ruhige Partie eine Gelegenheit, das Handy zur Seite zu legen und sich eine Weile nur mit dem nächsten Zug zu beschäftigen. Wer es lebhafter mag, spielt eine schnelle Runde. Für den Einstieg genügen ein geliehenes Brett mit Figuren und jemand, der Lust hat mitzuspielen. Weiß beginnt, dann zieht ihr abwechselnd. Das Ziel ist Schachmatt. <a href="#wissen-quelle-fide" aria-label="Quelle 1, FIDE-Schachregeln">[1]</a></p>
+      <p>Du kannst als Kind anfangen, mit 40 oder im Ruhestand. Lernt die Figuren ruhig nach und nach kennen. Spielt zum Beispiel erst einmal nur mit den Bauern. Wer regelmäßig spielt, kann sich eine Lieblingsstellung aus der letzten Partie vornehmen und gemeinsam neue Züge ausprobieren. Das Schönste an beiden Varianten ist der Moment, in dem jemand sagt: „Noch eine?“</p>
+    </section>
+
+    <section class="knowledge-invitation" aria-labelledby="knowledge-leitbild">
+      <h2 id="knowledge-leitbild">Schach von Mensch zu Mensch.</h2>
+      <p>Kostenlos. Werbefrei. Einfach Schach erleben.</p>
+      <button class="button-flat knowledge-learning" type="button">Zu den Gamer-Videokursen</button>
+    </section>
+    <section class="knowledge-sources" aria-labelledby="knowledge-sources-title">
+      <h2 id="knowledge-sources-title">Quellen</h2>
+      <ol>
+        <li id="wissen-quelle-fide"><a href="https://handbook.fide.com/chapter/e012023" target="_blank" rel="noopener noreferrer">FIDE-Handbuch, Schachregeln, Artikel 1</a> (Zugfolge und Spielziel).</li>
+        <li><a href="https://www.spielezar.ch/portal/blog/wissen/warum-schach" target="_blank" rel="noopener noreferrer">Emanuel Schiendorfer, „Zehn Gründe warum du Schach spielen solltest“, Spielezar</a> (redaktionelle Anregung).</li>
+      </ol>
+    </section>
+  </div>
+</article>`;

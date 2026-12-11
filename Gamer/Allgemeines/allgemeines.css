@@ -1,0 +1,98 @@
+/* Schachwelt nutzt im kompakten Header den vorhandenen scrollbaren Drawer. */
+#clubChessMenuPopup{
+  max-height:var(--schachwelt-menu-height, calc(100dvh - 100px));
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+#clubChessMenuPopup > *{flex-shrink:0;}
+#clubChessMenuPopup:not(:has(#leagueStandingsToolBtn:not([hidden]), #readerToolBtn:not([hidden]))) .schachwelt-nrw-label,
+#mobileNavClubChessPanel:not(:has([data-mobile-nav-target="leagueStandingsToolBtn"]:not([hidden]), [data-mobile-nav-target="readerToolBtn"]:not([hidden]))) .schachwelt-nrw-label{
+  display:none;
+}
+html.general-knowledge-active .member-lobby,
+html.general-knowledge-active .top-layout{display:none!important;}
+
+.knowledge-article{
+  margin-top:14px;
+  overflow-wrap:anywhere;
+  border:1px solid rgb(var(--ui-line-rgb) / .18);
+  border-radius:18px;
+  background:var(--ui-surface);
+  color:var(--ui-text);
+}
+.knowledge-hero{
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items:center;
+  gap:clamp(16px, 3vw, 36px);
+  padding:clamp(16px, 3vw, 36px);
+  border-radius:17px 17px 0 0;
+  background:var(--ui-surface-alt);
+}
+.knowledge-category{
+  margin:0 0 9px;
+  color:var(--ui-accent);
+  font-weight:800;
+}
+.knowledge-hero h1{
+  margin:0;
+  font-size:clamp(2rem, 5vw, 3.8rem);
+  line-height:1.04;
+}
+.knowledge-hero h1:focus-visible{
+  outline:2px solid var(--ui-accent);
+  outline-offset:3px;
+}
+.knowledge-lead{
+  margin:12px 0 0;
+  font-size:clamp(1.05rem, 2vw, 1.3rem);
+  line-height:1.45;
+}
+.knowledge-hero figure{margin:0;min-width:0;}
+.knowledge-hero img{
+  display:block;
+  width:100%;
+  aspect-ratio:3 / 2;
+  object-fit:cover;
+  border-radius:12px;
+}
+.knowledge-hero figcaption{
+  margin-top:6px;
+  color:var(--ui-muted);
+  font-size:.82rem;
+}
+.knowledge-story{
+  max-width:76ch;
+  margin-inline:auto;
+  padding:clamp(18px, 4vw, 38px);
+  font-size:1.05rem;
+  line-height:1.62;
+}
+.knowledge-story section + section{margin-top:24px;}
+.knowledge-story h2{
+  margin:0 0 6px;
+  color:var(--ui-accent);
+  font-size:clamp(1.22rem, 2.8vw, 1.52rem);
+  line-height:1.25;
+}
+.knowledge-story p{margin:0;}
+.knowledge-story p + p{margin-top:.65em;}
+.knowledge-story a{color:var(--ui-accent);text-underline-offset:.16em;}
+.knowledge-invitation{
+  padding:16px;
+  border-radius:12px;
+  border-inline-start:4px solid var(--ui-accent);
+  background:var(--ui-surface-alt);
+}
+.knowledge-invitation button{margin-top:12px;max-width:100%;}
+.knowledge-sources{
+  padding-top:14px;
+  border-top:1px solid rgb(var(--ui-line-rgb) / .18);
+  color:var(--ui-muted);
+  font-size:.9rem;
+}
+.knowledge-sources ol{margin:0;padding-inline-start:1.4em;}
+.knowledge-sources li{scroll-margin-top:85px;}
+@media (max-width:680px){
+  .knowledge-hero{grid-template-columns:1fr;}
+}
