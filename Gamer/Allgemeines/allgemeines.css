@@ -97,6 +97,10 @@ html.general-knowledge-active .top-layout{display:none!important;}
   .knowledge-hero{grid-template-columns:1fr;}
 }
 
-.knowledge-hero.knowledge-hero-text{
-  grid-template-columns:minmax(0, 1fr);
-}
+/* Bildstrecke im Beitrag zur Schachgeschichte */
+.chess-history figure{min-width:0;margin-inline:0;}
+.chess-history figcaption{font-size:.9rem;line-height:1.45;color:var(--ui-muted);}
+.chess-history figcaption a{color:inherit;text-decoration:underline;}
+.history-boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,3vw,24px);}
+.history-boards img,.history-photo img{width:100%;height:auto;display:block;border-radius:8px;}
+.history-boards figcaption,.history-photo figcaption{margin-top:.45em;}
