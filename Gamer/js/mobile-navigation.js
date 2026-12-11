@@ -64,7 +64,7 @@
   }
 
   function embeddedToolContext(){
-    return ['live-board-tool-active','impulses-tool-active','learning-tool-active','analyzer-tool-active','trainer-tool-active','mate-school-tool-active','schachlabor-tool-active','openings-tool-active','fairplay-tool-active','reader-tool-active','tournament-report-tool-active','tv-tool-active','league-standings-tool-active']
+    return ['live-board-tool-active','general-knowledge-active','impulses-tool-active','learning-tool-active','analyzer-tool-active','trainer-tool-active','mate-school-tool-active','schachlabor-tool-active','openings-tool-active','fairplay-tool-active','reader-tool-active','tournament-report-tool-active','tv-tool-active','league-standings-tool-active']
       .some(className => root.classList.contains(className));
   }
 

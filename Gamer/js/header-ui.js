@@ -52,6 +52,10 @@ function updateSiteFootnotePlacement(){
     if(siteFootnoteEl.parentNode!==readerToolView)readerToolView.appendChild(siteFootnoteEl);
     return;
   }
+  if(generalKnowledgeActive&&generalKnowledgeView){
+    if(siteFootnoteEl.parentNode!==generalKnowledgeView)generalKnowledgeView.appendChild(siteFootnoteEl);
+    return;
+  }
   if(mediathekToolActive&&mediathekToolView){
     if(siteFootnoteEl.parentNode!==mediathekToolView)mediathekToolView.appendChild(siteFootnoteEl);
     return;
@@ -101,6 +105,7 @@ function registerHeaderMenu(menuEl, menuBtn, menuPopup, title){
       menuPopup.hidden = !shouldOpen;
       menuBtn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
       menuBtn.title = shouldOpen ? label + ' schließen' : label + ' öffnen';
+      if(shouldOpen && menuPopup === clubChessMenuPopup) sizeClubChessMenu();
       if(shouldOpen && focusFirst){
         const firstItem = Array.from(menuPopup.querySelectorAll('[role="menuitem"]')).find(item => !item.hidden && !item.disabled);
         if(firstItem) firstItem.focus();
@@ -146,6 +151,22 @@ const trainerBeginnerMenuController = registerHeaderMenu(trainerBeginnerMenuEl, 
 const gamesMenuController = registerHeaderMenu(gamesMenuEl, gamesMenuBtn, gamesMenuPopup, 'Partien-Menü');
 const playerMenuController = registerHeaderMenu(playerMenuEl, playerMenuBtn, playerMenuPopup, 'Spieler-Menü');
 const clubChessMenuController = registerHeaderMenu(clubChessMenuEl, clubChessMenuBtn, clubChessMenuPopup, 'Schachwelt-Menü');
+function sizeClubChessMenu(){
+  if(!clubChessMenuPopup || clubChessMenuPopup.hidden) return;
+  const scale = window.HammerschachScreenFit?.scale || 1;
+  const top = clubChessMenuPopup.getBoundingClientRect().top;
+  let visibleBottom = window.innerHeight;
+  try{
+    if(window.parent !== window){
+      visibleBottom = Math.min(visibleBottom, window.parent.innerHeight - window.frameElement.getBoundingClientRect().top);
+    }
+  }catch(_){}
+  const availableHeight = Math.floor((visibleBottom - top - 12) / scale);
+  clubChessMenuPopup.style.setProperty('--schachwelt-menu-height', Math.max(100, availableHeight) + 'px');
+}
+window.addEventListener('resize', sizeClubChessMenu);
+window.addEventListener('scroll', sizeClubChessMenu, {passive:true});
+window.addEventListener('hammerschach:screen-scale', sizeClubChessMenu);
 const toolsMenuController = registerHeaderMenu(toolsMenuEl, toolsMenuBtn, toolsMenuPopup, 'Training-Menü');
 const infoMenuController = registerHeaderMenu(infoMenuEl, infoMenuBtn, infoMenuPopup, 'Hilfe & Infos');
 const tournamentReportsMenuController = registerHeaderMenu(
