@@ -4,10 +4,12 @@ const generalKnowledgeView = document.getElementById('generalKnowledgeView');
 const whyChessToolBtn = document.getElementById('whyChessToolBtn');
 const chessHistoryToolBtn = document.getElementById('chessHistoryToolBtn');
 const chessHealthToolBtn = document.getElementById('chessHealthToolBtn');
+const chessFamilyToolBtn = document.getElementById('chessFamilyToolBtn');
 const knowledgeTitles = {
   'warum-schach': 'Warum Schach?',
   'schachgeschichte': 'Die Geschichte des Schachs',
-  'schach-und-gesundheit': 'Schach und Gesundheit'
+  'schach-und-gesundheit': 'Schach und Gesundheit',
+  'jung-und-alt': 'Schach für Jung und Alt'
 };
 let activeKnowledgeArticle = '';
 let generalKnowledgeActive = false;
@@ -38,7 +40,8 @@ function setGeneralKnowledgeView(tool){
     const articles = {
       'warum-schach': WHY_CHESS_ARTICLE,
       'schachgeschichte': CHESS_HISTORY_ARTICLE,
-      'schach-und-gesundheit': CHESS_HEALTH_ARTICLE
+      'schach-und-gesundheit': CHESS_HEALTH_ARTICLE,
+      'jung-und-alt': CHESS_FAMILY_ARTICLE
     };
     generalKnowledgeView.insertAdjacentHTML('afterbegin', articles[article]);
     generalKnowledgeView.dataset.article = article;
@@ -60,12 +63,13 @@ whyChessToolBtn?.addEventListener('click', () => openEmbeddedToolFromCurrentCont
 chessHistoryToolBtn?.addEventListener('click', () => openEmbeddedToolFromCurrentContext('schachgeschichte'));
 
 chessHealthToolBtn?.addEventListener('click', () => openEmbeddedToolFromCurrentContext('schach-und-gesundheit'));
+chessFamilyToolBtn?.addEventListener('click', () => openEmbeddedToolFromCurrentContext('jung-und-alt'));
 
 const WHY_CHESS_ARTICLE = `
 <article class="knowledge-article">
   <header class="knowledge-hero">
     <div>
-      <p class="knowledge-category">Schachwelt · Allgemeines</p>
+      <p class="knowledge-category">Schachwelt · Rund ums Schach</p>
       <h1 id="whyChessTitle" tabindex="-1">Warum Schach?</h1>
       <p class="knowledge-lead">Ein Brett, zwei Menschen und eine Menge Ideen. Mehr braucht es für einen guten Schachabend oft gar nicht.</p>
     </div>

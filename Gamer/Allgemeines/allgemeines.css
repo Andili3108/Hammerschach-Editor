@@ -5,10 +5,15 @@
   overscroll-behavior:contain;
 }
 #clubChessMenuPopup > *{flex-shrink:0;}
-#clubChessMenuPopup:not(:has(#leagueStandingsToolBtn:not([hidden]), #readerToolBtn:not([hidden]))) .schachwelt-nrw-label,
-#mobileNavClubChessPanel:not(:has([data-mobile-nav-target="leagueStandingsToolBtn"]:not([hidden]), [data-mobile-nav-target="readerToolBtn"]:not([hidden]))) .schachwelt-nrw-label{
-  display:none;
-}
+.world-category{min-width:0;}
+.world-category:not(:has(> .world-category-items > button:not([hidden]))){display:none;}
+.world-category-items[hidden]{display:none!important;}
+.world-category-items:not([hidden]){display:grid;gap:4px;padding:4px 0 2px 6px;}
+.world-category .world-category-toggle{display:flex!important;justify-content:space-between;font-weight:700;}
+.world-category-toggle::after{content:"▸";margin-inline-start:.6em;color:var(--ui-muted);}
+.world-category-toggle[aria-expanded="true"]::after{content:"▾";}
+#clubChessMenuPopup .world-category-items button{white-space:normal!important;}
+#mobileNavClubChessPanel .world-category-items strong{white-space:normal;overflow:visible;}
 html.general-knowledge-active .member-lobby,
 html.general-knowledge-active .top-layout{display:none!important;}
 

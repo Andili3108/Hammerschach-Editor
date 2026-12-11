@@ -4,7 +4,7 @@ const CHESS_HISTORY_ARTICLE = `
 <article class="knowledge-article chess-history">
   <header class="knowledge-hero">
     <div>
-      <p class="knowledge-category">Schachwelt · Allgemeines</p>
+      <p class="knowledge-category">Schachwelt · Rund ums Schach</p>
       <h1 id="chessHistoryTitle" tabindex="-1">Die Geschichte des Schachs</h1>
       <p class="knowledge-lead">Ein Elefant steht neben einem Pferd. Der Berater des Königs schafft gerade einen einzigen Schritt. Wer sich vor gut tausend Jahren an ein Schachbrett gesetzt hätte, hätte manches wiedererkannt – und wohl schon beim ersten Zug mit der Dame Ärger bekommen.</p>
     </div>

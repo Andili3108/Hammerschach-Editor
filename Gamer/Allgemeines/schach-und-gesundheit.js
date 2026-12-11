@@ -4,7 +4,7 @@ const CHESS_HEALTH_ARTICLE = `
 <article class="knowledge-article knowledge-health">
   <header class="knowledge-hero">
     <div>
-      <p class="knowledge-category">Schachwelt · Allgemeines</p>
+      <p class="knowledge-category">Schachwelt · Rund ums Schach</p>
       <h1 id="chessHealthTitle" tabindex="-1">Schach und Gesundheit</h1>
       <p class="knowledge-lead">Ein stiller Raum, zwei Spieler, eine tickende Uhr. Der eine kommt beim Spielen endlich zur Ruhe. Dem anderen klopft in Zeitnot das Herz bis zum Hals. Wie passt beides zusammen? Und was bleibt von einer Partie, wenn die Figuren wieder in der Kiste liegen?</p>
     </div>
