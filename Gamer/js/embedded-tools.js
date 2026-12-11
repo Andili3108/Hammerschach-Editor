@@ -64,7 +64,7 @@ try{
 function currentSchachArticle(){
   return schachCurrentCategory==='news' ? SCHACH_NEWS[schachNewsCurrentId] : TOURNAMENT_REPORTS[tournamentReportCurrentId];
 }
-const NAVIGABLE_EMBEDDED_TOOLS = new Set(['impulses','learning','analyzer','player','trainer','mate-school','schachlabor','openings','reader','tournament-report','mediathek','warum-schach','tv','league-standings','live-board-club','live-board-tournament']);
+const NAVIGABLE_EMBEDDED_TOOLS = new Set(['impulses','learning','analyzer','player','trainer','mate-school','schachlabor','openings','reader','tournament-report','mediathek','warum-schach','schachgeschichte','tv','league-standings','live-board-club','live-board-tournament']);
 const RESTORABLE_EMBEDDED_TOOLS = new Set([...NAVIGABLE_EMBEDDED_TOOLS,'fairplay']);
 function embeddedToolsAvailable(){
   return !!(onlineAuthToken && onlineAuthUser && !onlineRoomId && !hasOnlineTargetInAddress());
@@ -120,7 +120,7 @@ function embeddedToolActive(){
 function embeddedToolStatusText(){
   if(liveBoardToolActive) return 'LIVE-BOARD · '+(liveBoardToolActive==='club'?'Vereinsschach':'Turnierschach');
   if(mediathekToolActive) return 'Mediathek';
-  if(generalKnowledgeActive) return 'Allgemeines · Warum Schach?';
+  if(generalKnowledgeActive) return 'Allgemeines · '+knowledgeTitles[activeKnowledgeArticle];
   if(impulsesToolActive) return 'Trainingsimpulse';
   if(learningToolActive) return 'Gamer-Videokurse';
   if(leagueStandingsToolActive) return 'Ergebnisdienst';
@@ -148,7 +148,8 @@ function updateEmbeddedToolNavigation(){
     [schachlaborToolBtn,schachlaborToolActive],[openingsToolBtn,openingsToolActive],
     [tvToolBtn,tvToolActive],[readerToolBtn,readerToolActive],
     [tournamentReportToolBtn,tournamentReportToolActive],[mediathekToolBtn,mediathekToolActive],
-    [whyChessToolBtn,generalKnowledgeActive],
+    [whyChessToolBtn,activeKnowledgeArticle==='warum-schach'],
+    [chessHistoryToolBtn,activeKnowledgeArticle==='schachgeschichte'],
     [document.getElementById('liveBoardClubBtn'),liveBoardToolActive==='club'],
     [document.getElementById('liveBoardTournamentBtn'),liveBoardToolActive==='tournament'],
     [leagueStandingsToolBtn,leagueStandingsToolActive]
@@ -194,6 +195,7 @@ function updateAnalyzerToolAvailability(){
   if(readerToolBtn){readerToolBtn.hidden=!readerNavigable;readerToolBtn.title=readerAvailable?'Partienarchiv öffnen':'Spielraum verlassen und das Partienarchiv öffnen';}
   if(tournamentReportToolBtn){tournamentReportToolBtn.hidden=!tournamentReportNavigable;tournamentReportToolBtn.title=tournamentReportAvailable?'Schach aktuell öffnen':'Spielraum verlassen und Schach aktuell öffnen';}
   if(whyChessToolBtn) whyChessToolBtn.hidden = !learningNavigable;
+  if(chessHistoryToolBtn) chessHistoryToolBtn.hidden = !learningNavigable;
   if(mediathekToolBtn){mediathekToolBtn.hidden=!mediathekNavigable;mediathekToolBtn.title=mediathekAvailable?'Mediathek öffnen':'Spielraum verlassen und die Mediathek öffnen';}
   if(leagueStandingsToolBtn){leagueStandingsToolBtn.hidden=!leagueStandingsNavigable;leagueStandingsToolBtn.title=leagueStandingsAvailable?'Ergebnisdienst öffnen':'Spielraum verlassen und den Ergebnisdienst öffnen';}
   if(toolsMenuEl){
@@ -201,7 +203,7 @@ function updateAnalyzerToolAvailability(){
     if(toolsMenuEl.hidden) closeToolsMenu();
   }
   if(clubChessMenuEl){
-    clubChessMenuEl.hidden = !leagueStandingsNavigable && !readerNavigable && !tournamentReportNavigable && !mediathekNavigable;
+    clubChessMenuEl.hidden = !learningNavigable && !leagueStandingsNavigable && !readerNavigable && !tournamentReportNavigable && !mediathekNavigable;
     if(clubChessMenuEl.hidden) closeClubChessMenu();
   }
   if(available || learningAvailable || trainerAvailable || mateSchoolAvailable || leagueStandingsAvailable || readerAvailable || tournamentReportAvailable || mediathekAvailable){
@@ -212,11 +214,11 @@ function updateAnalyzerToolAvailability(){
       remembered=String(sessionStorage.getItem(ACTIVE_EMBEDDED_TOOL_STORAGE_KEY)||'');
       sessionStorage.removeItem(PENDING_EMBEDDED_TOOL_STORAGE_KEY);
     }catch(_){}
-    const canRestore=tool=>tool==='mediathek'?mediathekAvailable:(['learning','impulses','warum-schach','tv','live-board-club','live-board-tournament'].includes(tool))?learningAvailable:(tool==='trainer'?trainerAvailable:(tool==='mate-school'?mateSchoolAvailable:(tool==='league-standings'?leagueStandingsAvailable:(tool==='reader'?readerAvailable:(tool==='tournament-report'?tournamentReportAvailable:(available&&RESTORABLE_EMBEDDED_TOOLS.has(tool)))))));
+    const canRestore=tool=>tool==='mediathek'?mediathekAvailable:(['learning','impulses','warum-schach','schachgeschichte','tv','live-board-club','live-board-tournament'].includes(tool))?learningAvailable:(tool==='trainer'?trainerAvailable:(tool==='mate-school'?mateSchoolAvailable:(tool==='league-standings'?leagueStandingsAvailable:(tool==='reader'?readerAvailable:(tool==='tournament-report'?tournamentReportAvailable:(available&&RESTORABLE_EMBEDDED_TOOLS.has(tool)))))));
     const restorePending=NAVIGABLE_EMBEDDED_TOOLS.has(pending)&&canRestore(pending)?pending:'';
     const restoreRemembered=!embeddedToolActive()&&RESTORABLE_EMBEDDED_TOOLS.has(remembered)&&
       canRestore(remembered)&&(remembered!=='fairplay'||fairplayAvailable)?remembered:'';
-    const restoreTool=(learningAvailable && takeWhyChessAddress() ? 'warum-schach' : '') || restorePending || restoreRemembered;
+    const restoreTool=(learningAvailable && takeKnowledgeAddress()) || restorePending || restoreRemembered;
     if(restoreTool){
       setTimeout(()=>setEmbeddedToolActive(restoreTool),0);
     }
@@ -469,7 +471,7 @@ function setEmbeddedToolActive(toolName){
   else if(toolName==='league-standings'&&leagueStandingsToolAvailable())requested='league-standings';
   else if(toolName==='reader'&&readerToolAvailable())requested='reader';
   else if(toolName==='tournament-report'&&tournamentReportToolAvailable())requested='tournament-report';
-  else if(['warum-schach','tv','live-board-club','live-board-tournament'].includes(toolName)&&learningToolAvailable())requested=toolName;
+  else if(['warum-schach','schachgeschichte','tv','live-board-club','live-board-tournament'].includes(toolName)&&learningToolAvailable())requested=toolName;
   else if(embeddedToolsAvailable()){
     if((toolName==='live-board-club'||toolName==='live-board-tournament')&&onlineAuthToken&&onlineAuthUser)requested=toolName;
     else if(toolName==='tv')requested='tv';
@@ -486,7 +488,7 @@ function setEmbeddedToolActive(toolName){
   const mediathekWasActive=mediathekToolActive;
   mediathekToolActive=requested==='mediathek';
   setImpulsesView(requested==='impulses');
-  setGeneralKnowledgeView(requested==='warum-schach');
+  setGeneralKnowledgeView(requested);
   learningToolActive=requested==='learning';
   analyzerToolActive=requested==='analyzer';
   playerToolActive=requested==='player';
@@ -657,7 +659,7 @@ function setLeagueStandingsToolActive(active){setEmbeddedToolActive(active?'leag
 function closeEmbeddedTools(){setEmbeddedToolActive('');}
 function openEmbeddedToolFromCurrentContext(toolName){
   const requested=NAVIGABLE_EMBEDDED_TOOLS.has(toolName)?toolName:'';
-  const isLearning=['learning','impulses','warum-schach','tv','live-board-club','live-board-tournament'].includes(requested);
+  const isLearning=['learning','impulses','warum-schach','schachgeschichte','tv','live-board-club','live-board-tournament'].includes(requested);
   const isTrainer=requested==='trainer';
   const isMateSchool=requested==='mate-school';
   const isLeagueStandings=requested==='league-standings';
