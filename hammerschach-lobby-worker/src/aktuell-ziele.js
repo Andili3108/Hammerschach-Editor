@@ -128,6 +128,7 @@ export const areas = {
   news:{label:'Schach aktuell',action:'article',source:articles},
   whychess:{label:'Schachwelt · Warum Schach?',button:'whyChessToolBtn'},
   chesshistory:{label:'Schachwelt · Die Geschichte des Schachs',button:'chessHistoryToolBtn'},
+  chesshealth:{label:'Schachwelt · Schach und Gesundheit',button:'chessHealthToolBtn'},
   info:{label:'Info-Center',action:'info',source:info},
   board:{label:'Schwarzes Brett',action:'board',source:notices},
   tournaments:{label:'Turniere',action:'tournaments',members:true,source:tournaments},
