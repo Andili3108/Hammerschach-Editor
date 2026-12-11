@@ -96,3 +96,7 @@ html.general-knowledge-active .top-layout{display:none!important;}
 @media (max-width:680px){
   .knowledge-hero{grid-template-columns:1fr;}
 }
+
+.knowledge-hero.knowledge-hero-text{
+  grid-template-columns:minmax(0, 1fr);
+}

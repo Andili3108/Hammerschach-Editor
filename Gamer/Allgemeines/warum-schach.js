@@ -2,40 +2,56 @@
 
 const generalKnowledgeView = document.getElementById('generalKnowledgeView');
 const whyChessToolBtn = document.getElementById('whyChessToolBtn');
+const chessHistoryToolBtn = document.getElementById('chessHistoryToolBtn');
+const knowledgeTitles = {
+  'warum-schach': 'Warum Schach?',
+  'schachgeschichte': 'Die Geschichte des Schachs'
+};
+let activeKnowledgeArticle = '';
 let generalKnowledgeActive = false;
-let whyChessAddressHandled = false;
+let knowledgeAddressHandled = false;
 
-function takeWhyChessAddress(){
-  if(whyChessAddressHandled) return false;
-  whyChessAddressHandled = true;
+function takeKnowledgeAddress(){
+  if(knowledgeAddressHandled) return '';
+  knowledgeAddressHandled = true;
   const url = new URL(window.location.href);
-  if(url.searchParams.get('wissen') !== 'warum-schach') return false;
+  const article = url.searchParams.get('wissen');
+  if(!Object.hasOwn(knowledgeTitles, article)) return '';
   url.searchParams.delete('wissen');
   try{ window.history.replaceState(window.history.state, '', url); }catch(_){}
-  return true;
+  return article;
 }
 
-function setGeneralKnowledgeView(active){
-  if(generalKnowledgeActive === active) return;
-  generalKnowledgeActive = active;
-  document.documentElement.classList.toggle('general-knowledge-active', active);
-  generalKnowledgeView.hidden = !active;
-  if(!active) return;
+function setGeneralKnowledgeView(tool){
+  const article = Object.hasOwn(knowledgeTitles, tool) ? tool : '';
+  if(activeKnowledgeArticle === article) return;
+  activeKnowledgeArticle = article;
+  generalKnowledgeActive = Boolean(article);
+  document.documentElement.classList.toggle('general-knowledge-active', generalKnowledgeActive);
+  generalKnowledgeView.hidden = !generalKnowledgeActive;
+  if(!article) return;
 
-  if(!generalKnowledgeView.querySelector('article')){
-    generalKnowledgeView.insertAdjacentHTML('afterbegin', WHY_CHESS_ARTICLE);
-    generalKnowledgeView.querySelector('.knowledge-learning').addEventListener('click', () => {
+  if(generalKnowledgeView.dataset.article !== article){
+    generalKnowledgeView.querySelector('.knowledge-article')?.remove();
+    generalKnowledgeView.insertAdjacentHTML('afterbegin',
+      article === 'warum-schach' ? WHY_CHESS_ARTICLE : CHESS_HISTORY_ARTICLE);
+    generalKnowledgeView.dataset.article = article;
+    generalKnowledgeView.querySelector('.knowledge-learning')?.addEventListener('click', () => {
       openEmbeddedToolFromCurrentContext('learning');
     });
   }
+
+  const title = generalKnowledgeView.querySelector('h1');
+  generalKnowledgeView.setAttribute('aria-labelledby', title.id);
   requestAnimationFrame(() => {
-    if(!generalKnowledgeActive) return;
+    if(activeKnowledgeArticle !== article) return;
     window.scrollTo(0, 0);
-    document.getElementById('whyChessTitle').focus({preventScroll:true});
+    title.focus({preventScroll:true});
   });
 }
 
 whyChessToolBtn?.addEventListener('click', () => openEmbeddedToolFromCurrentContext('warum-schach'));
+chessHistoryToolBtn?.addEventListener('click', () => openEmbeddedToolFromCurrentContext('schachgeschichte'));
 
 const WHY_CHESS_ARTICLE = `
 <article class="knowledge-article">
