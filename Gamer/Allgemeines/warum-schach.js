@@ -5,6 +5,11 @@ const whyChessToolBtn = document.getElementById('whyChessToolBtn');
 const chessHistoryToolBtn = document.getElementById('chessHistoryToolBtn');
 const chessHealthToolBtn = document.getElementById('chessHealthToolBtn');
 const chessFamilyToolBtn = document.getElementById('chessFamilyToolBtn');
+const knowledgeHeaderNav = document.getElementById('knowledgeHeaderNav');
+knowledgeHeaderNav.addEventListener('click', event => {
+  const button = event.target.closest('button[data-article]');
+  if(button) openEmbeddedToolFromCurrentContext(button.dataset.article);
+});
 const knowledgeTitles = {
   'warum-schach': 'Warum Schach?',
   'schachgeschichte': 'Die Geschichte des Schachs',
@@ -33,6 +38,12 @@ function setGeneralKnowledgeView(tool){
   generalKnowledgeActive = Boolean(article);
   document.documentElement.classList.toggle('general-knowledge-active', generalKnowledgeActive);
   generalKnowledgeView.hidden = !generalKnowledgeActive;
+  for(const button of knowledgeHeaderNav.querySelectorAll('button[data-article]')){
+    const current = button.dataset.article === article;
+    button.disabled = current;
+    if(current) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  }
   if(!article) return;
 
   if(generalKnowledgeView.dataset.article !== article){
