@@ -129,6 +129,7 @@ export const areas = {
   whychess:{label:'Schachwelt · Warum Schach?',button:'whyChessToolBtn'},
   chesshistory:{label:'Schachwelt · Die Geschichte des Schachs',button:'chessHistoryToolBtn'},
   chesshealth:{label:'Schachwelt · Schach und Gesundheit',button:'chessHealthToolBtn'},
+  chessfamily:{label:'Schachwelt · Schach für Jung und Alt',button:'chessFamilyToolBtn'},
   info:{label:'Info-Center',action:'info',source:info},
   board:{label:'Schwarzes Brett',action:'board',source:notices},
   tournaments:{label:'Turniere',action:'tournaments',members:true,source:tournaments},
