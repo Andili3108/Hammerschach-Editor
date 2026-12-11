@@ -98,6 +98,9 @@
     const expanded = !!open && !accordion.hidden;
     accordion.classList.toggle('open',expanded);
     if(toggle) toggle.setAttribute('aria-expanded',expanded ? 'true' : 'false');
+    if(panel?.id === 'mobileNavClubChessPanel' && expanded && panel.hidden){
+      setWorldCategory(panel, null);
+    }
     if(panel) panel.hidden = !expanded;
   }
 

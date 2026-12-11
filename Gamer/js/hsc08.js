@@ -149,9 +149,8 @@ html.dark-mode .hsc08-toolbar .hsc08-danger{color:#f0a0a8}
     if(next===identity)return;
     identity=next;++generation;close();links.forEach(el=>el.remove());links=[];
     for(const id of ['clubChessMenuPopup','mobileNavClubChessPanel']){
-      const host=document.getElementById(id);if(!host)continue;
-      const wrap=document.createElement('div');const label=document.createElement('div');label.className=id.startsWith('mobile')?'mobile-nav-accordion-label':'header-menu-section-label';label.textContent='Vereine';
-      const b=document.createElement('button');b.type='button';b.className=id.startsWith('mobile')?'mobile-nav-test-item mobile-nav-accordion-item':'header-menu-item';b.textContent='„Verein“';if(!id.startsWith('mobile'))b.setAttribute('role','menuitem');b.onclick=()=>{if(id.startsWith('mobile'))document.getElementById('mobileNavTestClose')?.click();open(false,'championship');};wrap.append(label,b);host.append(wrap);links.push(wrap);
+      const host=document.getElementById(id+'-clubs');if(!host)continue;
+      const b=document.createElement('button');b.type='button';b.className=id.startsWith('mobile')?'mobile-nav-test-item mobile-nav-accordion-item':'header-menu-item';b.textContent='„Verein“';if(!id.startsWith('mobile'))b.setAttribute('role','menuitem');b.onclick=()=>{if(id.startsWith('mobile'))document.getElementById('mobileNavTestClose')?.click();open(false,'championship');};host.append(b);links.push(b);
     }
   }
   // Remove private content immediately on local or cross-tab sign-out.
@@ -161,7 +160,7 @@ html.dark-mode .hsc08-toolbar .hsc08-danger{color:#f0a0a8}
   new MutationObserver(syncAppearance).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
   document.addEventListener('click',e=>{
     if(!e.target.closest('.hsc08-toolbar'))toolbars.forEach(nav=>{nav.querySelectorAll('[role=menu]').forEach(el=>el.hidden=true);nav.querySelectorAll('[aria-expanded]').forEach(el=>el.setAttribute('aria-expanded','false'));});
-    if(!active || e.target.closest('.hsc08-toolbar'))return;
+    if(!active || e.target.closest('.hsc08-toolbar, .world-category-toggle'))return;
     const b=e.target.closest('button');
     if(b && (['roomLobbyBtn','mobileNavTestBrand'].includes(b.id) || (b.closest('.match-actions') && b.getAttribute('aria-haspopup')!=='menu')))close();
   },true);

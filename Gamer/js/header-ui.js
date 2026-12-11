@@ -86,6 +86,23 @@ function updateSiteFootnotePlacement(){
   }
 }
 
+function setWorldCategory(container, selected){
+  for(const toggle of container.querySelectorAll('.world-category-toggle')){
+    const open = toggle === selected;
+    toggle.setAttribute('aria-expanded', String(open));
+    document.getElementById(toggle.getAttribute('aria-controls')).hidden = !open;
+  }
+}
+for(const id of ['clubChessMenuPopup', 'mobileNavClubChessPanel']){
+  const container = document.getElementById(id);
+  container.addEventListener('click', event => {
+    const toggle = event.target.closest('.world-category-toggle');
+    if(!toggle) return;
+    setWorldCategory(container, toggle.getAttribute('aria-expanded') === 'true' ? null : toggle);
+    hammerschachScheduleHeightReport(false);
+  });
+}
+
 const headerMenuControllers = [];
 function registerHeaderMenu(menuEl, menuBtn, menuPopup, title){
   if(!menuEl || !menuBtn || !menuPopup) return null;
@@ -105,9 +122,13 @@ function registerHeaderMenu(menuEl, menuBtn, menuPopup, title){
       menuPopup.hidden = !shouldOpen;
       menuBtn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
       menuBtn.title = shouldOpen ? label + ' schließen' : label + ' öffnen';
-      if(shouldOpen && menuPopup === clubChessMenuPopup) sizeClubChessMenu();
+      if(menuPopup === clubChessMenuPopup && shouldOpen){
+        setWorldCategory(menuPopup, null);
+        menuPopup.scrollTop = 0;
+        sizeClubChessMenu();
+      }
       if(shouldOpen && focusFirst){
-        const firstItem = Array.from(menuPopup.querySelectorAll('[role="menuitem"]')).find(item => !item.hidden && !item.disabled);
+        const firstItem = Array.from(menuPopup.querySelectorAll('[role="menuitem"]')).find(item => !item.hidden && !item.disabled && item.getClientRects().length > 0);
         if(firstItem) firstItem.focus();
       }
       hammerschachScheduleHeightReport(false);
@@ -127,10 +148,10 @@ function registerHeaderMenu(menuEl, menuBtn, menuPopup, title){
     }
   });
   menuPopup.addEventListener('click', event => {
-    if(event.target.closest('[role="menuitem"]')) controller.close();
+    if(event.target.closest('[role="menuitem"]') && !event.target.closest('.world-category-toggle')) controller.close();
   });
   menuPopup.addEventListener('keydown', event => {
-    const items = Array.from(menuPopup.querySelectorAll('[role="menuitem"]')).filter(item => !item.hidden && !item.disabled);
+    const items = Array.from(menuPopup.querySelectorAll('[role="menuitem"]')).filter(item => !item.hidden && !item.disabled && item.getClientRects().length > 0);
     const index = items.indexOf(document.activeElement);
     if(event.key === 'Escape'){
       event.preventDefault();
