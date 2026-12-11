@@ -120,7 +120,7 @@ function embeddedToolActive(){
 function embeddedToolStatusText(){
   if(liveBoardToolActive) return 'LIVE-BOARD · '+(liveBoardToolActive==='club'?'Vereinsschach':'Turnierschach');
   if(mediathekToolActive) return 'Mediathek';
-  if(generalKnowledgeActive) return 'Allgemeines · '+knowledgeTitles[activeKnowledgeArticle];
+  if(generalKnowledgeActive) return knowledgeTitles[activeKnowledgeArticle];
   if(impulsesToolActive) return 'Trainingsimpulse';
   if(learningToolActive) return 'Gamer-Videokurse';
   if(leagueStandingsToolActive) return 'Ergebnisdienst';
