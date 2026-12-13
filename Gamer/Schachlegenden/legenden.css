@@ -35,6 +35,19 @@
 }
 .wm-player h3{display:flex;align-items:center;gap:.55em;font-size:clamp(1.2rem,3vw,1.58rem);line-height:1.18;margin:0;}
 .wm-player h3 span{flex:none;background:var(--ui-surface-alt);}
+.wm-player .wm-portrait{
+  float:right;width:min(36%,190px);margin:.25rem 0 1rem 1.25rem;
+  background:var(--ui-surface-alt);border-radius:10px;
+}
+.wm-portrait img{display:block;width:100%;height:auto;border-radius:10px 10px 0 0;}
+.wm-portrait figcaption{
+  padding:.55em .65em;color:var(--ui-muted);font-size:.82rem;
+  text-align:center;line-height:1.5;overflow-wrap:anywhere;
+}
+.wm-player .wm-diagram,.wm-player .wm-foot{clear:both;}
+@media (max-width:540px){
+  .wm-player .wm-portrait{float:none;width:min(100%,190px);margin:0 auto 1rem;}
+}
 .wm-years{font-size:.94rem;font-weight:700;margin:.5em 0 .8em;}
 .wm-links,.wm-foot,.wm-back{display:flex;align-items:center;flex-wrap:wrap;gap:.3em 1.15em;font-size:.9rem;}
 .wm-links a,.wm-back a,.wm-foot a{display:inline-flex;align-items:center;min-height:44px;}

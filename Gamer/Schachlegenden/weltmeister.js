@@ -17,6 +17,8 @@ function worldChampionsArticle(){
     },
     {
       number: 1,
+      photo: {src:"./Schachlegenden/portraets/steinitz.jpg", width:180, height:250, year:"1870er-Jahre", credit:"Fotograf unbekannt",
+        file:"Wilhelm_Steinitz.jpg", license:"pd"},
       name: "Wilhelm Steinitz",
       years: "1886–1894",
       source: "https://museum.fide.com/champions/wilhelm-steinitz",
@@ -26,6 +28,8 @@ function worldChampionsArticle(){
     },
     {
       number: 2,
+      photo: {src:"./Schachlegenden/portraets/lasker.jpg", width:500, height:497, year:"1908", credit:"Světozor · Fotograf unbekannt",
+        file:"Emanuel_Lasker_1.jpg", license:"pd"},
       name: "Emanuel Lasker",
       years: "1894–1921",
       source: "https://museum.fide.com/champions/emanuel-lasker",
@@ -35,6 +39,8 @@ function worldChampionsArticle(){
     },
     {
       number: 3,
+      photo: {src:"./Schachlegenden/portraets/capablanca.jpg", width:500, height:687, year:"1920", credit:"Fotograf unbekannt",
+        file:"José_Raúl_Capablanca_1920.jpg", license:"pd"},
       name: "José Raúl Capablanca",
       years: "1921–1927",
       source: "https://museum.fide.com/champions/jose-raul-capablanca",
@@ -45,6 +51,8 @@ function worldChampionsArticle(){
     },
     {
       number: 4,
+      photo: {src:"./Schachlegenden/portraets/aljechin.jpg", width:250, height:350, year:"1918", credit:"Fotograf unbekannt",
+        file:"Alexander_Alekhine.jpg", license:"pd"},
       name: "Alexander Aljechin",
       years: "1927–1935 und 1937–1946",
       source: "https://museum.fide.com/champions/alexander-alekhin",
@@ -54,6 +62,8 @@ function worldChampionsArticle(){
     },
     {
       number: 5,
+      photo: {src:"./Schachlegenden/portraets/euwe.jpg", width:878, height:713, year:"1935", credit:"Narodowe Archiwum Cyfrowe · Fotograf unbekannt",
+        file:"Euwe_1935.jpg", license:"pd"},
       name: "Max Euwe",
       years: "1935–1937",
       source: "https://museum.fide.com/champions/max-euwe",
@@ -71,6 +81,8 @@ function worldChampionsArticle(){
     },
     {
       number: 6,
+      photo: {src:"./Schachlegenden/portraets/botwinnik.jpg", width:500, height:620, year:"1962", credit:"Harry Pot / Anefo",
+        file:"Mikhail_Botvinnik_1962.jpg", license:"3.0/nl"},
       name: "Michail Botwinnik",
       years: "1948–1957, 1958–1960 und 1961–1963",
       source: "https://museum.fide.com/champions/michael-botvinnik",
@@ -80,6 +92,8 @@ function worldChampionsArticle(){
     },
     {
       number: 7,
+      photo: {src:"./Schachlegenden/portraets/smyslow.jpg", width:500, height:692, year:"1977", credit:"Koen Suyk / Anefo",
+        file:"Vasily_Smyslov_(cropped).jpg", license:"cc0"},
       name: "Wassili Smyslow",
       years: "1957–1958",
       source: "https://museum.fide.com/champions/vasily-smyslov",
@@ -89,6 +103,8 @@ function worldChampionsArticle(){
     },
     {
       number: 8,
+      photo: {src:"./Schachlegenden/portraets/tal.jpg", width:500, height:641, year:"1962", credit:"Harry Pot / Anefo",
+        file:"Mikhail_Tal_1962.jpg", license:"3.0/nl"},
       name: "Michail Tal",
       years: "1960–1961",
       source: "https://museum.fide.com/champions/mikhail-tal",
@@ -99,6 +115,8 @@ function worldChampionsArticle(){
     },
     {
       number: 9,
+      photo: {src:"./Schachlegenden/portraets/petrosjan.jpg", width:500, height:705, year:"1962", credit:"Harry Pot / Anefo",
+        file:"Petrosian_1962_(cropped).jpg", license:"cc0"},
       name: "Tigran Petrosjan",
       years: "1963–1969",
       source: "https://museum.fide.com/champions/tigran-petrosian",
@@ -108,6 +126,8 @@ function worldChampionsArticle(){
     },
     {
       number: 10,
+      photo: {src:"./Allgemeines/spasski-am-brett.jpg", width:561, height:850, year:"1973", credit:"Rob Croes / Anefo",
+        file:"Eerste_ronde_IBM-schaaktoernooi,_Boris_Spasski,_Bestanddeelnr_926-5521.jpg", license:"cc0"},
       name: "Boris Spasski",
       years: "1969–1972",
       source: "https://museum.fide.com/champions/boris-spassky",
@@ -122,6 +142,8 @@ function worldChampionsArticle(){
     },
     {
       number: 11,
+      photo: {src:"./Allgemeines/fischer-1972.jpg", width:543, height:740, year:"1972", credit:"Bert Verhoeff / Anefo",
+        file:"Bobby_Fischer_1972.jpg", license:"cc0"},
       name: "Bobby Fischer",
       years: "1972–1975",
       source: "https://museum.fide.com/champions/robert-bobby-fischer",
@@ -131,6 +153,8 @@ function worldChampionsArticle(){
     },
     {
       number: 12,
+      photo: {src:"./Schachlegenden/portraets/karpow.jpg", width:500, height:757, year:"1979", credit:"Rob Croes / Anefo",
+        file:"Anatoly_Karpov_1979.jpg", license:"cc0"},
       name: "Anatoli Karpow",
       years: "1975–1985",
       source: "https://museum.fide.com/champions/anatoly-karpov",
@@ -140,6 +164,8 @@ function worldChampionsArticle(){
     },
     {
       number: 13,
+      photo: {src:"./Schachlegenden/portraets/kasparow.jpg", width:500, height:754, year:"1988", credit:"Rob Croes / Anefo",
+        file:"Optiebeurs_schaakvierkamp_Garri_Kasparov,_Bestanddeelnr_934-2506_(cropped).jpg", license:"cc0"},
       name: "Garri Kasparow",
       years: "1985–2000",
       source: "https://museum.fide.com/champions/garry-kasparov",
@@ -163,6 +189,8 @@ function worldChampionsArticle(){
     },
     {
       number: 14,
+      photo: {src:"./Schachlegenden/portraets/kramnik.jpg", width:500, height:500, year:"2005", credit:"steenslag",
+        file:"Vladimir_Kramnik_2005.jpg", license:"2.0"},
       name: "Wladimir Kramnik",
       years: "2000–2007",
       source: "https://museum.fide.com/champions/vladimir-kramnik",
@@ -177,6 +205,8 @@ function worldChampionsArticle(){
     },
     {
       number: 15,
+      photo: {src:"./Schachlegenden/portraets/anand.jpg", width:500, height:592, year:"2013", credit:"Stefan64",
+        file:"ViswanathanAnand13.jpg", license:"3.0"},
       name: "Viswanathan Anand",
       years: "2007–2013",
       source: "https://museum.fide.com/champions/viswanathan-anand",
@@ -186,6 +216,8 @@ function worldChampionsArticle(){
     },
     {
       number: 16,
+      photo: {src:"./Schachlegenden/portraets/carlsen.jpg", width:500, height:648, year:"2016", credit:"Andreas Kontokanis",
+        file:"Magnus_Carlsen_2016_(cropped).jpg", license:"2.0"},
       name: "Magnus Carlsen",
       years: "2013–2023",
       source: "https://museum.fide.com/champions/magnus-carlsen",
@@ -195,6 +227,8 @@ function worldChampionsArticle(){
     },
     {
       number: 17,
+      photo: {src:"./Schachlegenden/portraets/ding.jpg", width:500, height:619, year:"2023", credit:"Frans Peeters",
+        file:"Ding_Liren_in_2023_(cropped).jpg", license:"2.0"},
       name: "Ding Liren",
       years: "2023–2024",
       source: "https://museum.fide.com/champions/ding-liren",
@@ -204,6 +238,8 @@ function worldChampionsArticle(){
     },
     {
       number: 18,
+      photo: {src:"./Schachlegenden/portraets/gukesh.jpg", width:960, height:860, year:"2023", credit:"Stefan64",
+        file:"DGukesh23c.jpg", license:"3.0"},
       name: "Dommaraju Gukesh",
       years: "2024–2026",
       source: "https://museum.fide.com/champions/gukesh-dommaraju",
@@ -214,6 +250,8 @@ function worldChampionsArticle(){
     },
     {
       number: 19,
+      photo: {src:"./Schachlegenden/portraets/sindarov.jpg", width:960, height:639, year:"2023", credit:"Husniddin Ato",
+        file:"Javokhir_Sindarov_chess_player.jpg", license:"4.0"},
       name: "Javokhir Sindarov",
       years: "seit 2026",
       source: "https://worldchampionship.fide.com/javokhir-sindarov",
@@ -254,6 +292,22 @@ function worldChampionsArticle(){
     </figure>`;
   }
 
+  function portrait({name, photo}){
+    const source = 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(photo.file);
+    const cc0 = photo.license === 'cc0';
+    const url = cc0 ? 'https://creativecommons.org/publicdomain/zero/1.0/'
+      : `https://creativecommons.org/licenses/by-sa/${photo.license}/`;
+    const label = cc0 ? 'CC0 1.0' : 'CC BY-SA ' + photo.license.replace('/nl', ' NL');
+    const license = photo.license === 'pd' ? 'Gemeinfrei'
+      : `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+    return `<figure class="wm-portrait">
+      <img src="${photo.src}" width="${photo.width}" height="${photo.height}" loading="lazy" decoding="async" alt="${name}, ${photo.year}">
+      <figcaption>${photo.year} · ${photo.credit}<br>
+        <a href="${source}" target="_blank" rel="noopener noreferrer" aria-label="Bildquelle für ${name} bei Wikimedia Commons">Commons</a> · ${license}
+      </figcaption>
+    </figure>`;
+  }
+
   function section(c){
     if(!c.number) return `<section class="wm-era">
       <h2 tabindex="-1" id="wm-${c.id}">${c.title}</h2>${c.text}
@@ -262,6 +316,7 @@ function worldChampionsArticle(){
     return `<section class="wm-player">
       <h3 id="wm-${c.number}" tabindex="-1"><span>${c.number}</span>${c.name}</h3>
       <div class="wm-years">${c.years}</div>
+      ${portrait(c)}
       ${c.text}
       ${c.diagram ? diagram(c.diagram) : ''}
       <div class="wm-foot">
