@@ -151,6 +151,7 @@ function updateEmbeddedToolNavigation(){
     [whyChessToolBtn,activeKnowledgeArticle==='warum-schach'],
     [chessHistoryToolBtn,activeKnowledgeArticle==='schachgeschichte'],
     [chessHealthToolBtn,activeKnowledgeArticle==='schach-und-gesundheit'],
+    [worldChampionsToolBtn,activeKnowledgeArticle==='weltmeister'],
     [chessFamilyToolBtn,activeKnowledgeArticle==='jung-und-alt'],
     [document.getElementById('liveBoardClubBtn'),liveBoardToolActive==='club'],
     [document.getElementById('liveBoardTournamentBtn'),liveBoardToolActive==='tournament'],
@@ -199,6 +200,7 @@ function updateAnalyzerToolAvailability(){
   if(whyChessToolBtn) whyChessToolBtn.hidden = !learningNavigable;
   if(chessHistoryToolBtn) chessHistoryToolBtn.hidden = !learningNavigable;
   if(chessHealthToolBtn) chessHealthToolBtn.hidden = !learningNavigable;
+  if(worldChampionsToolBtn) worldChampionsToolBtn.hidden = !learningNavigable;
   if(chessFamilyToolBtn) chessFamilyToolBtn.hidden = !learningNavigable;
   if(mediathekToolBtn){mediathekToolBtn.hidden=!mediathekNavigable;mediathekToolBtn.title=mediathekAvailable?'Mediathek öffnen':'Spielraum verlassen und die Mediathek öffnen';}
   if(leagueStandingsToolBtn){leagueStandingsToolBtn.hidden=!leagueStandingsNavigable;leagueStandingsToolBtn.title=leagueStandingsAvailable?'Ergebnisdienst öffnen':'Spielraum verlassen und den Ergebnisdienst öffnen';}
