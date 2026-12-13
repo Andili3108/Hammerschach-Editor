@@ -6,8 +6,9 @@ const chessHistoryToolBtn = document.getElementById('chessHistoryToolBtn');
 const chessHealthToolBtn = document.getElementById('chessHealthToolBtn');
 const chessFamilyToolBtn = document.getElementById('chessFamilyToolBtn');
 const worldChampionsToolBtn = document.getElementById('worldChampionsToolBtn');
-const knowledgeHeaderNav = document.getElementById('knowledgeHeaderNav');
-knowledgeHeaderNav.addEventListener('click', event => {
+const womenChampionsToolBtn = document.getElementById('womenChampionsToolBtn');
+const knowledgeHeaders = ['knowledgeHeaderNav','legendsHeaderNav'].map(id => document.getElementById(id));
+for(const nav of knowledgeHeaders) nav.addEventListener('click', event => {
   const button = event.target.closest('button[data-article]');
   if(button) openEmbeddedToolFromCurrentContext(button.dataset.article);
 });
@@ -16,7 +17,8 @@ const knowledgeTitles = {
   'schachgeschichte': 'Die Geschichte des Schachs',
   'schach-und-gesundheit': 'Schach und Gesundheit',
   'jung-und-alt': 'Schach für Jung und Alt',
-  'weltmeister': 'Die Schachweltmeister'
+  'weltmeister': 'Die Schachweltmeister',
+  'weltmeisterinnen': 'Die Schachweltmeisterinnen'
 };
 let activeKnowledgeArticle = '';
 let generalKnowledgeActive = false;
@@ -39,9 +41,11 @@ function setGeneralKnowledgeView(tool){
   activeKnowledgeArticle = article;
   generalKnowledgeActive = Boolean(article);
   document.documentElement.classList.toggle('general-knowledge-active', generalKnowledgeActive);
-  document.documentElement.classList.toggle('legends-active', article === 'weltmeister');
+  const legend = article === 'weltmeister' ? worldChampionsArticle
+    : article === 'weltmeisterinnen' ? womenChampionsArticle : null;
+  document.documentElement.classList.toggle('legends-active', Boolean(legend));
   generalKnowledgeView.hidden = !generalKnowledgeActive;
-  for(const button of knowledgeHeaderNav.querySelectorAll('button[data-article]')){
+  for(const nav of knowledgeHeaders) for(const button of nav.querySelectorAll('button[data-article]')){
     const current = button.dataset.article === article;
     button.disabled = current;
     if(current) button.setAttribute('aria-current', 'page');
@@ -57,8 +61,8 @@ function setGeneralKnowledgeView(tool){
       'schach-und-gesundheit': CHESS_HEALTH_ARTICLE,
       'jung-und-alt': CHESS_FAMILY_ARTICLE
     };
-    generalKnowledgeView.insertAdjacentHTML('afterbegin', article === 'weltmeister' ? worldChampionsArticle() : articles[article]);
-    if(article === 'weltmeister') bindChampionNavigation(generalKnowledgeView.querySelector('.wm-story'));
+    generalKnowledgeView.insertAdjacentHTML('afterbegin', legend ? legend() : articles[article]);
+    if(legend) bindChampionNavigation(generalKnowledgeView.querySelector('.wm-story'));
     generalKnowledgeView.dataset.article = article;
     generalKnowledgeView.querySelector('.knowledge-learning')?.addEventListener('click', () => {
       openEmbeddedToolFromCurrentContext('learning');
@@ -129,3 +133,4 @@ const WHY_CHESS_ARTICLE = `
 </article>`;
 
 worldChampionsToolBtn?.addEventListener('click', () => openEmbeddedToolFromCurrentContext('weltmeister'));
+womenChampionsToolBtn?.addEventListener('click', () => openEmbeddedToolFromCurrentContext('weltmeisterinnen'));
