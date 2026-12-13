@@ -1,3 +1,5 @@
+import {isNrwLeague, loadNrwLeague} from './dsb-league.js';
+
 const LEAGUE_STANDINGS_MAX = 15;
 const LEAGUE_STANDINGS_REFRESH_MS = 5 * 60 * 1000;
 const LEAGUE_STANDINGS_MAX_HTML_BYTES = 1_500_000;
@@ -56,6 +58,9 @@ function normalizeSourceUrl(value) {
     const url = new URL(String(value || '').trim());
     if (url.protocol !== 'https:' || !LEAGUE_STANDINGS_ALLOWED_HOSTS.has(url.hostname.toLowerCase()) || url.username || url.password) return '';
     if (url.port && url.port !== '443') return '';
+    // Nur öffentliche Links speichern. Die JSON-Adresse enthält einen geheimen Parameter.
+    if (url.hostname === 'ergebnisdienst.schachbund.de' &&
+        (/^\/json(?:\/|$)/i.test(url.pathname) || url.searchParams.has('i'))) return '';
     url.hash = '';
     return url.toString();
   } catch (_) {
@@ -452,11 +457,23 @@ async function fetchSourceHtml(sourceUrl) {
 async function refreshLeague(env, source, force) {
   const cached = await leagueCache(env, source);
   const checkedAtMs = Date.parse(cached && cached.checkedAt || '') || 0;
-  if (!force && cached && cached.version >= 2 && checkedAtMs && Date.now() - checkedAtMs < LEAGUE_STANDINGS_REFRESH_MS) {
+  const nrw = isNrwLeague(source.sourceUrl);
+  const version = nrw ? 3 : 2;
+  if (!force && cached && cached.version >= version && checkedAtMs && Date.now() - checkedAtMs < LEAGUE_STANDINGS_REFRESH_MS) {
     return {...cached, stale:!!(cached.table && cached.lastError)};
   }
 
   const checkedAt = new Date().toISOString();
+  if (nrw) {
+    // Tabelle und Spielplan gemeinsam ersetzen, damit der Stand konsistent bleibt.
+    const result = await loadNrwLeague(env);
+    const data = result.lastError ? cached : result;
+    return saveLeagueCache(env, source, version, checkedAt, {
+      table:data?.table || null, rounds:data?.rounds || [],
+      fetchedAt:result.lastError ? (cached?.fetchedAt || null) : checkedAt,
+      lastError:result.lastError
+    });
+  }
   const roundsUrl = leagueRoundsSourceUrl(source.sourceUrl);
   const [tableResult, roundsResult] = await Promise.allSettled([
     fetchSourceHtml(source.sourceUrl).then(html => parseLeagueStandingsHtml(html, source.sourceUrl)),
@@ -474,7 +491,11 @@ async function refreshLeague(env, source, force) {
   const lastError = cleanText(errors.join(' '), 300);
   const anyFresh = tableResult.status === 'fulfilled' || roundsResult.status === 'fulfilled';
   const fetchedAt = anyFresh ? checkedAt : (cached && cached.fetchedAt || null);
-  const payload = table || rounds.length ? JSON.stringify({version:2, table, rounds}) : null;
+  return saveLeagueCache(env, source, version, checkedAt, {table, rounds, fetchedAt, lastError});
+}
+
+async function saveLeagueCache(env, source, version, checkedAt, {table, rounds, fetchedAt, lastError}) {
+  const payload = table || rounds.length || version === 3 ? JSON.stringify({version, table, rounds}) : null;
   await env.DB.prepare(`INSERT INTO league_standings_cache
     (league_id, source_url, payload_json, checked_at, fetched_at, last_error)
     VALUES (?, ?, ?, ?, ?, ?)
