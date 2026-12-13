@@ -47,7 +47,7 @@
 <link rel="stylesheet" href="css/gamer-settings.css?v=20260917-theme-3">
 <script src="js/gamer-preferences.js?v=20261127-manual-colors-1"></script>
 <link rel="stylesheet" href="css/gamer-appearance.css?v=20261127-background-1">
-<link rel="stylesheet" href="Schachlegenden/legenden.css?v=20261213-wm-fotos">
+<link rel="stylesheet" href="Schachlegenden/legenden.css?v=20261213-wmf">
 <link rel="stylesheet" href="Allgemeines/allgemeines.css?v=20261213-wm">
 <link rel="stylesheet" href="css/member-hovercard.css?v=20260919-playercard-1">
 <link rel="stylesheet" href="css/article-unread.css?v=20260919-compact-3">
@@ -128,8 +128,8 @@
             <button type="button" class="button-flat name-action-btn" data-article="jung-und-alt" aria-label="Schach für Jung und Alt">👨‍👩‍👧‍👦 Jung und Alt</button>
           </nav>
           <nav id="legendsHeaderNav" aria-label="Schachlegenden">
-            <button type="button" class="button-flat name-action-btn" aria-current="page" disabled>♚ Weltmeister</button>
-            <button type="button" class="button-flat name-action-btn" disabled aria-label="Die Schachweltmeisterinnen – in Vorbereitung" title="In Vorbereitung">Weltmeisterinnen</button>
+            <button type="button" class="button-flat name-action-btn" data-article="weltmeister">♚ Weltmeister</button>
+            <button type="button" class="button-flat name-action-btn" data-article="weltmeisterinnen">♛ Weltmeisterinnen</button>
             <button type="button" class="button-flat name-action-btn" disabled aria-label="Die 10 Größten aller Zeiten – in Vorbereitung" title="In Vorbereitung">Die 10 Größten</button>
             <button type="button" class="button-flat name-action-btn" disabled aria-label="Die 10 legendärsten Schachpartien – in Vorbereitung" title="In Vorbereitung">10 legendäre Partien</button>
           </nav>
@@ -182,6 +182,7 @@
                 <button type="button" class="header-menu-item world-category-toggle" role="menuitem" aria-expanded="false" aria-controls="clubChessMenuPopup-legends">Schachlegenden</button>
                 <div id="clubChessMenuPopup-legends" class="world-category-items" hidden>
                   <button id="worldChampionsToolBtn" class="header-menu-item" type="button" role="menuitem" aria-controls="generalKnowledgeView" hidden>♚ Die Schachweltmeister</button>
+                  <button id="womenChampionsToolBtn" class="header-menu-item" type="button" role="menuitem" aria-controls="generalKnowledgeView" hidden>♛ Die Schachweltmeisterinnen</button>
                 </div>
               </div>
               <div class="world-category">
@@ -338,6 +339,7 @@
                   <button type="button" class="mobile-nav-test-item world-category-toggle" aria-expanded="false" aria-controls="mobileNavClubChessPanel-legends">Schachlegenden</button>
                   <div id="mobileNavClubChessPanel-legends" class="world-category-items" hidden>
                     <button class="mobile-nav-test-item mobile-nav-accordion-item" type="button" data-mobile-nav-target="worldChampionsToolBtn"><span>♚</span><strong>Die Schachweltmeister</strong></button>
+                    <button class="mobile-nav-test-item mobile-nav-accordion-item" type="button" data-mobile-nav-target="womenChampionsToolBtn"><span>♛</span><strong>Die Schachweltmeisterinnen</strong></button>
                   </div>
                 </div>
                 <div class="world-category">
@@ -996,7 +998,7 @@
           <p>Nach dem Login erscheint auf der Startseite die Mitglieder-Lobby mit dem festen <strong>Mitglieder-Chat</strong>. Über <strong>„♟️ Spielen“</strong> im Header öffnest du die Partievorbereitung als eigenes Fenster. Dadurch bleibt die Lobby auch auf Smartphones kompakt. Erst beim Öffnen einer Partie oder eines Zuschauerlinks erscheint wieder die vollständige Spielansicht mit Brett und rechter Spalte.</p>
           <p>Die aktuelle Desktop-Navigation hält häufig genutzte Ziele direkt bereit: <strong>„🔎 Angebote“</strong>, <strong>„♟️ Spielen“</strong> und <strong>„♟️ Partien“</strong>. Dieses Menü bündelt <strong>„📋 Meine Partien“</strong>, <strong>„👁️ Laufende Partien“</strong> und <strong>„📖 Partiechronik“</strong>. Besucher finden am Ende dieses Menüs die Rangliste. Unter <strong>„♜ Schachwelt“</strong> liegen Ergebnisdienst, Partienarchiv und <strong>„📰 Schach aktuell“</strong>; der redaktionelle Bereich unterscheidet zwischen Turnierberichten und den Schach-News. Das Menü <strong>„🎯 Training“</strong> enthält ausschließlich Lern-, Trainings- und Analysefunktionen. <strong>„📺 Gamer-TV“</strong> folgt als eigener Zugang direkt rechts neben „Training“. Mitglieder, Mein Profil und Nachrichten bilden eine separate Personenreihe; Erste Schritte, Handbuch, Leitbild und die WebApp-Anleitung liegen unter <strong>„❓ Hilfe &amp; Infos“</strong>. Das Zahnrad rechts neben der Hilfe öffnet die Einstellungen. In der Desktop-Lobby ist der doppelte Turnierzugang im Header ausgeblendet; in einem Spielraum oder integrierten Bereich bleibt <strong>„🏆 Turniere“</strong> an seiner bisherigen Position. Dort ersetzt <strong>„↩️ Zur Lobby“</strong> außerdem die Schaltfläche für eine neue Partie.</p>
           <p>Unter <strong>Schachwelt → Rund ums Schach</strong> findest du die frei zugänglichen Beiträge <strong>Warum Schach?</strong>, <strong>Die Geschichte des Schachs</strong>, <strong>Schach und Gesundheit</strong> und <strong>Schach für Jung und Alt</strong>. Auf kleinen Bildschirmen öffnest du Schachwelt über das Menü.</p>
-          <p>Unter <strong>Schachwelt → Schachlegenden → Die Schachweltmeister</strong> öffnen Besucher und Mitglieder die Titelgeschichte. Wähle einen Namen in der Zeitleiste oder springe direkt zur Titelteilung und zum heutigen WM-Modus. Über „Zur Zeitleiste“ gelangst du wieder zur Auswahl.</p>
+          <p>Unter <strong>Schachwelt → Schachlegenden</strong> findest du als Besucher oder Mitglied die Berichte „Die Schachweltmeister“ und „Die Schachweltmeisterinnen“. Wähle in der Zeitleiste einen Namen oder springe zu einem Kapitel. „Zur Zeitleiste“ führt zurück zur Auswahl. Am Desktop kannst du oben zwischen den Berichten wechseln.</p>
           <p>Die Schach-News sind für Besucher vollständig und ohne Registrierung lesbar. Im mittig angeordneten Dropdown „Schach-News“ wählst du den gewünschten Artikel aus.</p>
           <p>Auf dem Spielbrett kannst du eine Figur entweder wie bisher antippen und anschließend das Zielfeld wählen oder sie direkt mit Maus beziehungsweise Finger dorthin ziehen. Beim Ziehen dient das gesamte Feld der Figur als großzügige Grifffläche. Ein ungültiger Ablageversuch verändert die Stellung nicht; die Figur bleibt ausgewählt und die erlaubten Zielfelder werden weiterhin angezeigt.</p>
 
@@ -2977,8 +2979,9 @@
 <script src="Allgemeines/schach-und-gesundheit.js?v=20261211-rund-ums-schach"></script>
 <script src="Allgemeines/jung-und-alt.js?v=20261211-generationen"></script>
 <script src="Schachlegenden/weltmeister.js?v=20261213-wm-fotos"></script>
-<script src="Allgemeines/warum-schach.js?v=20261213-wm"></script>
-<script src="js/embedded-tools.js?v=20261213-wm"></script>
+<script src="Schachlegenden/weltmeisterinnen.js?v=20261213-wmf"></script>
+<script src="Allgemeines/warum-schach.js?v=20261213-wmf"></script>
+<script src="js/embedded-tools.js?v=20261213-wmf"></script>
 <script src="js/member-avatars.js?v=20260917-theme-3"></script>
 <script src="js/lobby-welcome.js?v=20261127-weihnachten-2"></script>
 <script src="js/lobby-chat-unread.js?v=20261011-2"></script>
