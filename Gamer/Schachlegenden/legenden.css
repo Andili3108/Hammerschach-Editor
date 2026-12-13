@@ -85,3 +85,11 @@
   .wm-board{max-width:340px;justify-self:center;}
   .wm-story .knowledge-story{padding:16px;font-size:1rem;}
 }
+
+/* Historische Aufnahme im vollständigen 4:3-Format zeigen. */
+.wmf-story .knowledge-hero img{aspect-ratio:auto;height:auto;}
+.wmf-story .wm-timeline :is(b,small),.wmf-story h3,.wmf-story h2{overflow-wrap:anywhere;}
+.wmf-story .wm-timeline li a{grid-template-columns:2em minmax(0,1fr);}
+.wmf-story .wm-foot{justify-content:flex-start;}
+.wmf-story .wm-foot a:last-child{margin-inline-start:auto;}
+.wmf-story .wm-player{display:flow-root;}
