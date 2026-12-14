@@ -7,6 +7,7 @@ const chessHealthToolBtn = document.getElementById('chessHealthToolBtn');
 const chessFamilyToolBtn = document.getElementById('chessFamilyToolBtn');
 const worldChampionsToolBtn = document.getElementById('worldChampionsToolBtn');
 const womenChampionsToolBtn = document.getElementById('womenChampionsToolBtn');
+const chessGiantsToolBtn = document.getElementById('chessGiantsToolBtn');
 const knowledgeHeaders = ['knowledgeHeaderNav','legendsHeaderNav'].map(id => document.getElementById(id));
 for(const nav of knowledgeHeaders) nav.addEventListener('click', event => {
   const button = event.target.closest('button[data-article]');
@@ -18,7 +19,8 @@ const knowledgeTitles = {
   'schach-und-gesundheit': 'Schach und Gesundheit',
   'jung-und-alt': 'Schach für Jung und Alt',
   'weltmeister': 'Die Schachweltmeister',
-  'weltmeisterinnen': 'Die Schachweltmeisterinnen'
+  'weltmeisterinnen': 'Die Schachweltmeisterinnen',
+  'schachgiganten': 'Schachgiganten'
 };
 let activeKnowledgeArticle = '';
 let generalKnowledgeActive = false;
@@ -42,7 +44,8 @@ function setGeneralKnowledgeView(tool){
   generalKnowledgeActive = Boolean(article);
   document.documentElement.classList.toggle('general-knowledge-active', generalKnowledgeActive);
   const legend = article === 'weltmeister' ? worldChampionsArticle
-    : article === 'weltmeisterinnen' ? womenChampionsArticle : null;
+    : article === 'weltmeisterinnen' ? womenChampionsArticle
+    : article === 'schachgiganten' ? chessGiantsArticle : null;
   document.documentElement.classList.toggle('legends-active', Boolean(legend));
   generalKnowledgeView.hidden = !generalKnowledgeActive;
   for(const nav of knowledgeHeaders) for(const button of nav.querySelectorAll('button[data-article]')){
@@ -134,3 +137,4 @@ const WHY_CHESS_ARTICLE = `
 
 worldChampionsToolBtn?.addEventListener('click', () => openEmbeddedToolFromCurrentContext('weltmeister'));
 womenChampionsToolBtn?.addEventListener('click', () => openEmbeddedToolFromCurrentContext('weltmeisterinnen'));
+chessGiantsToolBtn?.addEventListener('click', () => openEmbeddedToolFromCurrentContext('schachgiganten'));
