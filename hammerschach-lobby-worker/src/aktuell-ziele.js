@@ -132,6 +132,7 @@ export const areas = {
   chessfamily:{label:'Schachwelt · Schach für Jung und Alt',button:'chessFamilyToolBtn'},
   worldchampions:{label:'Schachwelt · Schachlegenden · Die Schachweltmeister',button:'worldChampionsToolBtn'},
   womenchampions:{label:'Schachwelt · Schachlegenden · Die Schachweltmeisterinnen',button:'womenChampionsToolBtn'},
+  schachgiganten:{label:'Schachwelt · Schachlegenden · Schachgiganten',button:'chessGiantsToolBtn'},
   info:{label:'Info-Center',action:'info',source:info},
   board:{label:'Schwarzes Brett',action:'board',source:notices},
   tournaments:{label:'Turniere',action:'tournaments',members:true,source:tournaments},
