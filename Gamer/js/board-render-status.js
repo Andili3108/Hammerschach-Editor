@@ -255,6 +255,34 @@ function reapplySelectionHighlight(g){
   }
   if(piece !== '.' && pieceColor(piece) === g.turn) highlightSelection(selected[0], selected[1], g);
 }
+function invitationModeLabel(category){
+  return ({daily:'Daily', rapid:'Rapid', blitz:'Blitz', classic:'Standard', standard:'Standard'})[category] || 'Live';
+}
+function waitingRoomStatus(){
+  const daily = isDailyTimeControl();
+  const mode = invitationModeLabel(daily ? 'daily' : onlineRoomTimeControl?.category || activeTimeCategory);
+  const both = onlineAssignedSeats.white && onlineAssignedSeats.black;
+  if(onlineRoleCode === 'spectator') return daily && !both
+    ? 'Zuschaueransicht — warte auf einen Mitspieler.' : 'Zuschaueransicht — warte auf Partiestart.';
+  if(onlineRoleCode !== 'w' && onlineRoleCode !== 'b') return 'Spielraum wird verbunden…';
+
+  const invitation = onlineCreatedByMe && onlineSentInvitation;
+  const name = invitation && invitation.name;
+  if(invitation && invitation.status === 'declined') return name
+    ? name + ' hat deine ' + mode + '-Einladung abgelehnt.' : mode + '-Einladung wurde abgelehnt.';
+  if(!both && (!invitation || invitation.status !== 'accepted')){
+    if(onlineOpenOffer && onlineOpenOfferStatus === 'open') return 'Partieangebot ist offen — warte auf einen Gegner.';
+    if(invitation) return mode + '-Einladung' + (name ? ' an ' + name : '') + ' versendet. Warte auf Annahme.';
+    if(onlineLastMessage === 'Einladungslink wurde kopiert.') return 'Einladungslink kopiert — warte auf Annahme.';
+    return mode + '-Partie — warte auf einen Mitspieler.';
+  }
+  const accepted = invitation && invitation.status === 'accepted'
+    ? (name ? name + ' hat deine ' + mode + '-Einladung angenommen. ' : mode + '-Einladung angenommen. ') : '';
+  if(daily) return accepted + 'Die Partie startet automatisch.';
+  if(!both || !isOnlineSideConnected('w') || !isOnlineSideConnected('b'))
+    return accepted + 'Warte, bis beide Spieler verbunden sind.';
+  return accepted + (onlineRoleCode === 'w' ? 'Du kannst die Partie starten.' : 'Weiß startet die Partie.');
+}
 function updateStatus(g){
   if(variationModeActive){
     statusEl.textContent = 'Variantenbrett';
@@ -295,20 +323,7 @@ function updateStatus(g){
       return;
     }
     if(!onlineGameStarted){
-      if(isDailyTimeControl()){
-        if(onlineRoleCode === 'w') statusEl.textContent = onlineAssignedSeats.black ? 'Daily-Partie angenommen — automatischer Start wird vorbereitet.' : (onlineLastMessage === 'Einladungslink wurde kopiert.' ? 'Einladungslink kopiert — warte auf Annahme durch Schwarz.' : 'Daily-Partie erstellt — warte auf Annahme durch Schwarz.');
-        else if(onlineRoleCode === 'b') statusEl.textContent = 'Daily-Partie angenommen — sie startet automatisch. ' + (currentThemePly() % 2 ? 'Schwarz' : 'Weiß') + ' führt den ersten freien Zug aus.';
-        else if(onlineRoleCode === 'spectator') statusEl.textContent = 'Zuschaueransicht — Daily-Partie wartet auf Annahme.';
-        else statusEl.textContent = 'Daily-Raum wird verbunden.';
-      } else {
-        if(onlineRoleCode === 'w'){
-          if(onlineOpenOffer && onlineOpenOfferStatus === 'open' && !onlineAssignedSeats.black) statusEl.textContent = 'Partieangebot ist offen — warte auf einen Gegner.';
-          else statusEl.textContent = isOnlineSideConnected('b') ? onlineSideName('b') + ' verbunden — starte die Partie direkt unter dem Brett.' : (onlineLastMessage === 'Einladungslink wurde kopiert.' ? 'Einladungslink kopiert — warte auf Schwarz.' : 'Online-Lobby — warte auf Schwarz.');
-        }
-        else if(onlineRoleCode === 'b') statusEl.textContent = isOnlineSideConnected('w') ? 'Online-Lobby — warte auf Partiestart durch Weiß.' : 'Du spielst Schwarz — warte auf Weiß.';
-        else if(onlineRoleCode === 'spectator') statusEl.textContent = 'Zuschaueransicht — warte auf Partiestart.';
-        else statusEl.textContent = 'Online-Lobby wird verbunden.';
-      }
+      statusEl.textContent = waitingRoomStatus();
       return;
     }
     if(onlineRoleCode === 'spectator'){

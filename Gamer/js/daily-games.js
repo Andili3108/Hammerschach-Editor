@@ -137,11 +137,16 @@ function myGamesEndReasonLabel(reason){
   };
   return labels[String(reason || '')] || 'Partie beendet';
 }
+function incomingInvitationText(game, mode){
+  const name = cleanDisplayName(game.opponentName || '');
+  return 'Du hast eine ' + mode + '-Einladung' + (name && name !== 'noch offen' ? ' von ' + name : '') + ' erhalten.';
+}
 function createMyLiveInvitationCard(game){
   const card = createMyLiveRunningCard(game);
   card.classList.toggle('incoming-invitation', !!game.incomingInvitation);
   card.querySelector('.daily-game-status').textContent = game.incomingInvitation
-    ? 'Du wurdest eingeladen · Partie noch nicht gestartet'
+    ? game.invitationJoined ? 'Beigetreten · Weiß startet die Partie' : incomingInvitationText(game, invitationModeLabel(game.timeCategory))
+    : game.invitationJoined ? 'Einladung angenommen · Weiß startet die Partie'
     : 'Spielraum vorbereitet · Partie noch nicht gestartet';
   const link = card.querySelector('.daily-game-open-btn');
   link.textContent = 'Spielraum öffnen';
@@ -624,7 +629,7 @@ function createDailyGameCard(game){
     status.textContent = outcome.label + ' · ' + dailyResultLabel(game.result);
     if(outcome.className) status.classList.add(outcome.className);
   } else if(game.isOwnOpenOffer) status.textContent = 'Wartet auf Mitspieler';
-  else if(game.incomingInvitation) status.textContent = 'Bitte annehmen oder ablehnen';
+  else if(game.incomingInvitation) status.textContent = incomingInvitationText(game, 'Daily') + ' Bitte annehmen oder ablehnen.';
   else if(game.incomingDrawOffer) status.textContent = '🤝 ' + (cleanDisplayName(game.opponentName) || 'Gegner') + ' bietet Remis an';
   else if(game.outgoingDrawOffer) status.textContent = '½ Remis angeboten · wartet auf Antwort';
   else if(game.drawClaimAvailable){
@@ -1159,7 +1164,31 @@ async function deleteDailyInvitation(game, button){
   }
 }
 let dailyGamesPresenceRefreshTimer = null;
+// Show newly received invitations only on a fresh list update in the member lobby.
+let previousInvitationToken = '';
+let previousIncomingRooms = new Set();
+let incomingHeaderText = '';
+function showIncomingInvitations(games, liveGames){
+  if(!isMemberLobbyView() || embeddedToolActive() || variationModeActive || document.documentElement.classList.contains('local-game-open')) return;
+  const incoming = [...games, ...liveGames].filter(game => game.incomingInvitation && !game.invitationJoined);
+  const fresh = incoming.filter(game => previousInvitationToken !== onlineAuthToken || !previousIncomingRooms.has(game.roomId));
+  previousInvitationToken = onlineAuthToken;
+  previousIncomingRooms = new Set(incoming.map(game => game.roomId));
+  if(!incoming.length && incomingHeaderText && statusEl.textContent === incomingHeaderText) refreshHeaderStatusFromState();
+  if(!fresh.length && (!incomingHeaderText || statusEl.textContent !== incomingHeaderText)) return;
+  const game = incoming[0];
+  if(!game) return;
+  const text = incoming.length > 1 ? 'Du hast ' + incoming.length + ' offene Einladungen unter „Meine Partien“.'
+    : incomingInvitationText(game, games.includes(game) ? 'Daily' : invitationModeLabel(game.timeCategory));
+  if(statusEl.textContent === text) return;
+  incomingHeaderText = text;
+  statusEl.textContent = text;
+  setTimeout(() => {
+    if(isMemberLobbyView() && statusEl.textContent === text) refreshHeaderStatusFromState();
+  }, 10000);
+}
 async function loadDailyGames(options){
+  const requestToken = onlineAuthToken;
   options = options || {};
   const silent = !!options.silent;
   if(!onlineAuthToken || !onlineAuthUser){
@@ -1173,6 +1202,7 @@ async function loadDailyGames(options){
     const requests = [authApi('/api/daily-games'), authApi('/api/my-live-games'), authApi('/api/game-archive?scope=mine&mode=live&page=1&limit=50'), authApi('/api/rematches')];
     if(!dailyGamesTournamentOnly) requests.push(requestOpenOffers());
     const results = await Promise.allSettled(requests);
+    if(requestToken !== onlineAuthToken) return;
     const dailyResult = results[0];
     const liveResult = results[1];
     const archiveResult = results[2];
@@ -1185,6 +1215,8 @@ async function loadDailyGames(options){
     dailyGamesCache = games;
     myLiveRunningGamesCache = liveResult.status === 'fulfilled' && Array.isArray(liveResult.value.games) ? liveResult.value.games : [];
     myLiveInvitationsCache = liveResult.status === 'fulfilled' && Array.isArray(liveResult.value.openGames) ? liveResult.value.openGames : [];
+    if(dailyResult.status === 'fulfilled' && liveResult.status === 'fulfilled')
+      showIncomingInvitations(games, myLiveInvitationsCache);
     const liveArchiveData = archiveResult.status === 'fulfilled' ? archiveResult.value : {};
     myLiveCompletedGamesCache = Array.isArray(liveArchiveData.games) ? liveArchiveData.games : [];
     myLiveCompletedTotal = Math.max(myLiveCompletedGamesCache.length, Number(liveArchiveData.total || 0));

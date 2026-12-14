@@ -354,6 +354,7 @@ async function sendEmailInvitationToMember(member, button, personalMessage, sour
   if(invitationSendBusy){ const message='Eine Einladung wird bereits versendet.'; setInviteCopyStatus(message, true); return {ok:false,message}; }
 
   const normalizedPersonalMessage = normalizedInvitationPersonalMessage(personalMessage);
+  const invitationRoomId = onlineRoomId;
   const expectedTimeControl = currentTimeControlPayload();
   const expectedGameSetup = currentGameSetupPayload();
   if(!expectedTimeControl || !expectedGameSetup){
@@ -381,6 +382,7 @@ async function sendEmailInvitationToMember(member, button, personalMessage, sour
   try{
     if(invitationMessageStatus) invitationMessageStatus.textContent = 'Bedenkzeit und Spielmodus werden vom Server bestätigt…';
     await waitForInvitationRoomReady(10000, expectedTimeControl, expectedGameSetup);
+    if(invitationRoomId !== onlineRoomId || onlineRoomCancelled) throw new Error('Der Spielraum ist nicht mehr aktiv.');
     const data = await authApi('/api/invitations/email', {
       method:'POST',
       body:JSON.stringify({roomId:onlineRoomId, recipientUserId:member.id, personalMessage:normalizedPersonalMessage, expectedMode})
@@ -394,8 +396,13 @@ async function sendEmailInvitationToMember(member, button, personalMessage, sour
     if(memberSearchStatus) memberSearchStatus.textContent = emailSent
       ? 'Automatischer Mailversand erfolgreich. Bitte gegebenenfalls auch den Spamordner kontrollieren.'
       : 'Die digitale Einladung wurde erfolgreich zugestellt; nur die zusätzliche E-Mail ist fehlgeschlagen.';
-    onlineLastMessage = message;
-    statusEl.textContent = message;
+    if(invitationRoomId === onlineRoomId && !onlineRoomCancelled && !onlineGameStarted && !onlineGameEnded){
+      // A response can arrive over the socket before the email request finishes.
+      if(!onlineSentInvitation && !(onlineAssignedSeats.white && onlineAssignedSeats.black))
+        onlineSentInvitation = {status:'pending', name:recipientName};
+      onlineLastMessage = waitingRoomStatus();
+      refreshHeaderStatusFromState();
+    }
     closeInvitationMessageDialog(true);
     return {ok:true,data,message};
   } catch(err){

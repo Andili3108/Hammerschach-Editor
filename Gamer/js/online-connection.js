@@ -1,6 +1,7 @@
 'use strict';
 
 let onlineTournamentContext = null;
+let onlineSentInvitation = null;
 
 function connectOnlineRoom(roomId, opts){
   opts = opts || {};
@@ -17,6 +18,7 @@ function connectOnlineRoom(roomId, opts){
   const restoringInterruptedConnection = !!(opts.reconnect && previousRoomId === roomId && (onlineConnectionState === 'closed' || onlineConnectionState === 'error'));
   if(previousRoomId !== roomId) resetChatMessages();
   onlineTournamentContext = null;
+  onlineSentInvitation = null;
   onlineRoomId = roomId;
   updateAnalyzerToolAvailability();
   onlineRoleCode = 'local';
@@ -97,13 +99,15 @@ function connectOnlineRoom(roomId, opts){
     return;
   }
 
-  onlineSocket.addEventListener('open', () => {
+  onlineSocket.addEventListener('open', event => {
+    if(event.currentTarget !== onlineSocket) return;
     onlineConnected = false;
     onlineConnectionState = 'authenticating';
     onlineLastMessage = onlineSpectatorOnly ? 'Verbindung geöffnet. Zuschauerzugang wird bestätigt.' : 'Verbindung geöffnet. Spielerplatz wird bestätigt.';
     updateOnlineUi();
   });
   onlineSocket.addEventListener('message', ev => {
+    if(ev.currentTarget !== onlineSocket) return;
     const messageReceivedAt = performance.now();
     let msg = null;
     try{ msg = JSON.parse(ev.data); } catch(_){ return; }
@@ -215,6 +219,7 @@ function connectOnlineRoom(roomId, opts){
     }
     if(Object.prototype.hasOwnProperty.call(msg, 'createdByMe')){
       onlineCreatedByMe = !!msg.createdByMe;
+      if('sentInvitation' in msg) onlineSentInvitation = msg.sentInvitation;
       handled = true;
     }
     if(Object.prototype.hasOwnProperty.call(msg, 'publicGame')){
@@ -401,10 +406,7 @@ function connectOnlineRoom(roomId, opts){
     else if(msg.type === 'public_game_ack') onlineLastMessage = 'Die Partie ist öffentlich.';
     else if(onlineGameEnded || gameEnded || timeLost) onlineLastMessage = formatOnlineEndMessage({result:onlineGameResult, endReason:onlineGameEndReason, winner:onlineGameWinner});
     else if(onlineGameStarted) onlineLastMessage = 'Online-Partie läuft.';
-    else if(isOnlineSideConnected('w') && isOnlineSideConnected('b')) onlineLastMessage = 'Beide Spieler sind in der Lobby.';
-    else if(onlineOpenOffer && onlineOpenOfferStatus === 'open' && onlineCreatedByMe) onlineLastMessage = 'Dein Partieangebot ist offen. Warte auf einen Gegner.';
-    else if(onlineRoleCode === 'w') onlineLastMessage = 'Du hast die Partie erstellt. Warte auf Schwarz.';
-    else if(onlineRoleCode === 'b') onlineLastMessage = 'Du bist der Partie beigetreten. Warte auf Partiestart durch Weiß.';
+    else if(onlineRoleCode === 'w' || onlineRoleCode === 'b') onlineLastMessage = waitingRoomStatus();
     else if(onlineRoleCode === 'spectator') onlineLastMessage = onlineSpectatorOnly ? 'Du schaust dieser öffentlichen Partie zu.' : 'Der Raum ist bereits mit Weiß und Schwarz besetzt.';
     if(msg.type === 'hello' && restoringInterruptedConnection && !msg.seatDenied) onlineLastMessage = 'Verbindung wiederhergestellt.';
 
@@ -466,6 +468,7 @@ function connectOnlineRoom(roomId, opts){
     }
   });
   onlineSocket.addEventListener('close', event => {
+    if(event.currentTarget !== onlineSocket) return;
     onlineConnected = false;
     conditionalMoveBusy = false;
     conditionalMoveCloseAfterAck = false;
@@ -494,7 +497,8 @@ function connectOnlineRoom(roomId, opts){
       onlineReconnectTimer = setTimeout(() => connectOnlineRoom(onlineRoomId, {reconnect:true, spectatorOnly:onlineSpectatorOnly, publicWatchId:onlinePublicWatchId}), opts.reconnect ? 3500 : 2000);
     }
   });
-  onlineSocket.addEventListener('error', () => {
+  onlineSocket.addEventListener('error', event => {
+    if(event.currentTarget !== onlineSocket) return;
     onlineConnected = false;
     conditionalMoveBusy = false;
     conditionalMoveCloseAfterAck = false;

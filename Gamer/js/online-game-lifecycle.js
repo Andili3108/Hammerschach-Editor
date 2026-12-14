@@ -185,13 +185,7 @@ function onlineInteractionBlockReason(gameState){
   if(!onlineRoomId) return 'Bitte zuerst eine Online-Partie erstellen oder einem Einladungslink folgen.';
   if(onlineRoomCancelled) return 'Diese Einladung wurde zurückgezogen. Der Spielraum ist nicht mehr verfügbar.';
   if(!onlineConnected) return 'Online-Verbindung ist noch nicht bereit.';
-  if(!onlineGameStarted){
-    if(isDailyTimeControl()){
-      if(!onlineAssignedSeats.black) return 'Daily-Partie noch nicht angenommen. Warte auf den zweiten registrierten Spieler.';
-      return 'Daily-Partie wird automatisch gestartet. Bitte den Raumzustand kurz aktualisieren.';
-    }
-    return onlineRoleCode === 'w' ? 'Online-Partie noch nicht gestartet. Bitte „Partie starten“ verwenden.' : 'Online-Partie noch nicht gestartet. Warte auf Weiß.';
-  }
+  if(!onlineGameStarted) return waitingRoomStatus();
   if(onlineGameEnded || gameEnded || timeLost) return 'Diese Online-Partie ist beendet. Bitte eine neue Online-Partie erstellen.';
   if(onlineRoleCode === 'spectator') return 'Zuschauer können keine Züge ausführen.';
   if(onlineRoleCode !== 'w' && onlineRoleCode !== 'b') return 'Keine Spielerrolle zugewiesen.';
