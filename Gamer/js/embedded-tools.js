@@ -153,6 +153,7 @@ function updateEmbeddedToolNavigation(){
     [chessHealthToolBtn,activeKnowledgeArticle==='schach-und-gesundheit'],
     [worldChampionsToolBtn,activeKnowledgeArticle==='weltmeister'],
     [womenChampionsToolBtn,activeKnowledgeArticle==='weltmeisterinnen'],
+    [chessGiantsToolBtn,activeKnowledgeArticle==='schachgiganten'],
     [chessFamilyToolBtn,activeKnowledgeArticle==='jung-und-alt'],
     [document.getElementById('liveBoardClubBtn'),liveBoardToolActive==='club'],
     [document.getElementById('liveBoardTournamentBtn'),liveBoardToolActive==='tournament'],
@@ -203,6 +204,7 @@ function updateAnalyzerToolAvailability(){
   if(chessHealthToolBtn) chessHealthToolBtn.hidden = !learningNavigable;
   if(worldChampionsToolBtn) worldChampionsToolBtn.hidden = !learningNavigable;
   if(womenChampionsToolBtn) womenChampionsToolBtn.hidden = !learningNavigable;
+  if(chessGiantsToolBtn) chessGiantsToolBtn.hidden = !learningNavigable;
   if(chessFamilyToolBtn) chessFamilyToolBtn.hidden = !learningNavigable;
   if(mediathekToolBtn){mediathekToolBtn.hidden=!mediathekNavigable;mediathekToolBtn.title=mediathekAvailable?'Mediathek öffnen':'Spielraum verlassen und die Mediathek öffnen';}
   if(leagueStandingsToolBtn){leagueStandingsToolBtn.hidden=!leagueStandingsNavigable;leagueStandingsToolBtn.title=leagueStandingsAvailable?'Ergebnisdienst öffnen':'Spielraum verlassen und den Ergebnisdienst öffnen';}
