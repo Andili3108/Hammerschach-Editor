@@ -16970,6 +16970,8 @@ export class GameRoom {
         ? cleanDisplayName(accountNames[invitation.recipientUserId] || invitation.recipientName) || 'Mitglied'
         : role === 'w' ? blackName : whiteName,
       pendingInvitation:!game.started,
+      timeCategory:timeControl.category,
+      invitationJoined:!!(invitation && targetSlot && String(targetSlot.userId) === invitation.recipientUserId),
       canDeleteInvitation,
       incomingInvitation:!game.started && incomingInvitation,
       invitationMessage:!game.started && invitation ? invitation.message || '' : '',
@@ -18156,6 +18158,28 @@ export class GameRoom {
       }
     }
 
+    // Only the authenticated creator needs the addressee and response before play.
+    let sentInvitation = null;
+    if (!game.started && !game.ended && createdByMe && info.userId && !isSpectator &&
+        String((info.role === 'w' ? players.white : players.black)?.userId || '') === String(info.userId)) {
+      if (storedTimeControl?.mode === 'daily') {
+        const fields = await this.state.storage.get(['invitationStatus', 'invitedName']);
+        const status = fields.get('invitationStatus');
+        if (['pending', 'accepted', 'declined'].includes(status)) {
+          sentInvitation = {status, name:cleanDisplayName(fields.get('invitedName') || '')};
+        }
+      } else {
+        const live = await this.state.storage.get('liveInvitation');
+        if (live && live.senderUserId === String(info.userId)) {
+          const target = live.creatorRole === 'w' ? players.black : players.white;
+          sentInvitation = {
+            status:target && String(target.userId) === live.recipientUserId ? 'accepted' : 'pending',
+            name:cleanDisplayName(live.recipientName || '')
+          };
+        }
+      }
+    }
+
     return {
       type: 'room_state',
       room: info.room || 'unknown',
@@ -18167,6 +18191,7 @@ export class GameRoom {
       players: await this.getActivePlayers(players, { includePresence: !!(storedTimeControl && storedTimeControl.mode === 'daily'), includeProfileIds: !!info.userId }),
       canSetTimeControl: !!(!game.started && !game.ended && (info.role === 'w' || (createdByRole && info.role === createdByRole))),
       createdByMe,
+      sentInvitation,
       publicGame,
       openOffer,
       openOfferStatus,
