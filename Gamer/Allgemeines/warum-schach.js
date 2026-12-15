@@ -8,6 +8,7 @@ const chessFamilyToolBtn = document.getElementById('chessFamilyToolBtn');
 const worldChampionsToolBtn = document.getElementById('worldChampionsToolBtn');
 const womenChampionsToolBtn = document.getElementById('womenChampionsToolBtn');
 const chessGiantsToolBtn = document.getElementById('chessGiantsToolBtn');
+const legendGamesToolBtn = document.getElementById('legendGamesToolBtn');
 const knowledgeHeaders = ['knowledgeHeaderNav','legendsHeaderNav'].map(id => document.getElementById(id));
 for(const nav of knowledgeHeaders) nav.addEventListener('click', event => {
   const button = event.target.closest('button[data-article]');
@@ -20,7 +21,8 @@ const knowledgeTitles = {
   'jung-und-alt': 'Schach für Jung und Alt',
   'weltmeister': 'Die Schachweltmeister',
   'weltmeisterinnen': 'Die Schachweltmeisterinnen',
-  'schachgiganten': 'Schachgiganten'
+  'schachgiganten': 'Schachgiganten',
+  'legendaere-partien': 'Legendäre Partien'
 };
 let activeKnowledgeArticle = '';
 let generalKnowledgeActive = false;
@@ -40,12 +42,19 @@ function takeKnowledgeAddress(){
 function setGeneralKnowledgeView(tool){
   const article = Object.hasOwn(knowledgeTitles, tool) ? tool : '';
   if(activeKnowledgeArticle === article) return;
+  if(activeKnowledgeArticle === 'legendaere-partien'){
+    const story = generalKnowledgeView.querySelector('.lp-story');
+    story?.dispatchEvent(new Event('lp-dispose'));
+    story?.remove();
+    delete generalKnowledgeView.dataset.article;
+  }
   activeKnowledgeArticle = article;
   generalKnowledgeActive = Boolean(article);
   document.documentElement.classList.toggle('general-knowledge-active', generalKnowledgeActive);
   const legend = article === 'weltmeister' ? worldChampionsArticle
     : article === 'weltmeisterinnen' ? womenChampionsArticle
-    : article === 'schachgiganten' ? chessGiantsArticle : null;
+    : article === 'schachgiganten' ? chessGiantsArticle
+    : article === 'legendaere-partien' ? legendGamesArticle : null;
   document.documentElement.classList.toggle('legends-active', Boolean(legend));
   generalKnowledgeView.hidden = !generalKnowledgeActive;
   for(const nav of knowledgeHeaders) for(const button of nav.querySelectorAll('button[data-article]')){
@@ -66,6 +75,7 @@ function setGeneralKnowledgeView(tool){
     };
     generalKnowledgeView.insertAdjacentHTML('afterbegin', legend ? legend() : articles[article]);
     if(legend) bindChampionNavigation(generalKnowledgeView.querySelector('.wm-story'));
+    if(article === 'legendaere-partien') bindLegendGames(generalKnowledgeView.querySelector('.lp-story'));
     generalKnowledgeView.dataset.article = article;
     generalKnowledgeView.querySelector('.knowledge-learning')?.addEventListener('click', () => {
       openEmbeddedToolFromCurrentContext('learning');
@@ -138,3 +148,4 @@ const WHY_CHESS_ARTICLE = `
 worldChampionsToolBtn?.addEventListener('click', () => openEmbeddedToolFromCurrentContext('weltmeister'));
 womenChampionsToolBtn?.addEventListener('click', () => openEmbeddedToolFromCurrentContext('weltmeisterinnen'));
 chessGiantsToolBtn?.addEventListener('click', () => openEmbeddedToolFromCurrentContext('schachgiganten'));
+legendGamesToolBtn?.addEventListener('click', () => openEmbeddedToolFromCurrentContext('legendaere-partien'));
