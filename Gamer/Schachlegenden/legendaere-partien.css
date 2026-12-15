@@ -1,0 +1,27 @@
+.lp-story .knowledge-hero{grid-template-columns:1.13fr 1fr}
+.lp-story .knowledge-hero h1{hyphens:auto;overflow-wrap:anywhere}
+.lp-story .knowledge-hero p{line-height:1.48}
+.lp-story .wm-timeline small{display:block;color:var(--ui-muted);font-weight:400;line-height:1.35;margin-top:.25em}
+.lp-story .wm-timeline li a{grid-template-columns:2em minmax(0,1fr);line-height:1.28}
+.lp-story .wm-timeline li a span{color:var(--ui-accent);font-variant-numeric:tabular-nums}
+.lp-method{padding:.75em 1em;background:var(--ui-surface-alt);border-radius:10px;font-size:.95em}
+.lp-method summary{font-weight:bold;cursor:pointer;color:var(--ui-accent)}
+.lp-method[open] summary{margin-bottom:.55em}
+.lp-players{font-size:1.18em;line-height:1.35;font-weight:700}
+.lp-story .wm-date{margin-top:.35em;line-height:1.4}
+.lp-pictures{display:flex;justify-content:center;align-items:flex-start;gap:12px;min-width:0}
+.lp-pictures figure{margin:0;min-width:0;flex:1;max-width:50%}
+.lp-story .lp-pictures img{display:block;width:100%;height:clamp(155px,26vw,245px);object-fit:contain;aspect-ratio:auto;background:var(--ui-surface-alt);border-radius:9px}
+.lp-story .lp-pictures figcaption{font-size:.84rem;line-height:1.38;color:var(--ui-muted);margin-top:.4em}
+.lp-story .lp-pictures a{color:inherit;font-weight:400}
+.lp-game .lp-pictures{margin:1em 0}
+.lp-story .lp-actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 18px;font-size:.96rem;font-weight:700;margin:1.1em 0 .7em}
+.lp-story .lp-actions a{padding:.5em 0;color:var(--ui-accent);text-underline-offset:.2em}
+.lp-actions button{min-height:44px;max-width:100%;white-space:normal;padding:.55em 1em}
+.lp-sources{font-size:.86rem;color:var(--ui-muted);line-height:1.5}
+.lp-reader{padding:14px 0 0;border-top:2px solid var(--ui-accent)}
+.lp-reader h2,.lp-story .lp-reader .lp-actions{margin:0 16px;color:var(--ui-accent)}
+.lp-reader iframe{display:block;border:0;width:100%;height:740px;border-radius:0 0 18px 18px}
+@media(min-width:730px){.lp-game .lp-pictures{float:right;display:block;width:29%;margin:.5em 0 1em 1.65em}.lp-game .lp-pictures figure{max-width:none;margin-bottom:1em}.lp-game .lp-pictures img{height:auto;max-height:250px}.lp-game .lp-actions{clear:both}}
+@media(max-width:820px){.lp-story .knowledge-hero{grid-template-columns:1fr}.lp-story .knowledge-hero .lp-pictures{width:min(100%,470px);margin:auto}}
+@media(max-width:560px){.lp-story .wm-timeline ol{grid-template-columns:1fr}.lp-game .lp-actions button{width:100%}.lp-reader iframe{height:980px}.lp-story .knowledge-story{padding:16px}}
