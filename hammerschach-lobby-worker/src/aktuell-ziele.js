@@ -133,6 +133,7 @@ export const areas = {
   worldchampions:{label:'Schachwelt · Schachlegenden · Die Schachweltmeister',button:'worldChampionsToolBtn'},
   womenchampions:{label:'Schachwelt · Schachlegenden · Die Schachweltmeisterinnen',button:'womenChampionsToolBtn'},
   schachgiganten:{label:'Schachwelt · Schachlegenden · Schachgiganten',button:'chessGiantsToolBtn'},
+  'legendaere-partien':{label:'Schachwelt · Schachlegenden · Legendäre Partien',button:'legendGamesToolBtn'},
   info:{label:'Info-Center',action:'info',source:info},
   board:{label:'Schwarzes Brett',action:'board',source:notices},
   tournaments:{label:'Turniere',action:'tournaments',members:true,source:tournaments},
