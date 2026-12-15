@@ -1,0 +1,366 @@
+[Event "Hoogovens"]
+[Site "Wijk aan Zee"]
+[Date "1999.01.20"]
+[Round "4"]
+[White "Garry Kasparov"]
+[Black "Veselin Topalov"]
+[Result "1-0"]
+[ECO "B07"]
+[Opening "Pirc-Verteidigung"]
+[PlyCount "87"]
+[Short "01 – Kasparov – Topalov (1999)"]
+[WhiteElo "2812"]
+[BlackElo "2700"]
+
+1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Be3 Bg7 5. Qd2 c6 6. f3 b5 7. Nge2 Nbd7 8. Bh6 Bxh6 9. Qxh6 Bb7 10.
+a3 e5 11. O-O-O Qe7 12. Kb1 a6 13. Nc1 O-O-O {Beide Könige stehen auf demselben Flügel. Wo könnte
+Weiß eine Linie öffnen?} 14. Nb3 exd4 15. Rxd4 c5 16. Rd1 Nb6 17. g3 Kb8 18. Na5 {Der weite Weg über
+c1 und b3 hat einen Sinn. Der Springer greift b7 an und beherrscht c6.} Ba8 19. Bh3 d5 20. Qf4+ Ka7
+21. Rhe1 d4 22. Nd5 Nbxd5 23. exd5 Qd6 24. Rxd4 {Der Turm schlägt auf d4 und lockt den c-Bauern von
+der Diagonale d4–a7. Schwarz darf ablehnen.} cxd4 {Topalov nimmt an. Vergleiche die ruhigere
+Königsflucht in der Nebenvariante.} (24... Kb6 25. b4 Qxf4 26. Rxf4 Nxd5) 25. Re7+ {Auf e7 schneidet
+der Turm die siebte Reihe ab. Auch er steht zum Schlag bereit.} Kb6 {Der König weicht aus. Die
+Variante zeigt ein mögliches Matt, falls Schwarz auch den zweiten Turm nimmt.} (25... Qxe7 26. Qxd4+
+Kb8 27. Qb6+ Bb7 28. Nc6+ Ka8 29. Qa7#) 26. Qxd4+ Kxa5 27. b4+ Ka4 28. Qc3 {Kein Schach. Die Dame
+droht mit einem Schach auf b3 und bereitet Ta7 vor.} Qxd5 29. Ra7 Bb7 30. Rxb7 Qc4 31. Qxf6 Kxa3 32.
+Qxa6+ Kxb4 33. c3+ Kxc3 34. Qa1+ Kd2 35. Qb2+ Kd1 36. Bf1 {Der Läufer greift die Dame c4 an. Sie
+kann sich wegen der Gefahr auf der ersten Reihe kaum frei bewegen.} Rd2 37. Rd7 Rxd7 38. Bxc4 bxc4
+39. Qxh8 Rd3 40. Qa8 c3 41. Qa4+ Ke1 42. f4 f5 43. Kc1 Rd2 44. Qa7 1-0
+
+[Event "Rosenwald-Turnier"]
+[Site "New York"]
+[Date "1956.10.17"]
+[Round "8"]
+[White "Donald Byrne"]
+[Black "Bobby Fischer"]
+[Result "0-1"]
+[ECO "D92"]
+[Opening "Grünfeld-Indisch"]
+[PlyCount "82"]
+[Short "02 – Byrne – Fischer (1956)"]
+
+1. Nf3 Nf6 2. c4 g6 3. Nc3 Bg7 4. d4 O-O 5. Bf4 d5 6. Qb3 dxc4 7. Qxc4 c6 8. e4 Nbd7 9. Rd1 Nb6 10.
+Qc5 Bg4 11. Bg5 Na4 {Der Springer greift die Dame an. Nach einem Schlag auf a4 fiele e4 mit Angriff
+auf den Läufer g5.} 12. Qa3 Nxc3 13. bxc3 Nxe4 {Der Springer verlässt f6. Nun reicht der Läufer g7
+bis zum Bauern c3.} 14. Bxe7 Qb6 15. Bc4 Nxc3 16. Bc5 Rfe8+ 17. Kf1 Be6 {Die Dame b6 hängt. Der
+Läufer bereitet auf c4 ein Schach vor, das den weißen König in der Ecke festhält.} 18. Bxb6 {Byrne
+holt die Dame. Die Alternative zeigt, was beim Schlagen des Springers auf c3 geschieht.} (18. Qxc3
+Qxc5 19. dxc5 Bxc3) Bxc4+ 19. Kg1 Ne2+ 20. Kf1 Nxd4+ 21. Kg1 Ne2+ 22. Kf1 Nc3+ 23. Kg1 axb6 {Erst
+jetzt wird der Läufer eingesammelt. Der Springer c3 bedroht weiterhin den Turm d1.} 24. Qb4 Ra4 25.
+Qxb6 Nxd1 26. h3 Rxa2 27. Kh2 Nxf2 28. Re1 Rxe1 29. Qd8+ Bf8 30. Nxe1 Bd5 31. Nf3 Ne4 32. Qb8 b5 33.
+h4 h5 34. Ne5 Kg7 35. Kg1 Bc5+ 36. Kf1 Ng3+ 37. Ke1 Bb4+ 38. Kd1 Bb3+ 39. Kc1 Ne2+ 40. Kb1 Nc3+ 41.
+Kc1 Rc2# {Der Turm gibt den letzten Stoß. Der Springer c3 deckt b1 und d1.} 0-1
+
+[Event "Weltmeisterschaft"]
+[Site "Reykjavík"]
+[Date "1972.07.23"]
+[Round "6"]
+[White "Bobby Fischer"]
+[Black "Boris Spasski"]
+[Result "1-0"]
+[ECO "D59"]
+[Opening "Abgelehntes Damengambit · Tartakower-System"]
+[PlyCount "81"]
+[Short "03 – Fischer – Spasski (1972)"]
+[WhiteElo "2785"]
+[BlackElo "2660"]
+
+1. c4 {Eine Überraschung des großen e4-Spielers. Achte darauf, wann d4 folgt.} e6 2. Nf3 d5 3. d4
+Nf6 4. Nc3 Be7 5. Bg5 O-O 6. e3 h6 7. Bh4 b6 8. cxd5 Nxd5 9. Bxe7 Qxe7 10. Nxd5 exd5 11. Rc1 Be6 12.
+Qa4 c5 13. Qa3 Rc8 14. Bb5 a6 15. dxc5 bxc5 16. O-O Ra7 17. Be2 Nd7 18. Nd4 {Der Springer bietet
+sich auf d4 zum Tausch an und nimmt den Läufer e6 ins Visier.} Qf8 19. Nxe6 fxe6 20. e4 d4 {Spasski
+schiebt den d-Bauern. Auch der Nachbar auf c5 könnte vorrücken.} (20... c4 21. Qh3) 21. f4 Qe7 22.
+e5 {Der Bauer e5 nimmt f6 und d6. Der Läufer findet auf c4 eine freie Diagonale.} Rb8 23. Bc4 Kh8
+24. Qh3 Nf8 25. b3 a5 26. f5 exf5 27. Rxf5 Nh7 28. Rcf1 Qd8 29. Qg3 Re7 30. h4 Rbb7 31. e6 {Der
+Bauer auf e6 kontrolliert d7 und f7. Der Läufer c4 hält ihm den Rücken frei.} Rbc7 32. Qe5 Qe8 33.
+a4 Qd8 34. R1f2 Qe8 35. R2f3 Qd8 36. Bd3 Qe8 37. Qe4 Nf6 38. Rxf6 gxf6 39. Rxf6 Kg8 40. Bc4 Kh8 41.
+Qf4 {Die Dame unterstützt den Turm f6 und bedroht die geschwächte Königsstellung. Spasski gab auf.}
+1-0
+
+[Event "Freie Partie"]
+[Site "London"]
+[Date "1851.??.??"]
+[Round "?"]
+[White "Adolf Anderssen"]
+[Black "Lionel Kieseritzky"]
+[Result "1-0"]
+[ECO "C33"]
+[Opening "Königsgambit · Läufergambit"]
+[PlyCount "45"]
+[Short "04 – Anderssen – Kieseritzky (1851)"]
+
+1. e4 e5 2. f4 exf4 3. Bc4 Qh4+ 4. Kf1 {Die Rochade ist verloren. Dafür steht die schwarze Dame früh
+im Freien.} b5 5. Bxb5 Nf6 6. Nf3 Qh6 7. d3 Nh5 8. Nh4 Qg5 9. Nf5 c6 10. g4 Nf6 11. Rg1 {Die Dame g5
+hat wenig Raum. Weiß lässt den Läufer b5 stehen und gewinnt Zeit für den Königsangriff.} cxb5 12. h4
+Qg6 13. h5 Qg5 14. Qf3 Ng8 15. Bxf4 Qf6 16. Nc3 Bc5 17. Nd5 Qxb2 18. Bd6 {Beide Türme sind
+angreifbar. In der Analyse verdient auch das sofortige Schach auf a1 Beachtung.} Bxg1 {Schwarz nimmt
+den Turm g1 zuerst. Vergleiche das sofortige Schach der Dame auf a1.} (18... Qxa1+ 19. Ke2 Bxg1) 19.
+e5 Qxa1+ 20. Ke2 Na6 21. Nxg7+ Kd8 22. Qf6+ {Die Dame lenkt den Springer von g8 ab. Er verliert
+damit den Zugriff auf e7.} Nxf6 23. Be7# 1-0
+
+[Event "WM-Stichkampf · Schnellschach"]
+[Site "New York"]
+[Date "2016.11.30"]
+[Round "4"]
+[White "Magnus Carlsen"]
+[Black "Sergej Karjakin"]
+[Result "1-0"]
+[ECO "B54"]
+[Opening "Sizilianische Verteidigung"]
+[PlyCount "99"]
+[Short "05 – Carlsen – Karjakin (2016)"]
+[Finish "Kxh6 Rh8#|gxh6 Rxf7#"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. f3 {Der Bauer f3 stützt e4. Weiß lässt sich Zeit mit
+der Entwicklung des Damenflügels.} e5 6. Nb3 Be7 7. c4 a5 8. Be3 a4 9. Nc1 O-O 10. Nc3 Qa5 11. Qd2
+Na6 12. Be2 Nc5 13. O-O Bd7 14. Rb1 Rfc8 15. b4 {Nach dem Doppelschritt darf der a4-Bauer en passant
+auf b3 schlagen. Die a-Linie wird geöffnet.} axb3 16. axb3 Qd8 17. Nd3 Ne6 18. Nb4 Bc6 19. Rfd1 h5
+20. Bf1 h4 21. Qf2 Nd7 22. g3 Ra3 23. Bh3 Rca8 24. Nc2 R3a6 25. Nb4 Ra5 26. Nc2 b6 27. Rd2 Qc7 28.
+Rbd1 Bf8 29. gxh4 Nf4 30. Bxf4 exf4 31. Bxd7 Qxd7 32. Nb4 Ra3 33. Nxc6 Qxc6 34. Nb5 Rxb3 35. Nd4
+{Der Springer greift die Dame c6 und den Turm b3 gleichzeitig an.} Qxc4 36. Nxb3 Qxb3 37. Qe2 Be7
+38. Kg2 Qe6 39. h5 Ra3 40. Rd3 Ra2 41. R3d2 Ra3 42. Rd3 Ra7 43. Rd5 Rc7 44. Qd2 Qf6 45. Rf5 Qh4 46.
+Rc1 Ra7 47. Qxf4 Ra2+ 48. Kh1 Qf2 49. Rc8+ {Schwarz muss auf das Schach reagieren. Prüfe nach …Kh7
+beide Schlagmöglichkeiten auf h6.} Kh7 50. Qh6+ {Beide Fortsetzungen führen sofort zum Matt. 50…Kxh6
+51. Th8# oder 50…gxh6 51. Txf7#. Karjakin gab bereits auf das Damenschach auf.} 1-0
+
+[Event "Interpolis-Turnier"]
+[Site "Tilburg"]
+[Date "1991.10.??"]
+[Round "4"]
+[White "Nigel Short"]
+[Black "Jan Timman"]
+[Result "1-0"]
+[ECO "B04"]
+[Opening "Aljechin-Verteidigung"]
+[PlyCount "67"]
+[Short "06 – Short – Timman (1991)"]
+[WhiteElo "2660"]
+[BlackElo "2630"]
+
+1. e4 Nf6 2. e5 Nd5 3. d4 d6 4. Nf3 g6 5. Bc4 Nb6 6. Bb3 Bg7 7. Qe2 Nc6 8. O-O O-O 9. h3 a5 10. a4
+dxe5 11. dxe5 {Der Bauer e5 hält d6 und f6 unter Kontrolle. Diese Felder bleiben für den Angriff
+wichtig.} Nd4 12. Nxd4 Qxd4 13. Re1 e6 14. Nd2 Nd5 15. Nf3 Qc5 16. Qe4 Qb4 17. Bc4 Nb6 18. b3 Nxc4
+19. bxc4 Re8 20. Rd1 Qc5 21. Qh4 b6 22. Be3 Qc6 23. Bh6 Bh8 24. Rd8 {Der Turm besetzt die achte
+Reihe. Prüfe, welche schwarze Figur ihn überhaupt vertreiben kann.} Bb7 25. Rad1 Bg7 26. R8d7 Rf8
+27. Bxg7 Kxg7 28. R1d4 Rae8 29. Qf6+ {Die Dame sitzt unter dem Schutz des e-Bauern direkt vor dem
+König. Ihr fehlt noch Hilfe auf der g-Linie.} Kg8 30. h4 h5 31. Kh2 {Erste Station. Die h-Linie ist
+blockiert. Beobachte die Felder g3, f4 und g5.} (31. Rd1 Qe4) Rc8 32. Kg3 Rce8 33. Kf4 Bc8 34. Kg5
+1-0
+
+[Event "Beratungspartie in der Oper"]
+[Site "Paris"]
+[Date "1858.??.??"]
+[Round "?"]
+[White "Paul Morphy"]
+[Black "Herzog von Braunschweig und Graf Isouard"]
+[Result "1-0"]
+[ECO "C41"]
+[Opening "Philidor-Verteidigung"]
+[PlyCount "33"]
+[Short "07 – Morphy – Braunschweig / Isouard (1858)"]
+
+1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 {Doppelangriff gegen b7 und
+f7. Ein Bauerngewinn ist möglich, aber wie viel Zeit kostet er?} Qe7 8. Nc3 {Weiß entwickelt den
+Springer. Die Dame bleibt auf der Diagonale b3–f7.} (8. Qxb7 Qb4+ 9. Qxb4 Bxb4+) c6 9. Bg5 b5 10.
+Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O {Die Rochade stellt den Turm mit einem Zug gegenüber der
+gefesselten Figur auf d7 auf.} Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ {Die Dame
+zwingt den Springer, die d-Linie zu verlassen. Wer bewacht d8?} Nxb8 17. Rd8# 1-0
+
+[Event "Russland gegen den Rest der Welt · Schnellschach"]
+[Site "Moskau"]
+[Date "2002.09.09"]
+[Round "5"]
+[White "Judit Polgár"]
+[Black "Garry Kasparov"]
+[Result "1-0"]
+[ECO "C67"]
+[Opening "Spanische Partie · Berliner Verteidigung"]
+[PlyCount "84"]
+[Short "08 – Polgár – Kasparov (2002)"]
+[WhiteElo "2681"]
+[BlackElo "2838"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O Nxe4 5. d4 Nd6 6. Bxc6 dxc6 7. dxe5 Nf5 8. Qxd8+ {Der frühe
+Damentausch kostet Schwarz das Rochaderecht. Weiß hat die gesündere Bauernstruktur am Damenflügel.}
+Kxd8 9. Nc3 h6 10. Rd1+ Ke8 11. h3 Be7 12. Ne2 Nh4 13. Nxh4 Bxh4 14. Be3 Bf5 15. Nd4 Bh7 16. g4 Be7
+17. Kg2 h5 18. Nf5 {Auf f5 blickt der Springer nach e7 und g7. Der König darf hinter den
+vorgerückten Bauern mitspielen.} Bf8 19. Kf3 Bg6 20. Rd2 hxg4+ 21. hxg4 Rh3+ 22. Kg2 Rh7 23. Kg3 f6
+24. Bf4 Bxf5 25. gxf5 {Der g-Bauer wird zum f-Bauern. Auf der e-Linie kann nun ein Turm eingreifen.}
+fxe5 {Schwarz öffnet die e-Linie. Prüfe, wie ein Vorstoß am Königsflügel das Spiel verändert.}
+(25... g5) 26. Re1 Bd6 27. Bxe5 Kd7 28. c4 c5 29. Bxd6 cxd6 30. Re6 {Der Turm schwenkt von e6 nach
+d6. Der zweite Turm auf d2 sichert den Einbruch.} Rah8 31. Rexd6+ Kc8 32. R2d5 Rh3+ 33. Kg2 Rh2+ 34.
+Kf3 R2h3+ 35. Ke4 b6 36. Rc6+ Kb8 37. Rd7 Rh2 38. Ke3 Rf8 39. Rcc7 {Zwei Türme auf der siebten Reihe
+binden den König. Der Bauer f5 darf fallen.} Rxf5 40. Rb7+ Kc8 41. Rdc7+ Kd8 42. Rxg7 Kc8 1-0
+
+[Event "Tata Steel Masters"]
+[Site "Wijk aan Zee"]
+[Date "2013.01.15"]
+[Round "4"]
+[White "Levon Aronian"]
+[Black "Viswanathan Anand"]
+[Result "0-1"]
+[ECO "D47"]
+[Opening "Halbslawische Verteidigung · Meraner Variante"]
+[PlyCount "46"]
+[Short "09 – Aronian – Anand (2013)"]
+[WhiteElo "2802"]
+[BlackElo "2772"]
+
+1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 e6 5. e3 Nbd7 6. Bd3 dxc4 7. Bxc4 b5 8. Bd3 Bd6 9. O-O O-O 10.
+Qc2 Bb7 11. a3 Rc8 12. Ng5 c5 {Der Springer g5 greift h7 an. Anand öffnet im Zentrum Wege für seine
+Läufer.} 13. Nxh7 Ng4 {Der Springer greift h2 an. Der Läufer d6 zielt über e5, f4 und g3 auf
+dasselbe Feld.} 14. f4 cxd4 15. exd4 Bc5 16. Be2 {Aronian zieht den Läufer zurück. Was geschieht
+nach der Annahme auf c5?} (16. dxc5 Nxc5) Nde5 {Der zweite Springer kommt nach e5. Er kann den
+ersten auf g4 ersetzen.} 17. Bxg4 Bxd4+ 18. Kh1 Nxg4 19. Nxf8 f5 {Der Bauer f5 nimmt e4 unter
+Kontrolle und macht f6 für die Dame frei.} 20. Ng6 Qf6 21. h3 Qxg6 22. Qe2 Qh5 23. Qd3 Be3 0-1
+
+[Event "Weltmeisterschaft"]
+[Site "Moskau"]
+[Date "1960.03.26"]
+[Round "6"]
+[White "Michail Botwinnik"]
+[Black "Michail Tal"]
+[Result "0-1"]
+[ECO "E69"]
+[Opening "Königsindische Verteidigung · Fianchetto"]
+[PlyCount "92"]
+[Short "10 – Botwinnik – Tal (1960)"]
+
+1. c4 Nf6 2. Nf3 g6 3. g3 Bg7 4. Bg2 O-O 5. d4 d6 6. Nc3 Nbd7 7. O-O e5 8. e4 c6 9. h3 Qb6 10. d5
+cxd5 11. cxd5 Nc5 12. Ne1 Bd7 13. Nd3 Nxd3 14. Qxd3 Rfc8 15. Rb1 Nh5 16. Be3 Qb4 17. Qe2 Rc4 {Der
+Turm besetzt c4. Überlege, welche zweite Front Schwarz neben dem Druck auf c3 eröffnen kann.} 18.
+Rfc1 Rac8 19. Kh2 f5 20. exf5 Bxf5 21. Ra1 Nf4 {Der Springer greift die Dame e2 an und bietet sich
+auf f4 zum Opfer an. Vergleiche den Rückzug nach f6.} 22. gxf4 exf4 {Der Bauer f4 greift den Läufer
+e3 an. Weiß kann auch die gegnerische Dame mit a3 befragen.} 23. Bd2 {Der Läufer entzieht sich dem
+Angriff. Die Variante zeigt den Gegenangriff auf die Dame.} (23. a3 Qb3 24. Bxa7) Qxb2 24. Rab1 f3
+{Tal lässt die Dame stehen. Der Bauer f3 greift die weiße Dame an und kann nach e2 durchschlagen.}
+25. Rxb2 fxe2 26. Rb3 Rd4 27. Be1 Be5+ 28. Kg1 Bf4 29. Nxe2 Rxc1 30. Nxd4 Rxe1+ 31. Bf1 Be4 32. Ne2
+Be5 33. f4 Bf6 34. Rxb7 Bxd5 35. Rc7 Bxa2 36. Rxa7 Bc4 37. Ra8+ Kf7 38. Ra7+ Ke6 39. Ra3 d5 40. Kf2
+Bh4+ 41. Kg2 Kd6 42. Ng3 Bxg3 43. Bxc4 dxc4 44. Kxg3 Kd5 45. Ra7 c3 {Der c-Bauer wird vom König
+begleitet. Der weiße Turm schafft es allein nicht, beide zurückzudrängen.} 46. Rc7 Kd4 0-1
+
+[Event "Internationales Großmeisterturnier"]
+[Site "Danzhou"]
+[Date "2015.07.03"]
+[Round "2"]
+[White "Wei Yi"]
+[Black "Lázaro Bruzón"]
+[Result "1-0"]
+[ECO "B40"]
+[Opening "Sizilianische Verteidigung · Taimanow-System"]
+[PlyCount "71"]
+[Short "11 – Wei Yi – Bruzón (2015)"]
+[WhiteElo "2724"]
+[BlackElo "2669"]
+
+1. e4 c5 2. Nf3 e6 3. Nc3 a6 4. Be2 Nc6 5. d4 cxd4 6. Nxd4 Qc7 7. O-O Nf6 8. Be3 Be7 9. f4 d6 10.
+Kh1 O-O 11. Qe1 Nxd4 12. Bxd4 b5 13. Qg3 Bb7 14. a3 Rad8 15. Rae1 Rd7 16. Bd3 Qd8 17. Qh3 g6 18. f5
+{Weiß möchte den g-Bauern beseitigen. Die Dame wartet bereits auf der h-Linie.} e5 19. Be3 Re8 20.
+fxg6 hxg6 21. Nd5 Nxd5 22. Rxf7 {Der Turm lockt den König auf f7. Erst danach wird der Springer auf
+d5 mit Schach zurückgenommen.} Kxf7 23. Qh7+ Ke6 24. exd5+ Kxd5 25. Be4+ Kxe4 26. Qf7 {Kein Schach.
+Der Turm e1 und der Läufer e3 stehen bereits für einen Abzug bereit.} Bf6 27. Bd2+ Kd4 28. Be3+ Ke4
+29. Qb3 {Von b3 kontrolliert die Dame die Diagonale über c4 und d5 nach e6. Der schwarze König zieht
+nach f5.} (29. Bd2+ Kd4) Kf5 30. Rf1+ Kg4 31. Qd3 Bxg2+ 32. Kxg2 Qa8+ 33. Kg1 Bg5 34. Qe2+ Kh4 35.
+Bf2+ Kh3 36. Be1 {Der Läufer räumt f2 und deckt g3 und h4. Auf das drohende Damenschach gibt es
+keine ausreichende Antwort.} 1-0
+
+[Event "Schacholympiade · Endrunde A"]
+[Site "Nizza"]
+[Date "1974.06.17"]
+[Round "3"]
+[White "Anatoly Karpov"]
+[Black "Wolfgang Unzicker"]
+[Result "1-0"]
+[ECO "C98"]
+[Opening "Spanische Partie · Tschigorin-Variante"]
+[PlyCount "87"]
+[Short "12 – Karpov – Unzicker (1974)"]
+[WhiteElo "2700"]
+[BlackElo "2535"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Na5 10. Bc2
+c5 11. d4 Qc7 12. Nbd2 Nc6 13. d5 Nd8 14. a4 Rb8 15. axb5 axb5 16. b4 {Der Bauer b4 bindet den
+schwarzen b-Bauern und begrenzt den Spielraum am Damenflügel.} Nb7 17. Nf1 Bd7 18. Be3 Ra8 19. Qd2
+Rfc8 20. Bd3 g6 21. Ng3 Bf8 22. Ra2 c4 23. Bb1 {Der Läufer bleibt auf der Diagonale b1–h7. Auf der
+a-Linie stehen sich die Türme gegenüber.} Qd8 24. Ba7 {Der Läufer unterbricht die Verbindung der
+Türme. Auf …Txa7 könnte der Turm a2 zurückschlagen.} Ne8 {Unzicker meidet den Tausch auf a7. Die
+Variante zeigt den Preis dafür, den Läufer zu beseitigen.} (24... Rxa7 25. Rxa7) 25. Bc2 Nc7 26.
+Rea1 Qe7 27. Bb1 Be8 28. Ne2 Nd8 29. Nh2 Bg7 30. f4 f6 31. f5 {Mit f5 gewinnt Weiß Platz. Nach …g5
+werden die hellen Felder am Königsflügel wichtig.} g5 32. Bc2 Bf7 33. Ng3 Nb7 34. Bd1 h6 35. Bh5 Qe8
+36. Qd1 Nd8 37. Ra3 Kf8 38. R1a2 Kg8 39. Ng4 Kf8 40. Ne3 Kg8 41. Bxf7+ Nxf7 42. Qh5 Nd8 43. Qg6 Kh8
+44. Nh5 {Der Springer unterstützt g7. Der Läufer auf a7 steht noch genau dort, wo er im 24. Zug
+gelandet ist.} 1-0
+
+[Event "Internationales Meisterturnier"]
+[Site "New York"]
+[Date "1924.03.23"]
+[Round "6"]
+[White "José Raúl Capablanca"]
+[Black "Savielly Tartakower"]
+[Result "1-0"]
+[ECO "A85"]
+[Opening "Holländische Verteidigung"]
+[PlyCount "103"]
+[Short "13 – Capablanca – Tartakower (1924)"]
+
+1. d4 e6 2. Nf3 f5 3. c4 Nf6 4. Bg5 Be7 5. Nc3 O-O 6. e3 b6 7. Bd3 Bb7 8. O-O Qe8 9. Qe2 Ne4 10.
+Bxe7 Nxc3 11. bxc3 Qxe7 12. a4 Bxf3 13. Qxf3 Nc6 14. Rfb1 Rae8 15. Qh3 Rf6 16. f4 Na5 17. Qf3 d6 18.
+Re1 Qd7 19. e4 fxe4 20. Qxe4 g6 21. g3 Kf8 22. Kg2 Rf7 23. h4 {Der h-Bauer macht dem Turm den Weg
+frei. Die Öffnung der Linie wird schon vor dem Abtausch vorbereitet.} d5 24. cxd5 exd5 25. Qxe8+
+Qxe8 26. Rxe8+ Kxe8 27. h5 Rf6 28. hxg6 hxg6 29. Rh1 Kf8 30. Rh7 {Der Turm ist auf der siebten Reihe
+angekommen. Wer kann ihm bei einem Angriff auf g6 helfen?} Rc6 31. g4 Nc4 32. g5 Ne3+ 33. Kf3 Nf5
+34. Bxf5 {Der Läufer gibt sich für den Springer. Nach …gxf5 ist der weiße g-Bauer ein Freibauer.}
+gxf5 35. Kg3 Rxc3+ 36. Kh4 Rf3 37. g6 Rxf4+ 38. Kg5 Re4 39. Kf6 {König, Turm und Bauer wirken am
+selben Flügel. Der schwarze König muss in der Nähe des Freibauern bleiben.} Kg8 {Der König weicht
+zurück. Im Abspiel mit …Te8 dringt der weiße Turm sofort auf c7 ein.} (39... Re8 40. Rxc7) 40. Rg7+
+Kh8 41. Rxc7 Re8 42. Kxf5 Re4 43. Kf6 Rf4+ 44. Ke5 Rg4 45. g7+ Kg8 46. Rxa7 Rg1 47. Kxd5 Rc1 48. Kd6
+Rc2 49. d5 Rc1 50. Rc7 Ra1 51. Kc6 Rxa4 52. d6 {Ein König kann nicht beide Freibauern aufhalten.
+Tartakower gab auf.} 1-0
+
+[Event "Turnier in Łódź"]
+[Site "Łódź"]
+[Date "1907.12.??"]
+[Round "?"]
+[White "Georg Rotlewi"]
+[Black "Akiba Rubinstein"]
+[Result "0-1"]
+[ECO "D32"]
+[Opening "Damengambit · Tarrasch-Verteidigung"]
+[PlyCount "50"]
+[Short "14 – Rotlewi – Rubinstein (1907)"]
+
+1. d4 d5 2. Nf3 e6 3. e3 c5 4. c4 Nc6 5. Nc3 Nf6 6. dxc5 Bxc5 7. a3 a6 8. b4 Bd6 9. Bb2 O-O 10. Qd2
+Qe7 11. Bd3 dxc4 12. Bxc4 b5 13. Bd3 Rd8 14. Qe2 Bb7 15. O-O Ne5 16. Nxe5 Bxe5 17. f4 Bc7 {Der
+Läufer nimmt die Diagonale nach h2 ins Visier. Von b7 aus wirkt der andere Läufer auf g2.} 18. e4
+Rac8 19. e5 Bb6+ {Der Läufer wechselt mit Schach die Diagonale. Nun drückt er auf f2 und g1.} 20.
+Kh1 Ng4 21. Be4 Qh4 22. g3 Rxc3 {Der Turm beseitigt den Springer c3, einen Verteidiger von e4. Die
+Dame auf h4 bleibt angegriffen.} 23. gxh4 {Weiß nimmt die Dame. Auch das Schlagen auf b7 lässt einen
+gefährlichen Turm auf die dritte Reihe.} (23. Bxb7 Rxg3) Rd2 {Der zweite Turm lenkt die Dame von e2
+ab. Auf d2 steht er absichtlich in ihrer Reichweite.} 24. Qxd2 Bxe4+ 25. Qg2 Rh3 {Die Dame g2 ist an
+den König gefesselt. Der Turm droht auf h2 einzudringen.} 0-1
+
+[Event "Russische Meisterschaft · Superfinale"]
+[Site "Moskau"]
+[Date "2020.12.16"]
+[Round "11"]
+[White "Daniil Dubov"]
+[Black "Sergej Karjakin"]
+[Result "1-0"]
+[ECO "C54"]
+[Opening "Italienische Partie"]
+[PlyCount "75"]
+[Short "15 – Dubov – Karjakin (2020)"]
+[WhiteElo "2702"]
+[BlackElo "2752"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. b4 {Das frühe b4 lenkt den Läufer ab. Weiß
+zahlt mit Bauern für einen Entwicklungsvorsprung.} Bb6 7. e5 Ne4 8. Bd5 Nxc3 9. Nxc3 dxc3 10. Bg5
+Ne7 11. O-O h6 12. Bh4 O-O 13. Re1 Qe8 14. Bb3 a5 15. Bf6 {Der Läufer f6 schaut nach g7. Der
+scheinbar abenteuerliche Posten wird später zum Rückweg nach c3.} a4 16. Bc4 Ng6 17. Qd3 d5 18. exd6
+{En passant. Der weiße Bauer wechselt von e5 nach d6, obwohl Schwarz gerade erst von d7 nach d5
+gezogen hat.} Be6 19. Qxg6 {Wenn der f-Bauer auf g6 schlägt, verliert der Läufer e6 seine Deckung
+durch diesen Bauern.} fxg6 20. Rxe6 Qf7 {Die Dame bleibt auf der siebten Reihe. Nach …Dc6 käme der
+Turm mit Schach nach e7.} (20... Qc6 21. Re7+) 21. Bxc3 Kh8 22. Re4 Qf5 23. Re7 Rg8 24. Bxg8 Rxg8
+25. dxc7 Qc2 26. Be5 Bxf2+ 27. Kh1 Bb6 28. h3 Kh7 29. Re1 a3 30. Kh2 g5 31. Nd4 Qc4 32. Nf5 Qxb4 33.
+Rc1 Kg6 34. Rxg7+ {Der Turm zieht mit Schach nach g7. Nach …Kxf5 kann er den schwarzen Turm auf g8
+schlagen.} Kxf5 35. Rxg8 Bxc7 36. Bxc7 Qb2 37. Rc5+ Ke4 38. Rd8 1-0

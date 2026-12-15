@@ -1692,6 +1692,8 @@ let orientationWhite = true;
 let selected = null;
 
 /* === PGN-Verwaltung === */
+const isLegendReader = new URLSearchParams(location.search).get('collection') === 'legenden';
+let legendReader = null;
 let importedGames = [];   // aus PGN.txt geladene Partien
 let currentGameIndex = -1;
 let gameListOrder = 'file'; // Auswahl bleibt während der Reader-Sitzung erhalten
@@ -1840,6 +1842,7 @@ function renderBoardFromView(){
 
   updateStatusFromGame(g);
   renderMoveList();
+  if(legendReader) legendReader.render(currentFen);
   removePromotionOverlay();
   if (typeof renderEngineInfo === 'function') renderEngineInfo();
   if (typeof requestEngineAnalysis === 'function') requestEngineAnalysis(false);
@@ -2052,9 +2055,9 @@ function showIllegalMoveFeedback(message){
 
 /* === Bedienung: Klick-zu-Klick === */
 function onSquareClick(x,y){
-  if(viewIndex !== masterHistory.length) return; // im Replay keine neuen Züge
+  if(!legendReader && viewIndex !== masterHistory.length) return; // Archiv bleibt im Replay schreibgeschützt
 
-  const g = buildGameFromHistory(masterHistory.length);
+  const g = buildGameFromHistory(legendReader ? viewIndex : masterHistory.length);
   const piece = g.at(x,y);
 
   if(!selected){
@@ -2399,7 +2402,8 @@ function loadGameByIndex(index){
     game.makeMove(mv);
     masterHistory.push(mv);
   }
-  viewIndex = masterHistory.length;
+  viewIndex = isLegendReader ? 0 : masterHistory.length;
+  if(legendReader) legendReader.loaded(ginfo);
   const plyEl = document.getElementById('hdrPlyCount');
   if(plyEl) plyEl.value = String(masterHistory.length);
   renderBoardFromView();
@@ -2766,6 +2770,10 @@ function wrapPGNMoves(movesSAN, resultToken){
 function buildCurrentPGN(){
   const original=currentGameIndex>=0&&importedGames[currentGameIndex]&&importedGames[currentGameIndex].headers?importedGames[currentGameIndex].headers:{};
   const headers = Object.assign({},original,getCurrentHeadersFromUI());
+  if(legendReader && !legendReader.mainLine()){
+    headers.Result = '*';
+    delete headers.Finish;
+  }
   const resultToken = (headers.Result && headers.Result.trim()) ? headers.Result.trim() : '*';
   headers.PlyCount = String(masterHistory.length);
   if(currentGameSetup.variant===GAME_VARIANT_FREESTYLE){
@@ -2783,7 +2791,7 @@ function buildCurrentPGN(){
     .map(tag => '[' + tag + ' "' + String(headers[tag]).replace(/"/g, '\\"') + '"]');
 
   const movesSAN = buildSANListFromHistory(Array.isArray(masterHistory) ? masterHistory : []);
-  const movesText = wrapPGNMoves(movesSAN, resultToken);
+  const movesText = legendReader?.mainLine() ? importedGames[currentGameIndex].movesText : wrapPGNMoves(movesSAN, resultToken);
 
   return tagLines.join('\n') + '\n\n' + movesText + '\n';
 }
@@ -2903,6 +2911,7 @@ if(btnExport){
 
 document.addEventListener('keydown', (e) => {
   const active = document.activeElement;
+  if(isLegendReader && active?.tagName === 'SELECT') return;
   if(active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable)) return;
 
   if(e.key === 'Home') document.getElementById('btnStart').click();
@@ -3004,7 +3013,7 @@ async function initEngine() {
   updateEngineStatus('Engine wird geladen…');
   updateEngineControlVisibility();
 
-  try {
+  if (!isLegendReader) try {
     const [jsResp, wasmResp] = await Promise.all([
       fetch('Reader/stockfish.js', { cache: 'no-store' }),
       fetch('Reader/stockfish.wasm', { cache: 'no-store' })
@@ -3102,6 +3111,7 @@ function requestEngineAnalysis(force) {
 
   const sameAsActive = engineState.analyzing && engineState.activeKey === req.key;
   const sameAsFinished = !force && !engineState.analyzing && engineState.lastCompletedKey === req.key;
+  if (isLegendReader && sameAsActive) engineState.pendingRequest = null;
   if (sameAsActive || sameAsFinished) return;
 
   engineState.pendingRequest = req;
@@ -3162,6 +3172,7 @@ function handleEngineLine(line) {
     return;
   }
 
+  if (legendReader && legendReader.discardStaleResult(line)) return;
   if (line.startsWith('info ')) {
     parseEngineInfo(line);
     return;
@@ -3405,7 +3416,9 @@ function setupEngineControls() {
 
 /* Engine beim Laden initialisieren */
 setupEngineControls();
-if (document.readyState === 'loading') {
+if (isLegendReader) {
+  document.getElementById('showReaderEngineBtn').addEventListener('click', initEngine, {once:true});
+} else if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initEngine);
 } else {
   initEngine();
@@ -3709,6 +3722,16 @@ renderBoardFromView();
     });
   }
 
+  window.addEventListener('resize',reportHeight);
+  if(typeof ResizeObserver==='function'&&heightContent){try{new ResizeObserver(reportHeight).observe(heightContent);}catch(_){}}
+  reportHeight();
+  if(isLegendReader){
+    const script=document.createElement('script');
+    script.src='Reader/legenden.js?v=20261215-lp';
+    script.onerror=()=>{statusEl.textContent='Die Partiensammlung konnte nicht geladen werden. Bitte lade die Seite neu.';};
+    document.head.append(script);
+    return;
+  }
   if(archiveSelect)archiveSelect.addEventListener('change',loadSelectedArchive);
   if(archiveReloadBtn)archiveReloadBtn.addEventListener('click',loadSelectedArchive);
   window.addEventListener('message',event=>{
@@ -3724,9 +3747,7 @@ renderBoardFromView();
       if(message.visible)reportHeight();
     }
   });
-  window.addEventListener('resize',reportHeight);
-  if(typeof ResizeObserver==='function'&&heightContent){try{new ResizeObserver(reportHeight).observe(heightContent);}catch(_){}}
-  post({type:'hammerschach-reader-ready'});reportHeight();
+  post({type:'hammerschach-reader-ready'});
 })();
 </script>
 

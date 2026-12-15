@@ -1,0 +1,8 @@
+.reader-shell .legends-select{display:block;width:min(100%,var(--board-size));margin:0 auto 10px;min-width:0}
+.legends-select select{display:block;width:100%;font-size:16px;min-height:42px;text-overflow:ellipsis}
+.legends-notes{width:100%;min-width:0;box-sizing:border-box;padding:12px 14px;background:var(--ui-surface-alt);border-radius:12px;color:var(--ui-text);font-size:16px;line-height:1.42;overflow-wrap:anywhere}
+.legends-notes footer{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.legends-notes button{min-width:0;white-space:normal;min-height:40px;padding:6px 10px;font-size:14px}
+#movesPre .legends-hint{text-decoration:underline dotted;text-underline-offset:3px}
+@media(min-width:981px){.reader-shell .legends-select{margin-inline:0}}
+@media(max-width:380px){.legends-select select{padding-inline:3px}.reader-board-nav{flex-wrap:wrap}}
