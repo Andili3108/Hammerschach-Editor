@@ -70,6 +70,7 @@
   <link rel="stylesheet" href="css/welcome.css">
   <link rel="stylesheet" href="css/gamer-aktuell.css?v=20261207-iphone-chatzeile">
 <link rel="stylesheet" href="css/newsletter.css">
+<link rel="stylesheet" href="css/admin-center.css?v=20261217-1">
 </head>
 <body>
 <div class="app" role="main">
@@ -1233,7 +1234,7 @@
           <p>Über <strong>„Mein Profil bearbeiten“</strong> können Mitglieder freiwillig ein Profilbild, ihren echten Namen, ihren Schachverein, eine DWZ als ungeprüfte Selbstauskunft und einen kurzen „Über mich“-Text mit höchstens 400 Zeichen hinterlegen. Über <strong>„Mein Profil ansehen“</strong> öffnest du anschließend genau dieselbe Profilansicht, die auch andere Mitglieder sehen, und kannst Darstellung und Vollständigkeit selbst kontrollieren. Von dort führt <strong>„Profil bearbeiten“</strong> direkt zurück zur Bearbeitung. Das ausgewählte Bild wird ohne zusätzliche Vorschau automatisch mittig zugeschnitten und auf 256 × 256 Pixel verkleinert. Diese Angaben sind nur für eingeloggte Mitglieder sichtbar und können jederzeit geändert oder vollständig entfernt werden.</p>
 
           <h4>30. Admin-Funktion und Systemübersicht</h4>
-          <p>Der Administrator-Account <strong>Andili</strong> kann registrierte Benutzer verwalten und bei Bedarf Benutzer löschen. Die Löschfunktion befindet sich bewusst nicht in den normalen Mitgliederlisten, sondern im separaten Bereich <strong>„Mitglieder löschen“</strong> am unteren Ende der <strong>„Admin-Systemübersicht“</strong>. Vor jeder endgültigen Löschung wird das aktuelle Admin-Kennwort serverseitig geprüft. Die Systemübersicht zeigt Account-, Partie-, Sicherheits-, Mail- und Datenbankzahlen sowie die letzten protokollierten Sicherheitsereignisse. Kennwörter, Token, Mailadressen und vollständige IP-Adressen werden dort nicht angezeigt.</p>
+          <p>Der Administrator-Account <strong>Andili</strong> kann registrierte Benutzer verwalten und bei Bedarf Benutzer löschen. Die Löschfunktion befindet sich bewusst nicht in den normalen Mitgliederlisten, sondern im separaten Bereich <strong>„Mitglieder löschen“</strong> unter <strong>„Administration“ → „Mitglieder“</strong>. Vor jeder endgültigen Löschung wird das aktuelle Admin-Kennwort serverseitig geprüft. Die Systemübersicht zeigt Account-, Partie-, Sicherheits-, Mail- und Datenbankzahlen sowie die letzten protokollierten Sicherheitsereignisse. Kennwörter, Token, Mailadressen und vollständige IP-Adressen werden dort nicht angezeigt.</p>
           <p>Nach einem manuellen D1-SQL-Export kann der Zeitpunkt in der Systemübersicht als erledigt vermerkt werden. Diese Markierung erstellt selbst kein Backup; sie dokumentiert nur, wann der Export zuletzt durchgeführt wurde.</p>
 
           <h4>31. Mitglieder-Informationen und Maildarstellung</h4>
@@ -1254,7 +1255,7 @@
           <p>Ganz oben in der Mitglieder-Lobby zeigt der gelbe Turnierbereich offene, ausgebuchte und laufende Turniere kompakt untereinander. Anstehende Turniere – mit offener Anmeldung oder bereits ausgebucht – stehen zuerst, laufende Turniere darunter. Über <strong>„Öffnen“</strong> gelangst du direkt zum jeweiligen Turnier; weitere und beendete Turniere erreichst du über <strong>„Alle Turniere“</strong> im Turnierfeld. Außerhalb der Desktop-Lobby bleibt „🏆 Turniere“ im Header beziehungsweise mobilen Menü erreichbar.</p>
           <h4>36. Info-Center</h4>
           <p>Direkt unter der Turnierübersicht zeigt das blaue Info-Center-Karussell veröffentlichte Neuigkeiten, Gamer-Updates, Veranstaltungen und Servicehinweise. Mit den Pfeilen kannst du zwischen den Mitteilungen blättern. Ein Klick auf die Mitteilung öffnet das vollständige Info-Center; dort stehen weiterhin alle Informationen chronologisch bereit und ungelesene Einträge sind mit <strong>„Neu“</strong> gekennzeichnet. Bilder, PDF- und PGN-Dateien können einer Mitteilung beigefügt werden.</p>
-          <p>Andili verwaltet die Inhalte unter <strong>„Mein Profil“ → „Admin-Systemübersicht“ → „Info-Center verwalten“</strong>. Eine Mitteilung kann als Entwurf gespeichert, veröffentlicht oder archiviert werden. Veröffentlichte Mitteilungen erscheinen automatisch im Info-Center-Karussell und können – nach ausdrücklicher Bestätigung – optional zusätzlich per E-Mail angekündigt werden.</p>
+          <p>Andili verwaltet die Inhalte unter <strong>„Mein Profil“ → „Administration“ → „Redaktion“ → „Info-Center“</strong>. Eine Mitteilung kann als Entwurf gespeichert, veröffentlicht oder archiviert werden. Veröffentlichte Mitteilungen erscheinen automatisch im Info-Center-Karussell und können – nach ausdrücklicher Bestätigung – optional zusätzlich per E-Mail angekündigt werden.</p>
         </div>
         <div class="info-actions">
           <button id="infoCloseBtn" class="button-flat" type="button">Schließen</button>
@@ -1467,7 +1468,7 @@
             <button id="accountEmailOpenBtn" class="button-flat" type="button">Mailadresse ändern</button>
             <button id="accountPasswordOpenBtn" class="button-flat" type="button">Kennwort ändern</button>
             <button id="accountDeleteOpenBtn" class="auth-account-delete-btn" type="button">Account löschen</button>
-            <button id="adminOverviewOpenBtn" class="button-flat admin-overview-open-btn" type="button" hidden>Admin-Systemübersicht</button>
+            <button id="adminOverviewOpenBtn" class="button-flat admin-overview-open-btn" type="button" hidden>⚙️ Administration</button>
           </div>
           <div id="authAccountProtectionNote" class="auth-account-protection-note" hidden></div>
           </div>
@@ -1631,62 +1632,106 @@
 
     <div id="adminOverviewBackdrop" class="identity-backdrop" hidden>
       <div class="admin-overview-modal" role="dialog" aria-modal="true" aria-labelledby="adminOverviewTitle">
-        <h3 id="adminOverviewTitle">Admin-Systemübersicht</h3>
-        <div id="adminOverviewGenerated" class="admin-overview-generated"></div>
+        <header class="ac-heading">
+          <h3 id="adminOverviewTitle">Administration</h3>
+          <div id="adminOverviewGenerated" class="admin-overview-generated"></div>
+        </header>
+        <div id="acTabs" role="tablist" aria-label="Administration"></div>
+        <select id="acSelect" aria-label="Verwaltungsbereich"></select>
         <div class="admin-overview-scroll">
-          <section id="seasonalAdmin" class="admin-section" hidden aria-labelledby="seasonalAdminTitle">
+          <div id="ac-home" data-area="Übersicht" role="tabpanel" aria-label="Übersicht" tabindex="0">
+            <div id="adminOverviewSummary" class="admin-summary-grid" aria-live="polite"></div>
+            <h4>Direktzugriff</h4>
+            <div class="ac-actions">
+              <button type="button" class="button-flat" data-editor="aktuell">Gamer-Aktuell</button>
+              <button type="button" class="button-flat" data-editor="info">Info-Center</button>
+              <button type="button" class="button-flat" data-editor="newsletter">Gamer-Newsletter</button>
+            </div>
+          </div>
+          <div id="ac-members" data-area="Mitglieder" role="tabpanel" aria-label="Mitglieder" tabindex="0" hidden>
+            <section class="admin-section"><h4>Mitglieder und Sitzungen</h4>
+              <div id="acMembers" class="admin-inline-stats"></div>
+            </section>
+            <section class="admin-section"><h4>Kommunikation und Zugang</h4>
+              <div class="ac-actions">
+              <button id="adminMemberMessageOpenBtn" class="button-flat admin-member-message-open-btn" type="button">Mitglieder-Information verfassen</button>
+              <button id="adminAccountRecoveryOpenBtn" class="button-flat" type="button">Account-Zugang wiederherstellen</button>
+            </div>
+            </section>
+            <section class="admin-section"><h4>Konto entfernen</h4>
+              <div class="ac-actions">
+              <button id="adminMemberDeleteOpenBtn" class="admin-member-delete-open-btn" type="button">Mitglieder löschen</button>
+            </div>
+            </section>
+          </div>
+          <div id="ac-edit" data-area="Redaktion" role="tabpanel" aria-label="Redaktion" tabindex="0" hidden>
+            <label for="acEditor">Redaktionsbereich</label>
+            <select id="acEditor"><option value="aktuell">Gamer-Aktuell</option><option value="newsletter">Gamer-Newsletter</option><option value="info">Info-Center</option><option value="ticker">Lobby-Ticker</option><option value="welcome">Willkommensfenster</option><option value="season">Saisonale Gestaltung</option></select>
+            <div data-topic="aktuell"><section class="admin-section"><h4>Gamer-Aktuell</h4>
+              <p>Meldung und Ziel für die Startseite und die Lobby festlegen.</p><button id="aktuellAdminOpen" class="button-flat" type="button">Gamer-Aktuell</button>
+            </section></div>
+            <div data-topic="newsletter" hidden><section class="admin-section"><h4>Gamer-Newsletter</h4>
+              <p>Ausgaben bearbeiten, prüfen und freigeben.</p><button id="newsletterAdminOpen" class="button-flat" type="button">Gamer-Newsletter</button>
+            </section></div>
+            <div data-topic="info" hidden><section class="admin-section"><h4>Info-Center</h4>
+              <p>Beiträge erstellen, veröffentlichen oder archivieren.</p><button id="adminInfoCenterOpenBtn" class="button-flat admin-info-center-open-btn" type="button">Info-Center verwalten</button>
+            </section></div>
+            <div data-topic="ticker" hidden><section class="admin-section"><h4>Lobby-Ticker</h4>
+              <p>Die Laufzeile in der Lobby bearbeiten.</p><button id="adminTickerOpenBtn" class="button-flat admin-ticker-open-btn" type="button">Lobby-Ticker verwalten</button>
+            </section></div>
+            <div data-topic="welcome" hidden><section class="admin-section"><h4>Willkommensfenster</h4>
+              <p>Begrüßung für Besucher bearbeiten und in der Vorschau ansehen.</p><button id="welcomeAdminOpen" class="button-flat" type="button">Willkommensfenster</button>
+            </section></div>
+            <div data-topic="season" hidden><section id="seasonalAdmin" class="admin-section" hidden aria-labelledby="seasonalAdminTitle">
             <h4 id="seasonalAdminTitle">Saisonale Gestaltung</h4>
             <label><input id="christmasModeToggle" type="checkbox" role="switch" disabled> Weihnachtsmodus</label>
             <p>Weihnachtsgestaltung auf Besucher-Startseite und in der Lobby für alle ein- oder ausschalten. Ohne automatische Datumssteuerung.</p>
             <p id="seasonalAdminStatus" role="status" aria-live="polite"></p>
-          </section>
-          <div id="adminOverviewSummary" class="admin-summary-grid" aria-live="polite"></div>
-
-          <section class="admin-section" aria-labelledby="adminSecurityTitle">
-            <h4 id="adminSecurityTitle">Sicherheit</h4>
-            <div id="adminSecurityStats" class="admin-inline-stats"></div>
-            <div id="adminSecurityEvents" class="admin-list"></div>
-          </section>
-
-          <section class="admin-section" aria-labelledby="adminMailTitle">
-            <h4 id="adminMailTitle">Mailversand</h4>
-            <div id="adminMailStats" class="admin-inline-stats"></div>
-            <div class="auth-ratings-note">Das allgemeine Mailprotokoll beginnt mit diesem Update; ältere Mails werden nicht rückwirkend erfasst.</div>
-            <div id="adminMailFailures" class="admin-list" style="margin-top:8px"></div>
-          </section>
-
-          <section class="admin-section" aria-labelledby="adminDatabaseTitle">
-            <h4 id="adminDatabaseTitle">Datenbank und Partien</h4>
-            <div id="adminDatabaseStats" class="admin-inline-stats"></div>
-            <div id="adminDatabaseRows" class="admin-database-grid"></div>
-          </section>
-
-          <section class="admin-section" aria-labelledby="adminModerationTitle">
+          </section></div>
+          </div>
+          <div id="ac-chess" data-area="Schach" role="tabpanel" aria-label="Schach" tabindex="0" hidden>
+            <section class="admin-section"><h4>Spielbetrieb und Archiv</h4>
+              <div id="acChess" class="admin-inline-stats"></div>
+            </section><div class="ac-actions">
+              <button id="adminReaderArchivesOpenBtn" class="button-flat" type="button">Partienarchive verwalten</button>
+              <button id="adminFairplayOpenBtn" class="button-flat" type="button">Fairplay-Prüfung öffnen</button>
+            </div>
+          </div>
+          <div id="ac-security" data-area="Sicherheit" role="tabpanel" aria-label="Sicherheit" tabindex="0" hidden>
+            <section class="admin-section" aria-labelledby="adminModerationTitle">
             <h4 id="adminModerationTitle">Moderation</h4>
             <div id="adminModerationStats" class="admin-inline-stats"></div>
             <div id="adminModerationList" class="admin-moderation-list"><div class="admin-list-empty">Noch keine Meldungen geladen.</div></div>
           </section>
-
-          <section class="admin-section" aria-labelledby="adminBackupTitle">
+            <section class="admin-section" aria-labelledby="adminSecurityTitle">
+            <h4 id="adminSecurityTitle">Anmeldungen und Kontoschutz</h4>
+            <div id="adminSecurityStats" class="admin-inline-stats"></div>
+            <div id="adminSecurityEvents" class="admin-list"></div>
+          </section>
+          </div>
+          <div id="ac-system" data-area="System" role="tabpanel" aria-label="System" tabindex="0" hidden>
+            <section class="admin-section" aria-labelledby="adminMailTitle">
+            <h4 id="adminMailTitle">Mailversand</h4>
+            <div id="adminMailStats" class="admin-inline-stats"></div>
+            <div class="auth-ratings-note">Das Mailprotokoll enthält nur Nachrichten seit Beginn der Protokollierung.</div>
+            <div id="adminMailFailures" class="admin-list" style="margin-top:8px"></div>
+          </section>
+            <section class="admin-section" aria-labelledby="adminDatabaseTitle">
+            <h4 id="adminDatabaseTitle">Datenbank</h4>
+            <div id="adminDatabaseStats" class="admin-inline-stats"></div>
+            <details><summary>Tabellen und Zeilenzahlen</summary><div id="adminDatabaseRows" class="admin-database-grid"></div></details>
+          </section>
+            <section class="admin-section" aria-labelledby="adminBackupTitle">
             <h4 id="adminBackupTitle">Manuelles D1-Backup</h4>
             <div class="admin-backup-box">
               <div id="adminBackupText" class="admin-backup-text">Noch kein manueller Export im System vermerkt.</div>
               <button id="adminBackupMarkBtn" class="button-flat admin-backup-btn" type="button">SQL-Export als erledigt markieren</button>
             </div>
           </section>
+          </div>
         </div>
         <div id="adminOverviewStatus" class="admin-overview-status" aria-live="polite"></div>
         <div class="admin-overview-actions">
-          <button id="newsletterAdminOpen" class="button-flat" type="button">Gamer-Newsletter</button>
-          <button id="welcomeAdminOpen" class="button-flat" type="button">Willkommensfenster</button>
-          <button id="aktuellAdminOpen" class="button-flat" type="button">Gamer-Aktuell</button>
-          <button id="adminTickerOpenBtn" class="button-flat admin-ticker-open-btn" type="button">Lobby-Ticker verwalten</button>
-          <button id="adminInfoCenterOpenBtn" class="button-flat admin-info-center-open-btn" type="button">Info-Center verwalten</button>
-          <button id="adminMemberMessageOpenBtn" class="button-flat admin-member-message-open-btn" type="button">Mitglieder-Information verfassen</button>
-          <button id="adminReaderArchivesOpenBtn" class="button-flat" type="button">Partienarchive verwalten</button>
-          <button id="adminFairplayOpenBtn" class="button-flat" type="button">Fairplay-Prüfung öffnen</button>
-          <button id="adminAccountRecoveryOpenBtn" class="button-flat" type="button">Account-Zugang wiederherstellen</button>
-          <button id="adminMemberDeleteOpenBtn" class="admin-member-delete-open-btn" type="button">Mitglieder löschen</button>
           <button id="adminOverviewRefreshBtn" class="button-flat" type="button">Aktualisieren</button>
           <button id="adminOverviewCloseBtn" type="button">Schließen</button>
         </div>
@@ -3009,7 +3054,7 @@
 <script src="js/lobby-welcome.js?v=20261127-weihnachten-2"></script>
 <script src="js/lobby-chat-unread.js?v=20261011-2"></script>
 <script src="js/global-chat-lobby.js?v=20261028-visitor-1"></script>
-<script src="js/admin-overview.js?v=20261027-daily-reminder-1"></script>
+<script src="js/admin-overview.js?v=20261217-1"></script>
 <script src="js/account-access-recovery.js?v=20260918-account-recovery-1"></script>
 <script src="js/admin-reader-archives.js?v=20260917-theme-3"></script>
 <script src="js/admin-ticker.js?v=20261005-gamer-brand-1"></script>
