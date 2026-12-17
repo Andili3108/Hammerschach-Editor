@@ -1,5 +1,84 @@
 'use strict';
 
+// Der Bereich bleibt beim Schließen eines Unterdialogs erhalten.
+const adminCenter = (() => {
+  const root = adminOverviewBackdrop;
+  const tabs = root.querySelector('#acTabs');
+  const select = root.querySelector('#acSelect');
+  const editor = root.querySelector('#acEditor');
+  const scroll = root.querySelector('.admin-overview-scroll');
+  const panels = Array.from(root.querySelectorAll('[data-area]'));
+  function show(id, focus = false, target = '') {
+    if (!onlineAuthUser?.isAdmin || !onlineAuthToken) return;
+    select.value = id;
+    panels.forEach((panel, i) => {
+      const current = panel.id === id;
+      panel.hidden = !current;
+      const tab = tabs.children[i];
+      tab.setAttribute('aria-selected', String(current));
+      tab.tabIndex = current ? 0 : -1;
+      if (current && focus) (select.offsetWidth ? select : tab).focus({preventScroll:true});
+    });
+    scroll.scrollTop = 0;
+    if (target) {
+      const section = document.getElementById(target);
+      scroll.scrollTop = section.getBoundingClientRect().top - scroll.getBoundingClientRect().top;
+    }
+  }
+  panels.forEach((panel, i) => {
+    const tab = document.createElement('button');
+    tab.type = 'button';
+    tab.textContent = panel.dataset.area;
+    tab.setAttribute('role','tab');
+    tab.setAttribute('aria-controls',panel.id);
+    tab.addEventListener('click', () => show(panel.id));
+    tab.addEventListener('keydown', event => {
+      const n = panels.length;
+      const next = {Home:0, End:n-1, ArrowLeft:(i+n-1)%n, ArrowRight:(i+1)%n}[event.key];
+      if (!Number.isInteger(next)) return;
+      event.preventDefault();
+      show(panels[next].id,true);
+    });
+    tabs.append(tab);
+    select.add(new Option(panel.dataset.area,panel.id));
+  });
+  select.addEventListener('change', () => show(select.value));
+  function topic() {
+    root.querySelectorAll('[data-topic]').forEach(box => box.hidden = box.dataset.topic !== editor.value);
+    scroll.scrollTop = 0;
+  }
+  editor.addEventListener('change',topic);
+  root.querySelectorAll('[data-editor]').forEach(button => button.addEventListener('click', () => {
+    editor.value = button.dataset.editor;
+    topic();
+    show('ac-edit',true);
+    root.querySelector('[data-topic]:not([hidden]) button')?.click();
+  }));
+  function badge(id, count, label) {
+    const i = panels.findIndex(panel => panel.id === id);
+    const title = panels[i].dataset.area;
+    const tab = tabs.children[i];
+    tab.textContent = title;
+    select.options[i].textContent = title;
+    if (Number(count) > 0) {
+      const mark = document.createElement('span');
+      mark.textContent = adminNumber(count);
+      mark.title = label;
+      mark.setAttribute('aria-label', mark.textContent + ' ' + label);
+      tab.append(mark);
+      select.options[i].textContent += ' · ' + mark.textContent + ' ' + label;
+    }
+  }
+  function reports(n) {
+    badge('ac-security',n,n === 1 ? 'offene Meldung' : 'offene Meldungen');
+    const card = root.querySelector('[data-reports]');
+    if (!card) return;
+    card.querySelector('.admin-stat-value').textContent = n == null ? '—' : adminNumber(n);
+    card.dataset.state = n == null ? '' : n ? 'alert' : 'ok';
+  }
+  return {show, reports, badge};
+})();
+
 let adminOverviewLoading = false;
 function setAdminOverviewStatus(message, kind){
   if(!adminOverviewStatus) return;
@@ -22,8 +101,12 @@ function replaceChildrenWithCards(container, cards){
   container.innerHTML = '';
   const frag = document.createDocumentFragment();
   cards.forEach(card => {
-    const item = document.createElement('div');
-    item.className = 'admin-stat-card' + (card.alert ? ' alert' : '');
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'admin-stat-card';
+    if (card.reports) item.dataset.reports = '';
+    if (card.state) item.dataset.state = card.state;
+    item.addEventListener('click', () => adminCenter.show('ac-' + card.area, true, card.target));
     const label = document.createElement('div');
     label.className = 'admin-stat-label';
     label.textContent = card.label;
@@ -43,6 +126,7 @@ function replaceInlineStats(container, stats){
   stats.forEach(stat => {
     const item = document.createElement('div');
     item.className = 'admin-inline-stat';
+    if(stat.alert) item.dataset.state = 'alert';
     item.appendChild(document.createTextNode(stat.label));
     const strong = document.createElement('strong');
     strong.textContent = stat.value;
@@ -146,6 +230,7 @@ async function resolveModerationReport(report,status){
 }
 function renderAdminModeration(reports){
   const list=Array.isArray(reports)?reports:[]; const open=list.filter(r=>r.status==='open');
+  adminCenter.reports(open.length);
   replaceInlineStats(adminModerationStats,[{label:'Offene Meldungen',value:adminNumber(open.length)},{label:'Meldungen insgesamt',value:adminNumber(list.length)},{label:'Gemeldete Accounts',value:adminNumber(new Set(list.filter(r=>r.reportedUserId).map(r=>r.reportedUserId)).size)},{label:'Erledigt/verworfen',value:adminNumber(list.length-open.length)}]);
   if(!adminModerationList)return; adminModerationList.innerHTML=''; if(!list.length){const e=document.createElement('div');e.className='admin-list-empty';e.textContent='Keine Meldungen vorhanden.';adminModerationList.appendChild(e);return;}
   list.forEach(report=>{ const card=document.createElement('div');card.className='admin-report-card '+(report.status==='open'?'open':'');
@@ -156,7 +241,20 @@ function renderAdminModeration(reports){
     if(report.status==='open'){const a=document.createElement('div');a.className='admin-report-actions';[['Verwerfen','dismiss'],['Verwarnen','warn'],['Chat sperren','chat_block'],['24h+ sperren','suspend'],['Dauerhaft sperren','ban']].forEach(([label,act])=>{const b=document.createElement('button');b.type='button';b.className='button-flat';b.textContent=label;b.addEventListener('click',async()=>{try{if(act==='dismiss')await resolveModerationReport(report,'dismissed');else await moderationAdminAction(report,report.reportedUserId,act);}catch(err){setAdminOverviewStatus(err&&err.message?err.message:'Moderationsmaßnahme fehlgeschlagen.','error');}});a.appendChild(b);});card.appendChild(a);} adminModerationList.appendChild(card);
   });
 }
-async function refreshAdminModeration(){ if(!onlineAuthToken||!onlineAuthUser||onlineAuthUser.isAdmin!==true)return; try{const data=await authApi('/api/admin/moderation/reports');renderAdminModeration(data.reports);}catch(err){if(adminModerationList)adminModerationList.innerHTML='<div class="admin-list-empty">Moderationsdaten konnten nicht geladen werden.</div>';}}
+async function refreshAdminModeration(){
+  if(!onlineAuthToken || onlineAuthUser?.isAdmin !== true) return false;
+  try {
+    const data = await authApi('/api/admin/moderation/reports');
+    if(!Array.isArray(data.reports)) throw new Error();
+    renderAdminModeration(data.reports);
+    return true;
+  } catch {
+    adminCenter.reports(null);
+    adminModerationStats.replaceChildren();
+    adminModerationList.innerHTML='<div class="admin-list-empty">Moderationsdaten konnten nicht geladen werden.</div>';
+    return false;
+  }
+}
 
 function renderAdminOverview(data){
   const overview = data && data.overview ? data.overview : data || {};
@@ -168,15 +266,23 @@ function renderAdminOverview(data){
   const archive = database.archive || {};
   const backup = overview.backup || {};
   if(adminOverviewGenerated) adminOverviewGenerated.textContent = 'Stand: ' + formatAdminDateTime(overview.generatedAt);
+  adminCenter.badge('ac-system',mail.failed24h,'Mailfehler in 24 Std.');
   replaceChildrenWithCards(adminOverviewSummary, [
-    {label:'Accounts', value:adminNumber(accounts.total)},
+    {label:'Mitglieder', value:adminNumber(accounts.total), area:'members'},
+    {label:'Neu · 7 Tage', value:adminNumber(accounts.new7d), area:'members'},
+    {label:'Aktive Sitzungen', value:adminNumber(accounts.activeSessions), area:'members'},
+    {label:'Gamer-Aufrufe', value:adminNumber(games.pageViews), area:'system', target:'adminDatabaseTitle'},
+    {label:'Laufende Daily-Partien', value:adminNumber(games.dailyRunning), area:'chess'},
+    {label:'Offene Daily-Einladungen', value:adminNumber(games.dailyInvitations), area:'chess'},
+    {label:'Offene Meldungen', value:'…', area:'security', reports:true},
+    {label:'Mailfehler · 24 Std.', value:mail.failed24h == null ? '—' : adminNumber(mail.failed24h),
+      area:'system', state:mail.failed24h == null ? '' : Number(mail.failed24h) ? 'warn' : 'ok'}
+  ]);
+  replaceInlineStats(document.getElementById('acMembers'), [
+    {label:'Mitglieder', value:adminNumber(accounts.total)},
     {label:'Mail bestätigt', value:adminNumber(accounts.verified)},
     {label:'Neue Accounts · 7 Tage', value:adminNumber(accounts.new7d)},
-    {label:'Aktive Sitzungen', value:adminNumber(accounts.activeSessions)},
-    {label:'Laufende Daily-Partien', value:adminNumber(games.dailyRunning)},
-    {label:'Offene Daily-Einladungen', value:adminNumber(games.dailyInvitations)},
-    {label:'Loginfehler · 24 Std.', value:adminNumber(security.failedLogins24h), alert:Number(security.failedLogins24h || 0) > 0},
-    {label:'Mailfehler · 7 Tage', value:adminNumber(mail.failed7d), alert:Number(mail.failed7d || 0) > 0}
+    {label:'Aktive Sitzungen', value:adminNumber(accounts.activeSessions)}
   ]);
   replaceInlineStats(adminSecurityStats, [
     {label:'Aktive Account-Sperren', value:adminNumber(security.activeSubjectBlocks)},
@@ -184,12 +290,14 @@ function renderAdminOverview(data){
     {label:'Rate-Limits · 24 Std.', value:adminNumber(security.throttled24h)},
     {label:'Reset-Anfragen · 24 Std.', value:adminNumber(security.resetRequests24h)},
     {label:'Bestätigungs-Anfragen · 24 Std.', value:adminNumber(security.verificationRequests24h)},
+    {label:'Loginfehler · 24 Std.', value:adminNumber(security.failedLogins24h)},
     {label:'Loginfehler · 7 Tage', value:adminNumber(security.failedLogins7d)},
     {label:'Registrierungen · 7 Tage', value:adminNumber(security.registrations7d)},
     {label:'Unbestätigte Accounts', value:adminNumber(accounts.unverified)}
   ]);
   renderAdminSecurityEvents(security.recentEvents);
   replaceInlineStats(adminMailStats, [
+    {label:'Mailfehler · 7 Tage', value:adminNumber(mail.failed7d)},
     {label:'Alle Systemmails · 7 Tage', value:adminNumber(mail.sent7d)},
     {label:'Fehler · 24 Std.', value:adminNumber(mail.failed24h)},
     {label:'Daily-Mails gesendet · 7 Tage', value:adminNumber(mail.dailySent7d)},
@@ -200,8 +308,12 @@ function renderAdminOverview(data){
   replaceInlineStats(adminDatabaseStats, [
     {label:'D1-Tabellen', value:adminNumber(database.tableCount)},
     {label:'Wichtige Tabellenzeilen', value:adminNumber(database.importantRowsTotal)},
+    {label:'Gamer-Aufrufe', value:adminNumber(games.pageViews)}
+  ]);
+  replaceInlineStats(document.getElementById('acChess'), [
     {label:'Gespielte Online-Partien', value:adminNumber(games.gamesPlayed)},
-    {label:'Gamer-Aufrufe', value:adminNumber(games.pageViews)},
+    {label:'Laufende Daily-Partien', value:adminNumber(games.dailyRunning)},
+    {label:'Offene Daily-Einladungen', value:adminNumber(games.dailyInvitations)},
     {label:'Beendete Daily-Partien', value:adminNumber(games.dailyEnded)},
     {label:'Öffentlich laufend', value:adminNumber(games.publicRunning)},
     {label:'Archivpartien', value:adminNumber(archive.games)},
@@ -240,8 +352,8 @@ async function refreshAdminOverview(){
   try{
     const data = await authApi('/api/admin/overview');
     renderAdminOverview(data);
-    await refreshAdminModeration();
-    setAdminOverviewStatus('Systemübersicht wurde aktualisiert.', 'success');
+    if(await refreshAdminModeration()) setAdminOverviewStatus('', '');
+    else setAdminOverviewStatus('Moderationsdaten fehlen. Bitte erneut aktualisieren.', 'error');
   } catch(err){
     setAdminOverviewStatus(err && err.message ? err.message : 'Die Systemübersicht konnte nicht geladen werden.', 'error');
   } finally {
@@ -257,13 +369,22 @@ function openAdminOverview(){
   }
   if(authBackdrop) authBackdrop.hidden = true;
   if(adminOverviewBackdrop) adminOverviewBackdrop.hidden = false;
-  window.GamerNewsletter?.pending();
+  adminCenter.show(adminOverviewBackdrop.querySelector('#acSelect').value || 'ac-home', true);
+  window.GamerNewsletter?.pending().then(() => {
+    const label = document.getElementById('newsletterAdminOpen').textContent;
+    adminOverviewBackdrop.querySelector('[data-editor="newsletter"]').textContent = label;
+    adminOverviewBackdrop.querySelector('#acEditor option[value="newsletter"]').textContent = label;
+  });
   refreshAdminOverview();
 }
 function closeAdminOverview(reopenAccount){
   if(adminOverviewBackdrop) adminOverviewBackdrop.hidden = true;
   setAdminOverviewStatus('', '');
-  if(reopenAccount && onlineAuthToken && onlineAuthUser) openAuthDialog('login');
+  if(reopenAccount && onlineAuthToken && onlineAuthUser) {
+    adminCenter.show('ac-home');
+    openAuthDialog('login');
+    adminOverviewOpenBtn.focus();
+  }
 }
 function openFairplayFromAdminOverview(){
   if(!onlineAuthToken || !onlineAuthUser || onlineAuthUser.isAdmin !== true){
