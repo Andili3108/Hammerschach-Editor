@@ -1,0 +1,32 @@
+html.gamer-screen-fit .welcome-dialog {zoom:calc(1 / var(--gamer-screen-scale))}
+.welcome-dialog {overscroll-behavior:contain}
+.welcome-dialog form[hidden] {display:none}
+.welcome-dialog fieldset {min-width:0;display:grid;gap:12px}
+.welcome-dialog textarea {box-sizing:border-box;width:100%;resize:vertical;padding:8px;font:inherit;line-height:1.4;background:var(--ui-surface-alt);color:var(--ui-text);border:1px solid rgb(var(--ui-line-rgb) / .35);border-radius:6px}
+.welcome-dialog [data-close] {font-size:24px;min-width:38px;min-height:38px;padding:0}
+.welcomeCard {box-sizing:border-box;width:min(670px,94vw);max-height:92vh;max-height:92dvh;padding:0;border:1px solid rgb(var(--ui-line-rgb) / .25);border-radius:18px;background:var(--ui-surface);color:var(--ui-text);box-shadow:0 20px 70px #0004;font:inherit;overflow-wrap:anywhere}
+.welcomeCard[open] {display:flex;flex-direction:column}
+.welcomeCard::backdrop {background:#08111e85}
+.welcomeCard header,.welcomeCard footer {display:flex;align-items:center;gap:12px;background:var(--ui-surface-alt);padding:14px 22px}
+.welcomeCard header span {font-size:36px;color:var(--ui-accent)}
+.welcomeCard h2 {margin:0;flex:1;font-size:clamp(17px,2.4vw,22px);line-height:1.2;color:var(--ui-accent)}
+.welcome-copy {overflow:auto;overscroll-behavior:contain;padding:18px 26px;line-height:1.43;font-size:16px;text-align:left;outline-offset:-3px}
+.welcome-copy p {margin:0 0 .8em}
+.welcome-copy p:last-child {margin:0}
+.welcome-copy p>span {display:block}
+.welcome-emphasis,.welcome-copy strong {font-weight:700;color:var(--ui-accent)}
+.welcome-item {position:relative;padding-left:1.85em;margin-top:.32em}
+.welcome-item span {position:absolute;left:0}
+.welcomeCard footer {justify-content:space-between;flex-wrap:wrap}
+.welcomeCard footer button {max-width:100%;white-space:normal;min-height:42px;border-radius:12px;padding:8px 16px}
+@media(max-width:580px),(max-height:500px){
+  .welcomeCard header,.welcomeCard footer {padding:8px 12px;gap:6px}
+  .welcomeCard footer {justify-content:center;text-align:center}
+  .welcomeCard footer button {width:100%}
+  .welcome-copy {padding:12px 16px;font-size:15px}
+  .welcome-dialog.aktuell-admin {padding:12px}
+  .welcome-dialog form :is(input,textarea) {font-size:16px}
+}
+@media(max-height:460px){
+  .welcomeCard footer small,.welcomeCard header span {display:none}
+}
