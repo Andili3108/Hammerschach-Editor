@@ -57,7 +57,7 @@
 <link rel="stylesheet" href="css/training-impulses.css?v=20260925-1">
 <link rel="stylesheet" href="css/live-board.css?v=20261012-tv-boards-1">
 <link rel="stylesheet" href="css/schachecke.css?v=20261011-3">
-<link rel="stylesheet" href="css/local-game.css?v=20261027-coordinates-1">
+<link rel="stylesheet" href="css/local-game.css?v=20261217-daily2">
 <script src="js/board-pinch-zoom.js?v=20261127-screen-fit"></script>
   <link rel="stylesheet" href="css/visitor-lobby.css?v=20261123-visitor-1">
 <link rel="stylesheet" href="css/game-list-view.css?v=20261105-1">
@@ -859,8 +859,9 @@
           <button id="newGameCloseBtn" class="button-flat new-game-modal-close" type="button" aria-label="Partievorbereitung schließen">✕</button>
         </div>
         <div id="playModeTabs" class="play-mode-tabs" role="tablist" aria-label="Spielart">
-          <button id="onlinePlayTab" type="button" role="tab" aria-selected="true" aria-controls="onlinePlayPanel">Online-Spiel</button>
-          <button id="localPlayTab" type="button" role="tab" aria-selected="false" aria-controls="localPlayPanel" tabindex="-1">Zusammen spielen</button>
+          <button id="onlinePlayTab" type="button" role="tab" aria-selected="true" aria-controls="onlinePlayPanel">Live<span>-Partie</span></button>
+          <button id="dailyPlayTab" type="button" role="tab" aria-selected="false" aria-controls="onlinePlayPanel" tabindex="-1">Daily<span>-Partie</span></button>
+          <button id="localPlayTab" type="button" role="tab" aria-selected="false" aria-controls="localPlayPanel" tabindex="-1">Zusammen<span> spielen</span></button>
         </div>
         <div class="new-game-modal-body">
           <div id="onlinePlayPanel" role="tabpanel" aria-labelledby="onlinePlayTab">
@@ -1025,7 +1026,8 @@
           <p>Wenn <strong>Freestyle</strong> aktiv ist, kannst du eine gewünschte Stellungsnummer von <strong>0 bis 959</strong> eingeben und über <strong>„Übernehmen“</strong> direkt auf dem Brett anzeigen lassen. Alternativ erzeugt <strong>„🎲 Zufällige Freestyle-Stellung“</strong> eine zufällige gültige Startstellung. Die gewählte Stellungsnummer wird beim Erstellen des Raums gespeichert und an beide Spieler übertragen. Daily Chess kann sowohl klassisch als auch im Freestyle-Modus gespielt werden.</p>
 
           <h4>5. Bedenkzeit wählen: Live-Partie oder Daily Chess</h4>
-          <p>Unter <strong>„Bedenkzeit wählen“</strong> entscheidest du zuerst zwischen <strong>Live-Partie</strong> und <strong>Daily Chess</strong>.</p>
+          <p>Wähle oben den Reiter <strong>Live-Partie</strong> oder <strong>Daily-Partie</strong> und anschließend die Bedenkzeit. Der Gamer merkt sich den zuletzt gewählten Reiter auf diesem Gerät.</p>
+          <p>Bei Daily kannst du <strong>zwei Partien</strong> gemeinsam anbieten oder ein Mitglied dazu einladen. Nach der Annahme starten beide Partien mit vertauschten Farben. Bei Freestyle gilt für beide dieselbe Startstellung. Du findest beide unter „Meine Partien“. Jede Partie hat ihre eigene Zugfrist, ihr eigenes Ergebnis und bei gewertetem Spiel eine eigene Wertung.</p>
           <ul>
             <li><strong>Live-Partie:</strong> Classic, Rapid oder Blitz mit fortlaufender Gesamtbedenkzeit und gegebenenfalls Inkrement pro Zug.</li>
             <li><strong>Daily Chess:</strong> 1, 3 oder 7 Tage für jeden einzelnen Zug.</li>
@@ -2805,6 +2807,14 @@
         <div id="mainSidePanel" class="side-panel box">
           <div id="preRoomSetupPanel" class="side-content setup-panel">
             <div id="inviteColorBox" class="invite-color-box player-time-setup">
+              <div id="dailyCount" hidden>
+                <div class="clock-title">Anzahl der Partien</div>
+                <div class="time-kind-options">
+                  <button type="button" class="time-kind-option active" aria-pressed="true" id="dailySingle">Eine Partie</button>
+                  <button type="button" class="time-kind-option" aria-pressed="false" id="dailyPair">Zwei Partien</button>
+                </div>
+                <div class="time-status" id="pairNote" hidden>Ihr spielt gleichzeitig einmal mit Weiß und einmal mit Schwarz. Beide Partien beginnen mit derselben Stellung.</div>
+              </div>
               <div class="clock-title">Ich spiele mit …</div>
               <div class="invite-color-options" aria-label="Eigene Farbe wählen">
                 <button id="inviteColorWhiteBtn" class="invite-color-option" type="button" data-invite-color="w">⚪ Weiß</button>
@@ -3027,23 +3037,23 @@
 <script src="js/tournament-actions.js?v=20260927-series-3"></script>
   <script src="js/daily-games.js?v=20261214-einladungen-1"></script>
 <script src="js/my-games-overview.js?v=20261105-list-1"></script>
-<script src="js/open-offers.js?v=20261028-visitor-1"></script>
+<script src="js/open-offers.js?v=20261217-daily2"></script>
 <script src="js/public-games.js?v=20260917-theme-3"></script>
 <script src="js/game-archive.js?v=20260917-theme-3"></script>
 <script src="js/info-dialogs.js?v=20261205-webapp"></script>
 <script src="js/policy-dialogs.js?v=20260917-theme-3"></script>
-<script src="js/online-room-utils.js?v=20260917-theme-3"></script>
+<script src="js/online-room-utils.js?v=20261217-daily2"></script>
 <script src="js/online-ui-state.js?v=20261211-schachgeschichte"></script>
 <script src="js/member-directory.js?v=20261202-acht-wertungen"></script>
 <script src="js/member-hovercard.js?v=20261202-profil-acht"></script>
 <script src="js/member-games.js?v=20261105-list-1"></script>
 <script src="js/direct-messages.js?v=20260928-request-audit-1"></script>
-<script src="js/game-invitations.js?v=20261214-einladungen-1"></script>
+<script src="js/game-invitations.js?v=20261217-daily2"></script>
 <script src="js/online-sync-state.js?v=20261202-acht-wertungen"></script>
 <script src="js/online-connection.js?v=20261214-einladungen-1"></script>
 <script src="js/online-game-setup-sync.js?v=20260917-theme-3"></script>
 <script src="js/online-game-lifecycle.js?v=20261214-einladungen-1"></script>
-<script src="js/online-room-creation.js?v=20260917-theme-3"></script>
+<script src="js/online-room-creation.js?v=20261217-daily2"></script>
 <script src="js/online-room-preferences.js?v=20260917-theme-3"></script>
 <script src="js/move-matching-utils.js?v=20260917-theme-3"></script>
 <script src="js/game-history-state.js?v=20260917-theme-3"></script>
@@ -3073,7 +3083,7 @@
 <script src="js/live-board.js?v=20261028-liveboard-2"></script>
 <script src="js/tv-liveboards.js?v=20261127-screen-fit"></script>
 <script src="js/local-game-state.js?v=20261024-1"></script>
-<script src="js/local-game.js?v=20261129-board-footer-1"></script>
+<script src="js/local-game.js?v=20261217-daily2"></script>
 <script src="js/app-startup.js?v=20261028-visitor-1"></script>
 <script src="js/board-size-control.js?v=20261129-trainer-resize-2"></script>
 <script src="js/mobile-navigation.js?v=20261211-generationen"></script>
