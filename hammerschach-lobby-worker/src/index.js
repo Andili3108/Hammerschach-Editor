@@ -15827,6 +15827,11 @@ export class GameRoom {
     return state;
   }
 
+  async pendingTimeLabel(control) {
+    return control.mode === 'daily' && await this.state.storage.get('dailyPair')
+      ? '2 Partien mit Farbwechsel · ' + control.label : control.label;
+  }
+
   async invitationEmailContext(requestingUserId) {
     const userId = String(requestingUserId || '').trim();
     if (!userId) return { ok:false, status:401, code:'NOT_AUTHENTICATED', message:'Bitte zuerst einloggen.' };
@@ -15871,6 +15876,7 @@ export class GameRoom {
         message:'Bedenkzeit und Spielmodus wurden im Spielraum noch nicht vollständig bestätigt. Bitte die Einladung erneut senden.'
       };
     }
+    timeControl.label = await this.pendingTimeLabel(timeControl);
     const ratedRequested = (await this.state.storage.get('ratedRequested')) !== false;
     return {
       ok:true,
@@ -16477,8 +16483,15 @@ export class GameRoom {
       if (!body || !sourceRoomId || !offerId || !whiteUserId || !blackUserId || whiteUserId === blackUserId) {
         return json({ok:false, code:'INVALID_REMATCH_GAME', message:'Die Revanche-Daten sind unvollständig.'}, {status:400});
       }
-      const existingMeta = await this.state.storage.get('rematchMeta');
+      const paired = body.dailyPair === true;
+      const metaKey = paired ? 'dailyPairSource' : 'rematchMeta';
+      const existingMeta = await this.state.storage.get(metaKey);
       if (existingMeta && String(existingMeta.offerId || '') === offerId && String(existingMeta.sourceRoomId || '') === sourceRoomId) {
+        if (paired) {
+          const result = await this.autoStartDailyGameIfReady('dailyPair');
+          await this.syncGameIndexes();
+          return json({ok:true, roomId:room, started:result.started || result.reason === 'already_started' || result.reason === 'already_ended'});
+        }
         return json({ok:true, roomId:room, alreadyInitialized:true});
       }
       if (existingMeta || (await this.state.storage.get('tournamentMeta')) || (await this.state.storage.get('players'))) {
@@ -16534,7 +16547,7 @@ export class GameRoom {
         openOfferStatus:'none',
         createdByRole,
         createdByUserId:createdByUserId || whiteUserId,
-        rematchMeta:{ sourceRoomId, offerId, createdAt:new Date().toISOString() }
+        [metaKey]:{ sourceRoomId, offerId, createdAt:new Date().toISOString(), ...(paired ? {startMs:body.startMs} : {}) }
       };
       if (publicGame) values.publicWatchId = randomBase64Url(24);
       await this.state.storage.put(values);
@@ -16543,7 +16556,7 @@ export class GameRoom {
       let started = false;
       if (timeControl.mode === 'daily') {
         try {
-          const startResult = await this.autoStartDailyGameIfReady('rematch');
+          const startResult = await this.autoStartDailyGameIfReady(paired ? 'dailyPair' : 'rematch');
           started = !!(startResult && (startResult.started || startResult.reason === 'already_started'));
           if (!started) await this.syncGameIndexes();
         } catch (error) {
@@ -17550,7 +17563,7 @@ export class GameRoom {
         roomId, whiteUserId || null, blackUserId || null, whiteName, blackName,
         invitedUserId || null, invitedName || null, invitationStatus || null, invitationRespondedAt,
         invitationMessage || null, invitationResponseMessage || null,
-        timeControl.label, timeControl.daysPerMove, setup.variant,
+        game.started ? timeControl.label : await this.pendingTimeLabel(timeControl), timeControl.daysPerMove, setup.variant,
         game.started ? 1 : 0, game.startedAt || null, new Date(now).toISOString(),
         clock && (clock.turn === 'w' || clock.turn === 'b') ? clock.turn : null, deadlineAt,
         game.ended ? 1 : 0, game.endedAt || null, game.result || '*', game.endReason || null, drawOfferByRole, drawOfferAt,
@@ -17712,7 +17725,7 @@ export class GameRoom {
            rated_requested = excluded.rated_requested`
       ).bind(
         roomId, creatorUserId, creatorName, creatorRole, creatorRole === 'w' ? 'b' : 'w',
-        timeControl.mode === 'daily' ? 'daily' : 'live', timeControl.label || '',
+        timeControl.mode === 'daily' ? 'daily' : 'live', await this.pendingTimeLabel(timeControl),
         timeControl.mode === 'daily' ? Math.max(1, Number(timeControl.daysPerMove || 1)) : null,
         setup.variant, setup.variant === GAME_VARIANT_FREESTYLE ? setup.positionId : null,
         createdAt, nowIso, ratedRequested ? 1 : 0
@@ -17948,7 +17961,50 @@ export class GameRoom {
     return { game, clock, justEnded };
   }
 
+  // Der zweite Raum erhält eigene Sitze und Uhren. Bei einem Verbindungsabbruch
+  // wird immer derselbe Auftrag wiederholt, auch nach einem Neustart des Workers.
+  async startDailyPair(players, timeControl, gameSetup) {
+    const storage = this.state.storage;
+    let job = await storage.get('dailyPairJob');
+    if (!job) {
+      const roomId = randomBase64Url(16);
+      job = {
+        roomId, offerId:roomId, sourceRoomId:await storage.get('roomId'),
+        createdByUserId:await storage.get('createdByUserId'),
+        white:{userId:players.black.userId}, black:{userId:players.white.userId},
+        timeControl, gameSetup, ratedRequested:(await storage.get('ratedRequested')) !== false,
+        dailyPair:true, startMs:Date.now()
+      };
+    }
+    job.attempt = (job.attempt || 0) + 1;
+    await storage.put('dailyPairJob', job);
+    const retryMs = Math.min(3600000, 30000 * 2 ** Math.min(job.attempt - 1, 7));
+    await storage.setAlarm(Date.now() + retryMs);
+    try {
+      const stub = gameRoomStub(this.env, this.env.GAME_ROOM.idFromName(job.roomId));
+      const response = await stub.fetch(new Request('https://game-room.internal/rematch-init?room=' + job.roomId, {
+        method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(job)
+      }));
+      const result = await response.json();
+      if (response.ok && result.ok && result.started) return job.startMs;
+      console.error('Daily-Doppelpartie wartet auf zweiten Raum', result.code || response.status);
+    } catch (error) {
+      console.error('Daily-Doppelpartie wird erneut versucht', error.message);
+    }
+    return null;
+  }
+
   async autoStartDailyGameIfReady(startedByRole = 'automatic', allowTournamentLive = false) {
+    if (this.dailyStartPending) {
+      await this.dailyStartPending;
+      return this.autoStartDailyGameIfReady(startedByRole, allowTournamentLive);
+    }
+    this.dailyStartPending = this.startReadyGame(startedByRole, allowTournamentLive);
+    try { return await this.dailyStartPending; }
+    finally { this.dailyStartPending = null; }
+  }
+
+  async startReadyGame(startedByRole, allowTournamentLive) {
     const cancellation = await this.state.storage.get('cancelled');
     if (cancellation && cancellation.cancelled) return { started:false, reason:'cancelled' };
     const timeControl = cleanTimeControl((await this.state.storage.get('timeControl')) || null);
@@ -17993,8 +18049,17 @@ export class GameRoom {
       }
     }
 
-    const now = Date.now();
     const gameSetup = cleanGameSetup(storedGameSetup);
+    let now = Date.now();
+    if (timeControl.mode === 'daily' && !tournamentMeta) {
+      const pair = await this.state.storage.get(['dailyPair', 'dailyPairSource']);
+      if (pair.get('dailyPair')) {
+        now = await this.startDailyPair(players, timeControl, gameSetup);
+        if (!now) return {started:false, reason:'second_room_pending'};
+      } else if (pair.get('dailyPairSource')) {
+        now = pair.get('dailyPairSource').startMs;
+      }
+    }
     const ratingMeta = await this.ratingMetaForStart(timeControl, gameSetup);
     const game = {
       ...ratingMeta,
@@ -18023,6 +18088,7 @@ export class GameRoom {
     await this.state.storage.delete('drawOffer');
     await this.state.storage.delete('conditionalMoves');
     await this.scheduleClockAlarm(clock, now);
+    if (timeControl.mode === 'daily' && await this.state.storage.get('dailyPair')) await this.state.storage.delete('dailyPairJob');
     await this.syncGameIndexes();
 
     const openOffer = (await this.state.storage.get('openOffer')) === true;
@@ -18057,6 +18123,12 @@ export class GameRoom {
   }
 
   async alarm() {
+    if (await this.state.storage.get('dailyPairJob')) {
+      const result = await this.autoStartDailyGameIfReady();
+      if (result.started) await this.broadcastRoomState('game_started');
+      if (result.reason !== 'already_started') return;
+      await this.state.storage.delete('dailyPairJob');
+    }
     const schedule = await this.state.storage.get('tournamentScheduleMeta');
     if (schedule && schedule.tournamentId) {
       try {
@@ -18440,6 +18512,7 @@ export class GameRoom {
         const openOffer = data.openOffer === true || data.open_offer === true;
         const ratedRequested = !(data.ratedRequested === false || data.rated_requested === false || data.rated === false || data.rated === 0 || data.rated === '0');
         await this.state.storage.put('publicGame', publicGame);
+        if (data.dailyPair === true) await this.state.storage.put('dailyPair', true);
         await this.state.storage.put('openOffer', openOffer);
         await this.state.storage.put('openOfferStatus', openOffer ? 'open' : 'none');
         await this.state.storage.put('ratedRequested', ratedRequested);
@@ -18756,6 +18829,7 @@ export class GameRoom {
         return;
       }
 
+      if (await this.state.storage.get('dailyPairJob')) return;
       const gameSetup = cleanGameSetup(data.gameSetup || data.game_setup || data.startPosition || data.start_position || data);
       gameSetup.updatedByRole = role;
       await this.state.storage.put('gameSetup', gameSetup);
@@ -18805,6 +18879,11 @@ export class GameRoom {
         return;
       }
 
+      if (await this.state.storage.get('dailyPairJob')) return;
+      if (timeControl.mode !== 'daily' && await this.state.storage.get('dailyPair')) {
+        safeSend(ws, {type:'error', code:'DAILY_PAIR_ONLY', message:'Zwei Partien mit Farbwechsel sind nur bei Daily möglich.'});
+        return;
+      }
       timeControl.updatedByRole = role;
       await this.state.storage.put('timeControl', timeControl);
       await this.state.storage.delete('clock');
@@ -18829,6 +18908,11 @@ export class GameRoom {
         return;
       }
 
+      if (await this.state.storage.get('dailyPair')) {
+        const result = await this.autoStartDailyGameIfReady(role);
+        await this.broadcastRoomState(result.started ? 'game_started' : 'room_state');
+        return;
+      }
       let gameSetup = cleanGameSetup((await this.state.storage.get('gameSetup')) || null);
       const submittedGameSetupRaw = data.gameSetup || data.game_setup || data.startPosition || data.start_position || null;
       if (submittedGameSetupRaw) {
