@@ -5,7 +5,9 @@
   const field = select.closest('.archive-field');
   field.querySelector('span').textContent = 'Partie wählen';
   field.classList.add('legends-select');
-  document.querySelector('.reader-shell').prepend(field);
+  const shell = document.querySelector('.reader-shell');
+  const sidebar = shell.querySelector('.sidebar');
+  const tools = shell.querySelector('.board-tools');
   document.querySelector('.archive-toolbar').remove();
   document.querySelector('.reader-game-actions').remove();
   document.querySelector('#readerGamePanel .reader-panel-title').textContent = 'Legendäre Partien';
@@ -13,10 +15,22 @@
   notes.className = 'legends-notes';
   notes.setAttribute('aria-label','Partiekommentar');
   notes.innerHTML = '<div aria-live="polite"></div><footer></footer>';
-  statusEl.after(notes);
+  // Dieselben Bedienelemente behalten beim Wechsel der Ausrichtung ihren Zustand.
+  const wide = matchMedia('(min-width:981px)');
+  function placeControls(){
+    if(wide.matches){
+      sidebar.prepend(field, statusEl);
+      sidebar.append(notes);
+    } else {
+      shell.prepend(field);
+      tools.after(statusEl, notes);
+    }
+  }
+  placeControls();
+  wide.addEventListener('change',placeControls);
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = 'Reader/legenden.css?v=20261215-lp';
+  css.href = 'Reader/legenden.css?v=20261216-kommentar';
   document.head.append(css);
   const notify = data => {
     if(parent !== window) parent.postMessage(data,location.origin === 'null' ? '*' : location.origin);
@@ -69,6 +83,16 @@
     b.addEventListener('click',action);
     notes.lastChild.append(b);
   }
+  function followMove(){
+    const active = movesPreEl.querySelector('.mv.active');
+    if(!viewIndex) movesPreEl.scrollTop = 0;
+    if(!active || !movesPreEl.clientHeight) return;
+    const offset = active.getBoundingClientRect().top - movesPreEl.getBoundingClientRect().top;
+    if(offset < 0 || offset + active.offsetHeight > movesPreEl.clientHeight){
+      movesPreEl.scrollTop += offset - movesPreEl.clientHeight/2;
+    }
+  }
+  new ResizeObserver(followMove).observe(movesPreEl);
   function render(fen){
     if(position !== fen){
       position = fen;
@@ -80,10 +104,7 @@
     }
     const main = mainLine();
     const active = movesPreEl.querySelector('.mv.active');
-    if(active && movesPreEl.clientHeight){
-      const offset = active.getBoundingClientRect().top - movesPreEl.getBoundingClientRect().top;
-      if(offset < 0 || offset + active.offsetHeight > movesPreEl.clientHeight) movesPreEl.scrollTop += offset - movesPreEl.clientHeight/2;
-    } else if(!viewIndex) movesPreEl.scrollTop = 0;
+    followMove();
     if(main) for(const n of hints.keys()) movesPreEl.querySelector('[data-idx="'+(n-1)+'"]')?.classList.add('legends-hint');
     const key = [main,viewIndex,fen].join('|');
     if(key === lastNote) return;
@@ -142,7 +163,11 @@
     select.replaceChildren(...importedGames.map((g,i)=>new Option(g.headers.Short,String(i))));
     select.addEventListener('change',()=>choose(Number(select.value)));
     window.addEventListener('message',e=>{
-      if(e.source === parent && e.origin === location.origin && e.data?.type === 'legenden-open') choose(e.data.index);
+      if(e.source !== parent || e.origin !== location.origin) return;
+      if(e.data?.type === 'legenden-open') choose(e.data.index);
+      if(e.data?.type === 'legenden-height' && Number.isFinite(e.data.height)){
+        shell.style.setProperty('--legends-height',e.data.height+'px');
+      }
     });
     window.hammerschachReaderShowPanel('moves');
     choose(0);
