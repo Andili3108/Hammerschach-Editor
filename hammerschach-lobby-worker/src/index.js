@@ -1,6 +1,7 @@
 import {newsletter,prepareNewsletter} from './newsletter.js';
 import {resolveAutoChannel} from './tv-auto-channel.js';
 import { handleSeasonalApi } from './seasonal-design.js';
+import { handleWelcome } from './welcome.js';
 import { handleAktuell } from './gamer-aktuell.js';
 import { handleNoticeBoard } from './notice-board.js';
 import { handleHsc08 } from './hsc08.js';
@@ -19783,6 +19784,17 @@ export default {
       } catch(error) {
         console.error('Gamer-Newsletter',error.message);
         return json({ok:false,message:'Newsletter momentan nicht verfügbar.'},{status:503,headers:{'cache-control':'no-store'}});
+      }
+    }
+    if (url.pathname === '/api/welcome') {
+      try {
+        return await handleWelcome(request, env, {
+          json, ensureAdminSettingsTable,
+          session: req => lookupAuthSession(env, bearerTokenFromRequest(req)),
+          isAdmin: user => isAdminUser(user, env)
+        });
+      } catch {
+        return json({ok:false, message:'Willkommensfenster momentan nicht verfügbar.'}, {status:503});
       }
     }
     if (url.pathname === '/api/gamer-aktuell') {
