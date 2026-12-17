@@ -251,7 +251,7 @@ function legendGamesArticle(){
       <h2>Am Brett</h2>
       <div class="lp-actions"><a data-wm-jump data-return href="#lp-game-0">↑ Zum Bericht · Kasparov – Topalov</a>${jump('lp-overview','Übersicht')}</div>
       <div class="board-tool-surface">
-        <iframe title="Gamer-Reader · 15 legendäre Partien" loading="lazy" data-src="./Reader/index.html?collection=legenden&amp;v=20261215-lp"></iframe>
+        <iframe title="Gamer-Reader · 15 legendäre Partien" loading="lazy" data-src="./Reader/index.html?collection=legenden&amp;v=20261216-kommentar"></iframe>
       </div>
     </section>
   </article>`;
@@ -268,10 +268,40 @@ function bindLegendGames(article){
     frame.contentWindow.postMessage({type:'legenden-open',index:pending},location.origin === 'null' ? '*' : location.origin);
     pending = null;
   };
+  // Die Höhe des eingebetteten Readers entspricht seinem Inhalt. Nur die
+  // umgebende Seite kennt die sichtbare Höhe und die Skalierung des Gamers.
+  const header = document.getElementById('mobileNavTestHeader');
+  let lastHeight = 0;
+  function fitReader(){
+    if(frame.clientWidth < 981){
+      reader.style.removeProperty('scroll-margin-top');
+      return;
+    }
+    const scale = window.HammerschachScreenFit?.scale || 1;
+    const sticky = header && getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0;
+    const top = sticky + 14;
+    reader.style.scrollMarginTop = top+'px';
+    if(!ready) return;
+    let viewport = window.innerHeight;
+    if(parent !== window){
+      try { viewport = Math.min(viewport, parent.innerHeight); } catch (_) { /* externer Rahmen */ }
+    }
+    const heading = (frame.getBoundingClientRect().top - reader.getBoundingClientRect().top)/scale;
+    const height = Math.floor(viewport/scale - top - heading - 12);
+    if(height === lastHeight) return;
+    lastHeight = height;
+    frame.contentWindow.postMessage({type:'legenden-height',height},location.origin === 'null' ? '*' : location.origin);
+  }
+  const layout = new ResizeObserver(fitReader);
+  if(header) layout.observe(header);
+  layout.observe(reader.querySelector('.lp-actions'));
+  window.addEventListener('resize',fitReader);
+  window.addEventListener('hammerschach:screen-scale',fitReader);
+  fitReader();
   function receive(event){
     if(event.source !== frame.contentWindow || event.origin !== location.origin) return;
     const {type,index,height} = event.data || {};
-    if(type === 'legenden-ready'){ready = true;send();}
+    if(type === 'legenden-ready'){ready = true;lastHeight = 0;fitReader();send();}
     if(type === 'hammerschach-reader-height' && Number.isFinite(height) && height>0) setMeasuredToolHeight(frame,height);
     if(type === 'legenden-selected' && Number.isInteger(index) && names[index]){
       back.href = '#lp-game-'+index;
@@ -279,7 +309,12 @@ function bindLegendGames(article){
     }
   }
   window.addEventListener('message',receive);
-  article.addEventListener('lp-dispose',()=>window.removeEventListener('message',receive),{once:true});
+  article.addEventListener('lp-dispose',()=>{
+    layout.disconnect();
+    window.removeEventListener('message',receive);
+    window.removeEventListener('resize',fitReader);
+    window.removeEventListener('hammerschach:screen-scale',fitReader);
+  },{once:true});
   article.addEventListener('click',event=>{
     const button = event.target.closest('button[data-replay]');
     if(!button) return;

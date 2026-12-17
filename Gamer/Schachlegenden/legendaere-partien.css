@@ -25,3 +25,8 @@
 @media(min-width:730px){.lp-game .lp-pictures{float:right;display:block;width:29%;margin:.5em 0 1em 1.65em}.lp-game .lp-pictures figure{max-width:none;margin-bottom:1em}.lp-game .lp-pictures img{height:auto;max-height:250px}.lp-game .lp-actions{clear:both}}
 @media(max-width:820px){.lp-story .knowledge-hero{grid-template-columns:1fr}.lp-story .knowledge-hero .lp-pictures{width:min(100%,470px);margin:auto}}
 @media(max-width:560px){.lp-story .wm-timeline ol{grid-template-columns:1fr}.lp-game .lp-actions button{width:100%}.lp-reader iframe{height:980px}.lp-story .knowledge-story{padding:16px}}
+
+@media(min-width:1000px){
+  .lp-story .lp-reader{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;padding-top:0}
+  .lp-story .lp-reader .board-tool-surface{grid-column:1/-1;min-width:0}
+}
