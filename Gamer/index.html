@@ -67,6 +67,7 @@
 <script defer src="js/screen-fit.js?v=20261129-board-footer-1"></script>
 <link rel="stylesheet" href="css/tv-regie.css?v=20261201-1">
 <link rel="stylesheet" href="css/rating-rankings.css?v=20261202-rangkarten">
+  <link rel="stylesheet" href="css/welcome.css">
   <link rel="stylesheet" href="css/gamer-aktuell.css?v=20261207-iphone-chatzeile">
 <link rel="stylesheet" href="css/newsletter.css">
 </head>
@@ -108,6 +109,7 @@
               <div id="infoMenu" class="header-menu">
                 <button id="infoMenuBtn" class="button-flat header-menu-button header-icon-button" type="button" aria-label="Hilfe &amp; Infos" aria-haspopup="menu" aria-expanded="false" aria-controls="infoMenuPopup">❓</button>
                 <div id="infoMenuPopup" class="header-menu-popup" role="menu" aria-label="Hilfe &amp; Infos" hidden>
+                <button id="welcomeOpenBtn" class="header-menu-item" type="button" role="menuitem">👋 Willkommen beim Gamer</button>
                 <button id="firstStepsOpenBtn" class="header-menu-item" type="button" role="menuitem">🚀 Erste Schritte</button>
                 <button id="infoGuideOpenBtn" class="header-menu-item" type="button" role="menuitem">📖 Handbuch</button>
                 <button id="leitbildOpenBtn" class="header-menu-item" type="button" role="menuitem">🤝 Unser Leitbild</button>
@@ -273,6 +275,7 @@
             <div class="mobile-nav-accordion" data-mobile-nav-accordion-source="infoMenu">
               <button class="mobile-nav-test-item mobile-nav-accordion-toggle" type="button" aria-expanded="false" aria-controls="mobileNavHelpPanel"><span>❓</span><strong>Hilfe &amp; Infos</strong><i aria-hidden="true">▾</i></button>
               <div id="mobileNavHelpPanel" class="mobile-nav-accordion-panel" hidden>
+                <button class="mobile-nav-test-item mobile-nav-accordion-item" type="button" data-mobile-nav-target="welcomeOpenBtn"><span>👋</span><strong>Willkommen beim Gamer</strong></button>
                 <button class="mobile-nav-test-item mobile-nav-accordion-item" type="button" data-mobile-nav-target="firstStepsOpenBtn"><span>🚀</span><strong>Erste Schritte</strong></button>
                 <button class="mobile-nav-test-item mobile-nav-accordion-item" type="button" data-mobile-nav-target="infoGuideOpenBtn"><span>📖</span><strong>Handbuch</strong></button>
                 <button class="mobile-nav-test-item mobile-nav-accordion-item" type="button" data-mobile-nav-target="leitbildOpenBtn"><span>🤝</span><strong>Unser Leitbild</strong></button>
@@ -899,6 +902,7 @@
         <h3 id="firstStepsTitle">Erste Schritte im Gamer</h3>
         <div class="info-scroll" id="firstStepsScroll" tabindex="0">
           <h4>1. Erst einmal umsehen</h4>
+          <p>Über „Hilfe &amp; Infos → 👋 Willkommen beim Gamer“ kannst du die Begrüßung jederzeit wieder öffnen. Beim Schließen der automatischen Begrüßung merkt sich dein Browser die angezeigte Version.</p>
           <p>Ohne Anmeldung kannst du unter anderem die öffentlichen Schach-News, das Schwarze Brett, Schachwelt, Gamer-TV und die freien Trainingsinhalte öffnen. Auf kleinen Bildschirmen findest du die Navigation über die Menütaste ☰ ganz rechts.</p>
           <p>Unter <strong>Partien → Rangliste</strong> kannst du alle acht Ranglisten ansehen. Nach dem Login findest du sie unter <strong>Mitglieder → Rating-Rangliste</strong>. Dein Spielername erscheint in einer Rangliste, sobald du in dieser Kategorie fünf gewertete Partien gespielt hast.</p>
           <h4>2. Kostenlos anmelden</h4>
@@ -995,7 +999,7 @@
           <h5>📌 Schwarzes Brett – Turniere und Vereinsmeldungen</h5>
           <p>Auf der Besucher-Startseite und in der Lobby teilt sich das Schwarze Brett eine Karte mit dem <strong>Gamer-Ticker</strong>. Wähle <strong>„📌 Schwarzes Brett“</strong>, um regionale Turniereinladungen und Vereinsmeldungen zu sehen. Beim ersten Besuch ist der Ticker ausgewählt. Danach merkt sich dein Browser den zuletzt gewählten Reiter. Auch wenn du in der Lobby zum Chat und wieder zurück wechselst, findest du deine Auswahl wieder.</p>
           <p>Die zuletzt veröffentlichte Meldung steht oben. <strong>„NEU“</strong> kennzeichnet jede Meldung in den ersten sieben Tagen nach der Veröffentlichung. Die Zahl am Reiter zeigt, wie viele Meldungen gerade neu sind. Ein Klick auf einen Titel öffnet die vollständige Meldung. Je nach Beitrag findest du dort Bilder, Dateianhänge oder die Schaltflächen <strong>„Zur Ausschreibung“</strong> und <strong>„Zur Turnierseite“</strong>. Anhänge und externe Links öffnen sich in einem eigenen Tab. Mit <strong>„Schließen“</strong> kehrst du zur Liste zurück.</p>
-          <p>Im Dropdown <strong>„❓ Hilfe &amp; Infos“</strong> stehen die Punkte <strong>„🚀 Erste Schritte“</strong>, <strong>„📖 Handbuch“</strong>, <strong>„🤝 Unser Leitbild“</strong>, <strong>„📲 Gamer als WebApp“</strong> und <strong>„📰 Gamer-Newsletter“</strong>. Nach dem ersten erfolgreichen Login erscheint das Leitbild einmalig automatisch; die Bestätigung wird dem Account zugeordnet, damit der Hinweis nicht auf jedem Gerät erneut erscheint.</p>
+          <p>Im Dropdown <strong>„❓ Hilfe &amp; Infos“</strong> stehen die Punkte <strong>„👋 Willkommen beim Gamer“</strong>, <strong>„🚀 Erste Schritte“</strong>, <strong>„📖 Handbuch“</strong>, <strong>„🤝 Unser Leitbild“</strong>, <strong>„📲 Gamer als WebApp“</strong> und <strong>„📰 Gamer-Newsletter“</strong>. Nach dem ersten erfolgreichen Login erscheint das Leitbild einmalig automatisch; die Bestätigung wird dem Account zugeordnet, damit der Hinweis nicht auf jedem Gerät erneut erscheint.</p>
           <p><strong>Daily Chess ist ausschließlich für registrierte und eingeloggte Mitglieder verfügbar.</strong> Beide Spieler benötigen einen Account, damit ihre Spielerplätze auch nach mehreren Tagen und auf einem anderen Gerät sicher wiedererkannt werden.</p>
           <p>Nach einer neuen Registrierung muss die Mailadresse über den zugesandten Bestätigungslink bestätigt werden. Erst danach ist der Login möglich. Der Gamer zeigt die Empfängeradresse nach der Registrierung und nach einem wegen ausstehender Bestätigung abgewiesenen Login erneut an. Dort kann eine fehlerhafte Adresse korrigiert oder eine neue Bestätigungsmail angefordert werden.</p>
           <p>Nach dem Login kannst du über die Account-Schaltfläche deinen Benutzernamen, deine Mailadresse und dein Kennwort ändern. Zum Schutz ist jeweils das aktuelle Kennwort erforderlich. Eine neue Mailadresse wird erst übernommen, nachdem sie über den zugesandten Link bestätigt wurde; bis dahin bleibt die bisherige Adresse aktiv. Über <strong>„Kennwort vergessen?“</strong> kann ein zeitlich begrenzter Einmal-Link angefordert werden. Ein normaler Account kann außerdem gelöscht werden, sofern keine laufende Live- oder Daily-Partie mehr besteht. Eine noch nicht abgeschlossene Teilnahme an einem laufenden Turnier verhindert die Löschung ebenfalls, auch zwischen Runden und bei Freilosen. Ausnahmen gelten nach dem endgültigen Ausscheiden aus einem reinen K.-o.-Turnier oder nach Abschluss der eigenen Final- beziehungsweise Platzierungsspiele sowie bei pausierter Arena-Teilnahme ohne offene Partie. In Turnieren mit Gruppenphase bleibt die Sperre bis zum Turnierende bestehen. Offene, noch nicht angenommene Daily-Einladungen werden dabei zurückgezogen; beendete Partien bleiben als gemeinsame Partiedokumentation erhalten und werden auf der Seite des gelöschten Accounts anonymisiert. Der Administrator-Account kann weder umbenannt noch selbst gelöscht werden.</p>
@@ -1672,6 +1676,7 @@
         <div id="adminOverviewStatus" class="admin-overview-status" aria-live="polite"></div>
         <div class="admin-overview-actions">
           <button id="newsletterAdminOpen" class="button-flat" type="button">Gamer-Newsletter</button>
+          <button id="welcomeAdminOpen" class="button-flat" type="button">Willkommensfenster</button>
           <button id="aktuellAdminOpen" class="button-flat" type="button">Gamer-Aktuell</button>
           <button id="adminTickerOpenBtn" class="button-flat admin-ticker-open-btn" type="button">Lobby-Ticker verwalten</button>
           <button id="adminInfoCenterOpenBtn" class="button-flat admin-info-center-open-btn" type="button">Info-Center verwalten</button>
@@ -3107,6 +3112,7 @@
 </dialog>
 <script src="js/rating-rankings.js?v=20261202-rangkarten"></script>
 <script src="js/gamer-aktuell.js?v=20261207-hochkant-beide"></script>
+<script src="js/welcome.js"></script>
 <script src="js/admin-gamer-aktuell.js"></script>
 <script src="js/newsletter.js"></script>
 <script src="js/admin-newsletter.js"></script>
