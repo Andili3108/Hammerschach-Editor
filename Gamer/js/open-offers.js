@@ -70,10 +70,11 @@ function createOpenOfferCard(offer){
     name.type = 'button'; name.className = 'member-name-button';
     MemberHovercard.bind(name, {id:offer.creatorProfileId, username:creatorName, ratingType:offer.ratingType, variant:offer.variant});
   }
-  title.append(name, document.createTextNode(' bietet eine Partie an'));
+  const pair = String(offer.timeLabel || '').startsWith('2 Partien mit Farbwechsel');
+  title.append(name, document.createTextNode(pair ? ' bietet zwei Partien an' : ' bietet eine Partie an'));
   const status = document.createElement('div');
   status.className = 'open-offer-status';
-  status.textContent = 'Anbieter spielt ' + openOfferRoleLabel(offer.creatorRole) + ' · frei ist ' + openOfferRoleLabel(offer.opponentRole);
+  status.textContent = pair ? 'Du spielst einmal Weiß und einmal Schwarz.' : 'Anbieter spielt ' + openOfferRoleLabel(offer.creatorRole) + ' · frei ist ' + openOfferRoleLabel(offer.opponentRole);
   const meta = document.createElement('div');
   meta.className = 'open-offer-meta';
   const parts = [openOfferModeLabel(offer), offer.timeLabel || '', openOfferVariantLabel(offer), offer.rated === false ? 'Ungewertet' : 'Gewertet'];
@@ -89,7 +90,7 @@ function createOpenOfferCard(offer){
     actionBtn.textContent = 'Angebot zurückziehen';
     actionBtn.addEventListener('click', () => withdrawOpenOffer(offer, actionBtn));
   } else {
-    actionBtn.textContent = 'Partie annehmen';
+    actionBtn.textContent = pair ? 'Beide annehmen' : 'Partie annehmen';
     actionBtn.addEventListener('click', () => acceptOpenOffer(offer, actionBtn));
   }
   actions.appendChild(actionBtn);

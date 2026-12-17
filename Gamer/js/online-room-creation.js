@@ -1,5 +1,6 @@
 'use strict';
 
+let dailyPairRoomId = "";
 async function createNewOnlineRoom(opts){
   if(onlineRoomCreationPromise) return onlineRoomCreationPromise;
   onlineRoomCreationPromise = (async () => {
@@ -66,7 +67,9 @@ async function createNewOnlineRoom(opts){
     onlineRoomCancelled = false;
     newGame();
     const roomId = createRoomId();
-    onlinePreferredRoleForNextConnect = resolveInviteCreatorRole();
+    const pair = activeTimeCategory === 'daily' && document.getElementById('dailyPair').getAttribute('aria-pressed') === 'true';
+    dailyPairRoomId = pair ? roomId : '';
+    onlinePreferredRoleForNextConnect = pair ? 'w' : resolveInviteCreatorRole();
     // URL und Sitzungsmerker werden vor dem WebSocket-Aufbau gesetzt. Ein sofortiger
     // Browser-Reload kann dadurch denselben Raum wieder aufnehmen.
     updateInviteUrlInAddressBar(roomId);

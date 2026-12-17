@@ -65,6 +65,7 @@ function sendSeatClaim(){
       publicWatchId:onlinePublicWatchId || '',
       publicGame:true,
       openOffer:!!onlineDesiredOpenOfferForNewRoom,
+      dailyPair:onlineRoomId === dailyPairRoomId,
       ratedRequested:!!ratingPreference
     }));
     onlineSeatClaimSent = true;

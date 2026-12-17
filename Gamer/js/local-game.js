@@ -8,7 +8,20 @@
   if (!setup) return;
   const modal = newGameBackdrop.querySelector('.new-game-modal');
   let selectedTime = '0+0';
-  const tabs = [$('onlinePlayTab'), $('localPlayTab')];
+  const tabs = [$('onlinePlayTab'), $('dailyPlayTab'), $('localPlayTab')];
+  const savedTimes = {};
+  const tabKey = 'gamer.playTab';
+  function chooseCount(pair) {
+    $('inviteColorBox').classList.toggle('daily-pair', pair);
+    $('pairNote').hidden = !pair;
+    for (const button of [$('dailySingle'), $('dailyPair')]) {
+      const active = pair === (button.id === 'dailyPair');
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+    }
+  }
+  $('dailySingle').onclick = () => chooseCount(false);
+  $('dailyPair').onclick = () => chooseCount(true);
   let layout = 'desktop';
   let session = null;
   let room = null;
@@ -55,27 +68,43 @@
   }
   $('localNoClock').addEventListener('click', () => chooseTime('0+0'));
 
-  function selectTab(local) {
+  function selectTab(selected, remember = true) {
+    const local = selected === 2;
+    const daily = selected === 1;
     if (!local && !(onlineAuthToken && onlineAuthUser)) { showMembersOnlyNotice(); return; }
-    if (directInvitationSetupMember) local = false;
+    if (directInvitationSetupMember && local) return;
+    if (!local) {
+      const mode = daily ? 'daily' : 'live';
+      if (activeTimeCategory) savedTimes[activeTimeCategory === 'daily' ? 'daily' : 'live'] = [activeTimeKey, activeTimeLabel, activeTimeCategory];
+      if (!activeTimeCategory || daily !== (activeTimeCategory === 'daily')) {
+        applyTimeControlFromKey(...(savedTimes[mode] || (daily ? ['259200+0', '', 'daily'] : ['600+5', '', 'rapid'])));
+      }
+      setTimePickerMode(mode);
+      $('onlinePlayPanel').setAttribute('aria-labelledby', tabs[selected].id);
+      $('dailyCount').hidden = !daily;
+      if (!daily) chooseCount(false);
+    }
+    if (remember) try { localStorage.setItem(tabKey, String(selected)); } catch (_) {}
     modal.classList.toggle('local-setup-active', local);
     $('onlinePlayPanel').hidden = local;
     setup.hidden = !local;
     $('localGameStartBtn').hidden = !local;
     tabs.forEach((tab, index) => {
-      const active = (index === 1) === local;
+      const active = index === selected;
       tab.setAttribute('aria-selected', String(active));
       tab.tabIndex = active ? 0 : -1;
     });
     setNewGameDialogStatus('');
   }
   tabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => selectTab(index === 1));
+    tab.addEventListener('click', () => selectTab(index));
     tab.addEventListener('keydown', event => {
       if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
       event.preventDefault();
-      const next = event.key === 'Home' ? 0 : event.key === 'End' ? 1 : 1 - index;
-      selectTab(next === 1);
+      const count = tabs[2].hidden ? 2 : 3;
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? count - 1 :
+        (index + (event.key === 'ArrowRight' ? 1 : -1) + count) % count;
+      selectTab(next);
       tabs[next].focus();
     });
   });
@@ -201,7 +230,7 @@
     updateOnlineActionButtons();
     refreshHeaderStatusFromState();
     hammerschachScheduleHeightReport(true);
-    if (toSetup) { openNewGameDialog(); selectTab(true); }
+    if (toSetup) { openNewGameDialog(); selectTab(2); }
     else {
       const target = [returnFocus, $('mobileNavTestOpen')].find(element => element && !element.hidden && element.offsetParent !== null);
       if (target) target.focus({preventScroll: true});
@@ -469,8 +498,14 @@
     requestExit,
     prepareDialog(options = {}) {
       layout = detectedLayout();
-      $('playModeTabs').hidden = !!options.directInvitation;
-      selectTab(!(onlineAuthToken && onlineAuthUser));
+      tabs[2].hidden = !!options.directInvitation;
+      chooseCount(false);
+      let tab = activeTimeCategory === 'daily' ? 1 : 0;
+      try {
+        const saved = localStorage.getItem(tabKey);
+        if (['0','1','2'].includes(saved) && !(options.directInvitation && saved === '2')) tab = Number(saved);
+      } catch (_) {}
+      selectTab(onlineAuthToken && onlineAuthUser ? tab : 2, false);
     }
   };
 })();

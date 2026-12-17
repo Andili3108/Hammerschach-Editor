@@ -317,6 +317,7 @@ function buildInvitationText(member){
   const timeControl = onlineRoomTimeControl || currentTimeControlPayload();
   const setup = onlineRoomGameSetup || currentGameSetupPayload();
   const details = [];
+  if(onlineRoomId && onlineRoomId === dailyPairRoomId) details.push('Zwei Daily-Partien mit Farbwechsel');
   if(setup) details.push('Spielmodus: ' + (setup.variant === GAME_VARIANT_FREESTYLE ? ('Freestyle · Stellung #' + setup.positionId) : 'Klassisch'));
   if(timeControl && timeControl.label) details.push('Bedenkzeit: ' + timeControl.label);
   details.push('Wertung: ' + (effectiveRatedPreference() ? 'Gewertet' : 'Ungewertet'));
