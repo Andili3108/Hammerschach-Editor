@@ -1,9 +1,16 @@
 'use strict';
 
 (() => {
+  const filmTitle = 'Hammerschach Gamer Vorstellung';
   const defaults = {
     title:'Herzlich willkommen beim Hammerschach-Gamer!',
-    body:`Schön, dass du den Weg zu uns gefunden hast!
+    body:`Schön, dass du da bist! In zehn Minuten zeigen wir dir, wo du spielen, trainieren und deine Partien analysieren kannst.
+Viel Spaß beim Entdecken wünscht dir Familie Lipske.`,
+    button:'Überspringen'
+  };
+
+  // Auch beim Speichern der Anzeigeoptionen wurden bisher die Standardtexte mitgespeichert.
+  const previousBody = `Schön, dass du den Weg zu uns gefunden hast!
 
 Wir haben uns in unserer Freizeit mal ein klein wenig mit der künstlichen Intelligenz unterhalten … und irgendwie ist dabei eine komplette Schachplattform entstanden. 🤣
 
@@ -22,12 +29,16 @@ Vieles kannst du bereits ohne Anmeldung ausprobieren. Schau dich einfach in alle
 Bei uns steht die Freude am Schach im Mittelpunkt – unabhängig von deiner Spielstärke.
 
 Viel Spaß beim Entdecken wünscht dir
-Familie Lipske`,
-    button:'😊 Gamer entdecken'
-  };
+Familie Lipske`;
   const key = 'hammerschach.welcome.seen';
   const $ = id => document.getElementById(id);
-  const api = async options => ({...defaults,...(await authApi('/api/welcome',options)).config});
+  async function api(options){
+    const {config} = await authApi('/api/welcome',options);
+    const result = {...defaults,...config};
+    if(result.body.replace(/\r\n/g,'\n')===previousBody) result.body = defaults.body;
+    if(result.button==='😊 Gamer entdecken') result.button = defaults.button;
+    return result;
+  }
   const adminUser = () => onlineAuthToken && onlineAuthUser?.isAdmin && onlineAuthUser.username?.toLowerCase()==='andili';
   function dialog(name,html){
     const node = document.createElement('dialog');
@@ -40,15 +51,47 @@ Familie Lipske`,
     return node;
   }
   const popup = dialog('welcomeCard',`
-    <header><span aria-hidden="true">♞</span><h2 id="welcomeCardTitle"></h2>
+    <header><img src="Gamer-Logo.png" width="56" height="56" alt=""><h2 id="welcomeCardTitle"></h2>
       <button type="button" class="button-flat" data-close aria-label="Schließen">×</button></header>
-    <div class="welcome-copy" tabindex="0" autofocus></div>
+    <div class="welcome-content" tabindex="0" autofocus>
+      <div class="welcome-copy"></div>
+      <div class="welcome-film">
+        <button type="button" class="welcome-poster" aria-label="YouTube-Video laden – Hammerschach Gamer Vorstellung, 10 Minuten" aria-describedby="welcomePrivacy">
+          <img src="assets/gamer-vorstellung.jpg" width="960" height="540" alt="">
+          <span class="welcome-duration" aria-hidden="true">10:00</span>
+          <span class="welcome-load">YouTube-Video laden</span>
+        </button>
+      </div>
+      <small id="welcomePrivacy">Erst beim Laden erhält YouTube deine IP-Adresse.</small>
+      <small class="welcome-fallback" hidden><a href="https://www.youtube.com/watch?v=m7NgQBtoynA" target="_blank" rel="noopener noreferrer">Film direkt auf YouTube öffnen ↗</a></small>
+    </div>
     <footer><small>Kostenlos. Werbefrei. Einfach Schach erleben.</small><button type="button"></button></footer>`);
+  const content = popup.querySelector('.welcome-content');
   const copy = popup.querySelector('.welcome-copy');
+  const film = popup.querySelector('.welcome-film');
+  const poster = popup.querySelector('.welcome-poster');
+  const privacy = $('welcomePrivacy');
+  const fallback = popup.querySelector('.welcome-fallback');
+  poster.onclick = () => {
+    const player = document.createElement('iframe');
+    player.title = filmTitle;
+    player.referrerPolicy = 'strict-origin-when-cross-origin';
+    player.allow = 'encrypted-media; picture-in-picture; fullscreen';
+    player.allowFullscreen = true;
+    player.src = 'https://www.youtube-nocookie.com/embed/m7NgQBtoynA?si=Q4Dc-JpAKGKgyyxb&playsinline=1';
+    film.replaceChildren(player);
+    privacy.hidden = true;
+    fallback.hidden = false;
+    player.focus({preventScroll:true});
+    film.scrollIntoView({block:'nearest'});
+  };
   const enter = popup.querySelector('footer button');
   enter.onclick = () => popup.close();
   let automaticVersion = 0;
   popup.onclose = () => {
+    film.replaceChildren(poster);
+    privacy.hidden = false;
+    fallback.hidden = true;
     if(automaticVersion){
       try { localStorage.setItem(key,String(automaticVersion)); } catch {}
       automaticVersion = 0;
@@ -60,7 +103,7 @@ Familie Lipske`,
     $('welcomeCardTitle').textContent = config.title;
     enter.textContent = config.button;
     copy.replaceChildren();
-    for(const block of config.body.split(/\n\s*\n/)){
+    for(const block of config.body.split(/\n\s*\n/).filter(Boolean)){
       const p = document.createElement('p');
       for(const line of block.split('\n')){
         const row = document.createElement('span');
@@ -80,7 +123,7 @@ Familie Lipske`,
       copy.append(p);
     }
     popup.showModal();
-    copy.scrollTop = 0;
+    content.scrollTop = 0;
   }
   let manual = false;
   // Eine bereits begonnene Aktion hat Vorrang vor der automatischen Begrüßung.
@@ -91,6 +134,12 @@ Familie Lipske`,
     manual = true;
     closeInfoMenu();
     try { show(await api()); } catch { show(defaults); }
+  };
+
+  $('gamerIntroOpenBtn').onclick = () => {
+    manual = true;
+    closeInfoMenu();
+    show({title:filmTitle,body:'',button:'Schließen'});
   };
 
   function visitor(){
