@@ -22,6 +22,8 @@ const tvRegieSlot = document.getElementById('tvRegieSlot');
 const tvAutoChannel = document.getElementById('tvAutoChannel');
 const tvAutoFilter = document.getElementById('tvAutoFilter');
 const tvAutoSort = document.getElementById('tvAutoSort');
+const tvPlaylistStartDate = document.getElementById('tvPlaylistStartDate');
+let tvPlaylistStartPending = false;
 let tvRegieSaving = false;
 const HAMMERSCHACH_TV_SLOT_IDS = ['tv1','tv2','tv3'];
 const HAMMERSCHACH_TV_SELECTED_SLOT_KEY = 'hammerschachTvSelectedSlot';
@@ -159,7 +161,8 @@ function captureTvAdminForm(){
     channelName:tvChannelNameInput ? tvChannelNameInput.value : '',
     channelId:tvChannelIdInput ? tvChannelIdInput.value : '',
     manualVideoId:tvVideoInput ? tvVideoInput.value : '',
-    playlistId:tvPlaylistInput ? tvPlaylistInput.value : ''
+    playlistId:tvPlaylistInput ? tvPlaylistInput.value : '',
+    playlistStartDate:tvPlaylistStartDate.value
   };
 }
 
@@ -178,6 +181,7 @@ function populateTvAdminForm(tv){
   if(tvChannelIdInput) tvChannelIdInput.value = slot.channelId || '';
   if(tvVideoInput) tvVideoInput.value = slot.manualVideoId || '';
   if(tvPlaylistInput) tvPlaylistInput.value = slot.playlistId || '';
+  tvPlaylistStartDate.value = slot.playlistStartDate || '';
   if(tvDescriptionInput) tvDescriptionInput.value = slot.description || '';
   if(typeof TvLiveBoards !== 'undefined') TvLiveBoards.populate(slot);
   tvModeFields();
@@ -197,6 +201,10 @@ function selectTvAdminSlot(slotId){
   if(!HAMMERSCHACH_TV_SLOT_IDS.includes(normalized)) return;
   if(!hammerschachTvSupportsSlots && normalized !== 'tv1') return;
   if(tvRegieSaving) return;
+  if(tvModeSelect.value === 'playlist' && !tvPlaylistStartDate.reportValidity()){
+    tvRegieSlot.value = hammerschachTvAdminSlotId;
+    return;
+  }
   if(hammerschachTvAdminDirty && !window.confirm('Ungespeicherte Änderungen sind vorhanden. Sender wechseln und die Änderungen bis zum Speichern behalten?')) {tvRegieSlot.value=hammerschachTvAdminSlotId;return;}
   captureTvAdminForm();
   hammerschachTvAdminSlotId = normalized;
@@ -237,8 +245,7 @@ function tvPlaylistItems(stream){
       };
     })
     .filter(Boolean)
-    .sort((a,b)=>a.position-b.position)
-    .slice(0,stream && stream.kind === 'collection' ? undefined : 50);
+    .sort((a,b)=>a.position-b.position);
 }
 
 function tvPlaylistSelectionForStream(slotId,stream){
@@ -304,9 +311,21 @@ function ensureHammerschachYoutubePlayerApi(){
   return hammerschachTvYoutubeApiPromise;
 }
 
-function tvStreamPlayerKey(stream){
+function tvPlaylistDayOffset(startDate,now = new Date()){
+  if(!startDate) return 0;
+  // Beide Kalendertage als UTC-Datum vergleichen, auch bei 23 oder 25 Stunden pro Tag.
+  const parts = new Intl.DateTimeFormat('de-DE',{
+    timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit'
+  }).formatToParts(now);
+  const part = type=>Number(parts.find(item=>item.type===type).value);
+  const today = Date.UTC(part('year'),part('month')-1,part('day'));
+  const start = Date.parse(startDate + 'T00:00:00Z');
+  return Number.isFinite(start) ? Math.max(0,(today-start)/86400000) : 0;
+}
+
+function tvStreamPlayerKey(stream,startDate){
   if(stream && stream.kind === 'collection') return `collection:${stream.playlistId}`;
-  if(stream && stream.kind === 'playlist' && stream.playlistId) return `playlist:${stream.playlistId}`;
+  if(stream && stream.kind === 'playlist' && stream.playlistId) return `playlist:${stream.playlistId}` + (startDate ? ':'+startDate : '');
   if(stream && stream.kind === 'video' && stream.videoId) return `video:${stream.videoId}`;
   return '';
 }
@@ -316,13 +335,16 @@ function syncTvPlaylistFromYoutubePlayer(){
   const data = tvSlotById(hammerschachTvSelectedSlotId) || tvSlotById('tv1');
   const stream = data && data.enabled === true ? data.stream : null;
   if(!data || !stream || stream.kind !== 'playlist' || !stream.playlistId) return;
-  if(tvPlayerFrame && tvPlayerFrame.dataset.streamKey !== tvStreamPlayerKey(stream)) return;
+  if(tvPlayerFrame && tvPlayerFrame.dataset.streamKey !== tvStreamPlayerKey(stream,data.playlistStartDate)) return;
   let ids = [];
   let currentIndex = -1;
   try{
     if(typeof hammerschachTvYoutubePlayer.getPlaylistId === 'function'){
       const loadedPlaylistId = String(hammerschachTvYoutubePlayer.getPlaylistId() || '');
       if(loadedPlaylistId !== String(stream.playlistId)) return;
+    }
+    if(tvPlaylistStartPending && [0,1,2,3].includes(hammerschachTvYoutubePlayer.getPlayerState?.())){
+      tvPlaylistStartPending = false; // Bereits gestartet, auch direkt im YouTube-Player.
     }
     ids = hammerschachTvYoutubePlayer.getPlaylist();
     currentIndex = Number(hammerschachTvYoutubePlayer.getPlaylistIndex());
@@ -342,10 +364,17 @@ function syncTvPlaylistFromYoutubePlayer(){
       if(!/^[A-Za-z0-9_-]{11}$/.test(item.videoId) || seen.has(item.videoId)) return false;
       seen.add(item.videoId);
       return true;
-    })
-    .slice(0,50);
+    });
   if(!items.length) return;
   hammerschachTvPlayerPlaylistItems[stream.playlistId] = items;
+  // Erst die gelieferte Liste begrenzt den Tagesindex. Vor dem Cue zurücksetzen,
+  // damit spätere Player-Ereignisse und Hintergrundabfragen die Auswahl belassen.
+  if(tvPlaylistStartPending){
+    tvPlaylistStartPending = false;
+    const day = tvPlaylistDayOffset(data.playlistStartDate);
+    const target = items[Math.min(day,items.length-1)].position;
+    if(target !== currentIndex && cueHammerschachTvStream(stream,target)) currentIndex = target;
+  }
   const current = items.find(item=>item.position===currentIndex);
   if(current){
     hammerschachTvPlaylistSelections[data.slotId] = {
@@ -429,14 +458,14 @@ function attachHammerschachYoutubePlayer(){
   });
 }
 
-function cueHammerschachTvStream(stream){
+function cueHammerschachTvStream(stream,index = 0){
   if(!hammerschachTvYoutubePlayerReady || !hammerschachTvYoutubePlayer || !stream) return false;
   try{
     if(stream.kind === 'playlist' && stream.playlistId){
       hammerschachTvYoutubePlayer.cuePlaylist({
         listType:'playlist',
         list:stream.playlistId,
-        index:0,
+        index,
         startSeconds:0
       });
       setTimeout(syncTvPlaylistFromYoutubePlayer,300);
@@ -565,6 +594,7 @@ function openTvPlaylistPopup(){
 
 function selectTvPlaylistVideo(data,stream,item){
   if(!data || !stream || !item) return;
+  tvPlaylistStartPending = false;
   hammerschachTvPlaylistSelections[data.slotId] = {
     playlistId:String(stream.playlistId || ''),
     videoId:item.videoId,
@@ -602,9 +632,10 @@ function renderSelectedTvSlot(){
   const stream = data.enabled === true ? data.stream : null;
   const selectedPlaylistItem = tvPlaylistSelectionForStream(data.slotId,stream);
   const playerSource = tvPlayerSource(stream);
-  const playerKey = tvStreamPlayerKey(stream);
+  const playerKey = tvStreamPlayerKey(stream,data.playlistStartDate);
   if(playerSource && tvPlayerFrame && tvToolActive){
     if(tvPlayerFrame.dataset.streamKey !== playerKey){
+      tvPlaylistStartPending = stream.kind === 'playlist' && !!data.playlistStartDate;
       tvPlayerFrame.dataset.streamSrc = playerSource;
       if(hammerschachTvYoutubePlayerReady && hammerschachTvYoutubePlayer){
         if(cueHammerschachTvStream(stream)){
@@ -780,12 +811,14 @@ function tvAdminPayloadSlot(slotId){
     channelName:draft.channelName || '',
     channelId:draft.channelId || '',
     videoUrl:draft.manualVideoId || draft.videoUrl || '',
-    playlistUrl:draft.playlistId || draft.playlistUrl || ''
+    playlistUrl:draft.playlistId || draft.playlistUrl || '',
+    playlistStartDate:draft.playlistStartDate || ''
   };
 }
 
 async function saveHammerschachTv(){
   if(!onlineAuthUser || onlineAuthUser.isAdmin !== true || !tvSaveBtn) return;
+  if(tvModeSelect.value === 'playlist' && !tvPlaylistStartDate.reportValidity()) return;
   captureTvAdminForm();
   setTvRegieSaving(true);
   if(tvForceRefreshBtn) tvForceRefreshBtn.disabled = true;
@@ -854,7 +887,7 @@ document.addEventListener('keydown',event=>{
   if(event.key === 'Escape' && tvPlaylistBackdrop && !tvPlaylistBackdrop.hidden) closeTvPlaylistPopup();
 });
 if(tvModeSelect) tvModeSelect.addEventListener('change',()=>{hammerschachTvAdminDirty=true;captureTvAdminForm();tvModeFields();renderTvAdminSlotTabs();});
-[tvAutoChannel,tvAutoFilter,tvAutoSort,tvEnabledInput,tvTitleInput,tvEventInput,tvChannelNameInput,tvChannelIdInput,tvVideoInput,tvPlaylistInput,tvDescriptionInput].forEach(input=>{
+[tvAutoChannel,tvAutoFilter,tvAutoSort,tvEnabledInput,tvTitleInput,tvEventInput,tvChannelNameInput,tvChannelIdInput,tvVideoInput,tvPlaylistInput,tvPlaylistStartDate,tvDescriptionInput].forEach(input=>{
   if(input) input.addEventListener('input',()=>{hammerschachTvAdminDirty=true;captureTvAdminForm();tvModeFields();renderTvAdminSlotTabs();});
 });
 if(tvSaveBtn) tvSaveBtn.addEventListener('click',saveHammerschachTv);
