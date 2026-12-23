@@ -9291,6 +9291,12 @@ function normalizeTvLiveBoardEvents(value) {
   });
 }
 
+function validTvPlaylistDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000')) return false;
+  const date = new Date(value + 'T00:00:00Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
 function normalizeTvConfig(value, slotNumber = 1) {
   const source = value && typeof value === 'object' ? value : {};
   const number = tvSlotNumber(source.slotId, slotNumber);
@@ -9315,6 +9321,7 @@ function normalizeTvConfig(value, slotNumber = 1) {
     channelId:cleanYoutubeChannelReference(source.channelId) || cleanYoutubeChannelReference(source.channelHandle),
     manualVideoId:cleanYoutubeVideoId(source.manualVideoId || source.videoUrl),
     playlistId:cleanYoutubePlaylistId(source.playlistId || source.playlistUrl),
+    ...(validTvPlaylistDate(source.playlistStartDate) ? {playlistStartDate:source.playlistStartDate} : {}),
     updatedAt:source.updatedAt || null
   };
 }
@@ -9391,6 +9398,9 @@ function validateTvConfigInput(rawInput, config) {
   if (config.mode === 'playlist' && (input.playlistId || input.playlistUrl) && !config.playlistId) {
     return {ok:false, status:400, code:'INVALID_YOUTUBE_PLAYLIST', message:`${config.slotId.toUpperCase()}: Die YouTube-Playlist-ID beziehungsweise Playlist-Adresse ist ungültig.`};
   }
+  if (input.playlistStartDate != null && input.playlistStartDate !== '' && !config.playlistStartDate) {
+    return {ok:false, status:400, code:'INVALID_TV_PLAYLIST_DATE', message:`${config.slotId.toUpperCase()}: Bitte ein gültiges Datum für das erste Playlist-Video wählen oder das Feld leeren.`};
+  }
   return {ok:true};
 }
 
@@ -9413,7 +9423,14 @@ async function saveTvConfig(env, input, adminUser) {
     const raw = hasSlotSet
       ? (rawSlots.find(item => tvSlotNumber(item && item.slotId, 0) === index + 1) || rawSlots[index] || {})
       : (index === 0 ? input : rawSlots[index]);
-    const validation = validateTvConfigInput(raw, config.slots[index]);
+    // Ältere Regie-Versionen senden kein Datumsfeld. Nur ein explizit leeres
+    // Feld hebt die Vorauswahl für dieselbe Playlist auf.
+    const previous = current.slots[index];
+    const slot = config.slots[index];
+    if (raw.playlistStartDate === undefined && previous.playlistStartDate && previous.playlistId === slot.playlistId) {
+      slot.playlistStartDate = previous.playlistStartDate;
+    }
+    const validation = validateTvConfigInput(raw, slot);
     if (!validation.ok) return validation;
   }
   const nowIso = await writeAdminSetting(
@@ -9679,6 +9696,7 @@ function tvDto(config, resolved, admin = true) {
     channelId:config.channelId,
     manualVideoId:config.manualVideoId,
     playlistId:config.playlistId,
+    ...(config.playlistStartDate ? {playlistStartDate:config.playlistStartDate} : {}),
     updatedAt:config.updatedAt,
     stream:resolved && resolved.stream || null,
     checkedAt:resolved && resolved.checkedAt || null,
