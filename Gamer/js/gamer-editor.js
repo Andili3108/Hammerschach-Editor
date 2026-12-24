@@ -150,7 +150,7 @@ const GamerEditor = (() => {
     choices.hidden = true;
     const fields = Array.from(host.querySelectorAll('[data-ge-field]'));
     const field = key => fields.find(el => el.dataset.geField === key);
-    const area = field('body');
+    const imageFields = [field('summary'),field('body')];
     let active = fields[0], openMenu = null, menuRange = null;
     const ranges = new Map();
     const bodyOnly = [];
@@ -166,7 +166,7 @@ const GamerEditor = (() => {
     let selected = null, moving = null, replacing = null;
     const files = options.files;
     const fileFor = img => files().find(f => keyOf(f) === img?.dataset.key);
-    const images = () => Array.from(area.querySelectorAll('img'));
+    const images = () => imageFields.flatMap(el => Array.from(el.querySelectorAll('img')));
     function closeMenu(){
       if(openMenu) openMenu.setAttribute('aria-expanded','false');
       openMenu = null;
@@ -177,12 +177,12 @@ const GamerEditor = (() => {
     function activate(el){
       if(active !== el){
         closeMenu();
-        selectImage(null);
+        if(!moving || !imageFields.includes(el)) selectImage(null);
       }
       active = el;
       fields.forEach(f => f.classList.toggle('ge-active',f === el));
       targetLabel.textContent = el.getAttribute('aria-label');
-      bodyOnly.forEach(button => button.disabled = el !== area);
+      bodyOnly.forEach(button => button.disabled = el !== field('body'));
       multiline.forEach(button => button.disabled = el === field('title'));
     }
     function current(el){
@@ -250,7 +250,7 @@ const GamerEditor = (() => {
     }
     function change(){
       images().forEach(img => { if(!fileFor(img)) img.remove(); });
-      if(selected && !area.contains(selected)) selectImage(null);
+      if(selected && !images().includes(selected)) selectImage(null);
       remember();
       // Undo/redo may also affect the previously active editing host.
       fields.forEach(sync);
@@ -354,7 +354,7 @@ const GamerEditor = (() => {
     };
     const addImage = button('＋ Bild','Bild einfügen',() => { replacing = null; picker.click(); });
     addImage.className = 'ge-add';
-    bodyOnly.push(addImage);
+    multiline.push(addImage);
     button('↶','Rückgängig',() => command('undo'));
     button('↷','Wiederholen',() => command('redo'));
     button('Tx','Formatierung entfernen',() => { command('unlink'); command('removeFormat'); });
@@ -394,12 +394,13 @@ const GamerEditor = (() => {
     }
     function insert(file, oldFile){
       closeMenu();
-      activate(area);
+      const target = imageFields.includes(active) ? active : field('body');
+      activate(target);
       const previous = images().find(img => fileFor(img) === (oldFile || file));
       const img = picture(file,previous ? {width:Number(previous.dataset.width),align:previous.dataset.align} : {});
       if(oldFile && previous) previous.replaceWith(img);
       else {
-        restore(area);
+        restore(target);
         const pos = getSelection().getRangeAt(0);
         pos.collapse(false);
         previous?.remove();
@@ -443,7 +444,7 @@ const GamerEditor = (() => {
         remember();
         const image = Array.from(e.clipboardData.files).find(file => file.type.startsWith('image/'));
         if(image){
-          if(el !== area){ hint.textContent = 'Bilder bitte in die Nachricht einfügen.'; return; }
+          if(!imageFields.includes(el)){ hint.textContent = 'Bilder bitte in Kurztext oder Nachricht einfügen.'; return; }
           const suffix = {'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[image.type];
           const file = suffix && !/\.(?:png|jpe?g|webp)$/i.test(image.name)
             ? new File([image],'Screenshot.' + suffix,{type:image.type}) : image;
@@ -455,21 +456,23 @@ const GamerEditor = (() => {
       });
     }
     activate(active);
-    area.addEventListener('click',e => {
-      remember();
-      if(e.target.localName === 'img') selectImage(e.target);
-      else if(moving) insert(fileFor(moving));
-      else selectImage(null);
-    });
-    area.addEventListener('keydown',e => {
-      if(e.key === 'Escape') return;
-      if(selected && ['Backspace','Delete'].includes(e.key)){
-        e.preventDefault();
-        options.remove(fileFor(selected));
-        return;
-      }
-      if(!['Shift','Control','Meta','Alt'].includes(e.key) && selected) selectImage(null);
-    });
+    for(const area of imageFields){
+      area.addEventListener('click',e => {
+        remember();
+        if(e.target.localName === 'img') selectImage(e.target);
+        else if(moving) insert(fileFor(moving));
+        else selectImage(null);
+      });
+      area.addEventListener('keydown',e => {
+        if(e.key === 'Escape') return;
+        if(selected && ['Backspace','Delete'].includes(e.key)){
+          e.preventDefault();
+          options.remove(fileFor(selected));
+          return;
+        }
+        if(!['Shift','Control','Meta','Alt'].includes(e.key) && selected) selectImage(null);
+      });
+    }
     return {
       insert, fullscreen,
       refresh(file){
@@ -508,6 +511,7 @@ const GamerEditor = (() => {
       message(text){ hint.textContent = text; },
       data(key = 'body'){
         const el = field(key);
+        if(key === 'summary' && !el.innerText.trim() && !el.querySelectorAll('img').length) return [];
         const nodes = read(el);
         return el.style.textAlign ? [{tag:'div',align:el.style.textAlign,children:nodes}] : nodes;
       }

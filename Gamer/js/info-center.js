@@ -113,7 +113,8 @@ function renderInfoCenterList(){
     const summary = document.createElement('span');
     summary.className = 'info-center-list-summary';
     summary.textContent = item.summary || '';
-    button.append(head, title, summary);
+    button.append(head, title);
+    if(item.summary) button.append(summary);
     if(item.unread){
       const badge = document.createElement('span');
       badge.className = 'info-center-list-new';
@@ -188,11 +189,13 @@ function renderInfoCenterDetail(item){
   else title.textContent = item.title || 'Mitteilung';
   const summary = document.createElement('div');
   summary.className = 'info-center-detail-summary';
-  if(item.richSummary?.length) GamerEditor.render(summary,item.richSummary,[]);
-  else summary.textContent = item.summary || '';
+
   const body = document.createElement('div');
   body.className = 'info-center-detail-body';
   const allFiles = Array.isArray(item.attachments) ? item.attachments : [];
+  const summaryImages = item.richSummary?.length
+    ? GamerEditor.render(summary,item.richSummary,allFiles,loadInfoCenterImage) : new Set();
+  if(!item.richSummary?.length) summary.textContent = item.summary || '';
   const embedded = Array.isArray(item.richBody) && item.richBody.length
     ? GamerEditor.render(body,item.richBody,allFiles,loadInfoCenterImage) : null;
   if(!embedded) String(item.body || '').split(/\n{2,}/).forEach(block => {
@@ -201,9 +204,11 @@ function renderInfoCenterDetail(item){
     paragraph.textContent = block.trim();
     body.appendChild(paragraph);
   });
-  infoCenterDetail.append(meta, title, summary, body);
+  infoCenterDetail.append(meta, title);
+  if(summary.textContent.trim() || summaryImages.size) infoCenterDetail.append(summary);
+  infoCenterDetail.append(body);
 
-  const attachments = allFiles.filter(file => !embedded?.has(file.id || file.localId));
+  const attachments = allFiles.filter(file => !summaryImages.has(file.id || file.localId) && !embedded?.has(file.id || file.localId));
   if(attachments.length){
     const filesTitle = document.createElement('h5');
     filesTitle.textContent = 'Dateien';

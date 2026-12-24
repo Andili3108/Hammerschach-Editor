@@ -302,7 +302,9 @@ function renderAdminInfoCenterItems(){
     const preview = document.createElement('button'); preview.type = 'button'; preview.className = 'button-flat'; preview.textContent = 'Ansehen'; preview.addEventListener('click', () => previewAdminInfoCenterItem(item));
     const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'button-flat'; remove.textContent = 'Löschen'; remove.addEventListener('click', () => deleteAdminInfoCenterItem(item));
     actions.append(edit, preview, remove);
-    card.append(title, summary, meta, actions);
+    card.append(title);
+    if(item.summary) card.append(summary);
+    card.append(meta, actions);
     adminInfoCenterList.appendChild(card);
   });
 }
@@ -345,8 +347,8 @@ function adminInfoCenterFormPreviewItem(){
     id:'preview', category, categoryLabel:labels[category] || 'Mitteilung', icon:icons[category] || 'ℹ️',
     title:String(adminInfoCenterItemTitle && adminInfoCenterItemTitle.value || '').trim() || 'Überschrift der Mitteilung',
     richTitle:adminInfoCenterItemTitle.value.trim() ? adminInfoEditor.data('title') : null,
-    richSummary:adminInfoCenterSummary.value.trim() ? adminInfoEditor.data('summary') : null,
-    summary:String(adminInfoCenterSummary && adminInfoCenterSummary.value || '').trim() || 'Der Kurztext erscheint hier.',
+    richSummary:adminInfoEditor.data('summary'),
+    summary:String(adminInfoCenterSummary && adminInfoCenterSummary.value || '').trim(),
     body:String(adminInfoCenterBody && adminInfoCenterBody.value || '').trim() || 'Der Nachrichtentext erscheint hier.',
     publishedAt:new Date().toISOString(), linkUrl:String(adminInfoCenterLinkUrl && adminInfoCenterLinkUrl.value || '').trim(),
     actionLabel:String(adminInfoCenterActionLabel && adminInfoCenterActionLabel.value || '').trim(), richBody:adminInfoCenterBody.value.trim() ? adminInfoEditor.data() : null, attachments:adminInfoCenterAllFiles()
@@ -365,9 +367,9 @@ async function saveAdminInfoCenter(event){
   if(adminInfoCenterBusy || adminInfoReading || !isCurrentUserAdmin()) return;
   for(const [key,label,max] of [['title','Überschrift',120],['summary','Kurztext',280],['body','Nachricht',12000]]){
     const value = adminInfoFields[key].value;
-    if(value.trim().length < 3 || value.length > max){
+    if((key !== 'summary' && value.trim().length < 3) || value.length > max){
       adminInfoEditor.focus(key);
-      setAdminInfoCenterStatus(label + ' muss 3 bis ' + max.toLocaleString('de-DE') + ' Zeichen enthalten.', 'error');
+      setAdminInfoCenterStatus(key === 'summary' ? 'Der Kurztext darf höchstens 280 Zeichen enthalten.' : label + ' muss 3 bis ' + max.toLocaleString('de-DE') + ' Zeichen enthalten.', 'error');
       return;
     }
   }
