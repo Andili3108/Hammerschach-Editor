@@ -10030,6 +10030,8 @@ async function ensureInfoCenterTables(env) {
          summary TEXT NOT NULL,
          body TEXT NOT NULL,
          rich_body TEXT,
+         rich_title TEXT,
+         rich_summary TEXT,
          link_url TEXT,
          action_label TEXT,
          status TEXT NOT NULL DEFAULT 'draft',
@@ -10075,11 +10077,12 @@ async function ensureInfoCenterTables(env) {
     env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_info_center_reads_user ON info_center_reads (user_id, read_at)`)
   ]);
   const columns = await env.DB.prepare('PRAGMA table_info(info_center_items)').all();
-  if (!columns.results.some(field => field.name === 'rich_body')) {
-    try { await env.DB.prepare('ALTER TABLE info_center_items ADD COLUMN rich_body TEXT').run(); }
+  for (const column of ['rich_body','rich_title','rich_summary']) {
+    if (columns.results.some(field => field.name === column)) continue;
+    try { await env.DB.prepare(`ALTER TABLE info_center_items ADD COLUMN ${column} TEXT`).run(); }
     catch (error) {
       // A parallel request may have added the column first.
-      await env.DB.prepare('SELECT rich_body FROM info_center_items LIMIT 0').all();
+      await env.DB.prepare(`SELECT ${column} FROM info_center_items LIMIT 0`).all();
     }
   }
   infoCenterTablesReady = true;
@@ -10144,16 +10147,21 @@ function cleanInfoCenterFileDescription(value) {
 }
 
 // The editor stores a restricted document tree, never arbitrary HTML or image URLs.
-function infoCenterDocument(nodes, images) {
+function infoCenterDocument(nodes, images, textLimit = 0) {
   const tags = new Set('div p h2 h3 b i u s strong em span a ul ol li br hr img'.split(' '));
   const seen = new Set();
-  let count = 0;
+  let count = 0, characters = 0;
   function clean(list, depth) {
     if (!Array.isArray(list) || depth > 32) throw Error();
     return list.map(node => {
       if (++count > 6000) throw Error();
-      if (typeof node === 'string') return node;
+      if (typeof node === 'string') {
+        characters += node.length;
+        if (textLimit && characters > textLimit) throw Error();
+        return node;
+      }
       if (!node || !tags.has(node.tag)) throw Error();
+      if (textLimit && ['img','hr'].includes(node.tag)) throw Error();
       const out = {tag:node.tag};
       if (['left','right','center','justify'].includes(node.align)) out.align = node.align;
       if (node.tag === 'img') {
@@ -10178,7 +10186,7 @@ function infoCenterDocument(nodes, images) {
     });
   }
   const result = JSON.stringify(clean(nodes, 0));
-  if (result.length > 180000) throw Error();
+  if (result.length > (textLimit ? 48000 : 180000) || (textLimit && !characters)) throw Error();
   return result;
 }
 
@@ -10209,6 +10217,8 @@ function infoCenterItemDto(row, attachments = [], options = {}) {
     title:cleanInfoCenterTitle(row && row.title),
     summary:cleanInfoCenterSummary(row && row.summary),
     body:options.includeBody ? cleanInfoCenterBody(row && row.body) : undefined,
+    richTitle:options.includeBody && row.rich_title ? JSON.parse(row.rich_title) : undefined,
+    richSummary:options.includeBody && row.rich_summary ? JSON.parse(row.rich_summary) : undefined,
     richBody:options.includeBody && row.rich_body ? JSON.parse(row.rich_body) : undefined,
     linkUrl:cleanLobbyTickerLink(row && row.link_url),
     actionLabel:cleanInfoCenterTitle(row && row.action_label),
@@ -10421,12 +10431,21 @@ async function saveAdminInfoCenterItem(env, adminUser, body) {
     const key = rawUploads[index].localId;
     if (file.kind === 'image' && typeof key === 'string' && key.startsWith('new_')) images.set(key, file.id);
   });
-  let richBody = null;
-  if (body.richBody != null) {
-    try { richBody = infoCenterDocument(body.richBody, images); }
-    catch (_) { return {ok:false, status:400, code:'INVALID_INFO_DOCUMENT', message:'Bitte Formatierung, Links und eingebettete Bilder prüfen.'}; }
-  } else if (existing?.rich_body) {
+  if ((existing?.rich_body && body.richBody == null) ||
+      (existing?.rich_title && body.richTitle == null) ||
+      (existing?.rich_summary && body.richSummary == null)) {
     return {ok:false, status:409, code:'INFO_EDITOR_REQUIRED', message:'Bitte die Seite neu laden, um die Formatierung zu erhalten.'};
+  }
+  if (String(body.title || '').length > 120 || String(body.summary || '').length > 280) {
+    return {ok:false, status:400, code:'INFO_HEADER_TOO_LONG', message:'Bitte Überschrift oder Kurztext kürzen.'};
+  }
+  let richTitle = null, richSummary = null, richBody = null;
+  try {
+    if (body.richTitle != null) richTitle = infoCenterDocument(body.richTitle, null, 120);
+    if (body.richSummary != null) richSummary = infoCenterDocument(body.richSummary, null, 280);
+    if (body.richBody != null) richBody = infoCenterDocument(body.richBody, images);
+  } catch (_) {
+    return {ok:false, status:400, code:'INVALID_INFO_DOCUMENT', message:'Bitte Formatierung, Links und eingebettete Bilder prüfen.'};
   }
   if (String(body.body || '').trim().length > 12000) {
     return {ok:false, status:400, code:'INFO_BODY_TOO_LONG', message:'Die Nachricht darf höchstens 12.000 Zeichen enthalten.'};
@@ -10447,17 +10466,17 @@ async function saveAdminInfoCenterItem(env, adminUser, body) {
     const writes = [];
     if (existing) {
       writes.push(env.DB.prepare(
-        `UPDATE info_center_items SET category = ?, title = ?, summary = ?, body = ?, rich_body = ?, link_url = ?, action_label = ?,
+        `UPDATE info_center_items SET category = ?, title = ?, summary = ?, body = ?, rich_body = ?, rich_title = ?, rich_summary = ?, link_url = ?, action_label = ?,
                 status = ?, published_at = ?, starts_at = ?, ends_at = ?, show_in_ticker = ?, updated_at = ? WHERE id = ?`
-      ).bind(category, title, summary, content, richBody, linkUrl || null, actionLabel || null, status, publishedAt,
+      ).bind(category, title, summary, content, richBody, richTitle, richSummary, linkUrl || null, actionLabel || null, status, publishedAt,
         startsAt, endsAt, 0, now, itemId));
     } else {
       writes.push(env.DB.prepare(
         `INSERT INTO info_center_items
-           (id, category, title, summary, body, rich_body, link_url, action_label, status, published_at, starts_at, ends_at,
+           (id, category, title, summary, body, rich_body, rich_title, rich_summary, link_url, action_label, status, published_at, starts_at, ends_at,
             show_in_ticker, email_sent_at, created_by_user_id, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?)`
-      ).bind(itemId, category, title, summary, content, richBody, linkUrl || null, actionLabel || null, status, publishedAt,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?)`
+      ).bind(itemId, category, title, summary, content, richBody, richTitle, richSummary, linkUrl || null, actionLabel || null, status, publishedAt,
         startsAt, endsAt, 0, String(adminUser && adminUser.id || ''), now, now));
     }
 
