@@ -127,6 +127,10 @@ function renderInfoCenterList(){
 }
 
 async function fetchInfoCenterAttachment(attachment){
+  if(attachment.localId && attachment.base64){
+    const bytes = Uint8Array.from(atob(attachment.base64),c => c.charCodeAt(0));
+    return new Blob([bytes],{type:attachment.type});
+  }
   const headers = {};
   if(onlineAuthToken) headers.authorization = 'Bearer ' + onlineAuthToken;
   const response = await fetch(onlineApiBaseUrl() + String(attachment && attachment.url || ''), {headers});
@@ -158,11 +162,12 @@ async function downloadInfoCenterAttachment(attachment, openInline){
   } catch(err){ setInfoCenterStatus(err && err.message ? err.message : 'Die Datei konnte nicht geladen werden.', 'error'); }
 }
 
-async function loadInfoCenterImage(attachment, image){
+async function loadInfoCenterImage(attachment, image, urls = infoCenterObjectUrls){
   try{
     const blob = await fetchInfoCenterAttachment(attachment);
     const url = URL.createObjectURL(blob);
-    infoCenterObjectUrls.add(url);
+    if(!image.isConnected){ URL.revokeObjectURL(url); return; }
+    urls.add(url);
     image.src = url;
   } catch(_){ image.hidden = true; }
 }
@@ -185,7 +190,10 @@ function renderInfoCenterDetail(item){
   summary.textContent = item.summary || '';
   const body = document.createElement('div');
   body.className = 'info-center-detail-body';
-  String(item.body || '').split(/\n{2,}/).forEach(block => {
+  const allFiles = Array.isArray(item.attachments) ? item.attachments : [];
+  const embedded = Array.isArray(item.richBody) && item.richBody.length
+    ? GamerEditor.render(body,item.richBody,allFiles,loadInfoCenterImage) : null;
+  if(!embedded) String(item.body || '').split(/\n{2,}/).forEach(block => {
     if(!block.trim()) return;
     const paragraph = document.createElement('p');
     paragraph.textContent = block.trim();
@@ -193,7 +201,7 @@ function renderInfoCenterDetail(item){
   });
   infoCenterDetail.append(meta, title, summary, body);
 
-  const attachments = Array.isArray(item.attachments) ? item.attachments : [];
+  const attachments = allFiles.filter(file => !embedded?.has(file.id || file.localId));
   if(attachments.length){
     const filesTitle = document.createElement('h5');
     filesTitle.textContent = 'Dateien';
@@ -311,5 +319,5 @@ if(infoCenterCloseBtn) infoCenterCloseBtn.addEventListener('click', closeInfoCen
 if(infoCenterCloseTopBtn) infoCenterCloseTopBtn.addEventListener('click', closeInfoCenter);
 if(infoCenterBackdrop) infoCenterBackdrop.addEventListener('click', event => { if(event.target === infoCenterBackdrop) closeInfoCenter(); });
 document.addEventListener('keydown', event => {
-  if(event.key === 'Escape' && infoCenterBackdrop && !infoCenterBackdrop.hidden){ event.preventDefault(); closeInfoCenter(); }
+  if(event.key === 'Escape' && infoCenterBackdrop && !infoCenterBackdrop.hidden){ event.preventDefault(); event.stopImmediatePropagation(); closeInfoCenter(); }
 });

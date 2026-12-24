@@ -9,10 +9,36 @@ let adminInfoCenterEditingId = '';
 let adminInfoCenterExistingFiles = [];
 let adminInfoCenterNewFiles = [];
 let adminInfoCenterBusy = false;
+let adminInfoReading = false;
+const adminImageUrls = new Set();
+const adminInfoEditor = GamerEditor.create(document.getElementById('adminInfoEditor'),{
+  files:adminInfoCenterAllFiles,
+  change:text => { adminInfoCenterBody.value = text; adminInfoCenterUpdateCounts(); },
+  load:(file,img) => loadInfoCenterImage(file,img,adminImageUrls),
+  upload:(file,previous) => addAdminInfoFiles([file],true,previous),
+  remove:removeAdminInfoFile,
+  metadata:renderAdminInfoCenterFiles,
+  preview:() => previewAdminInfoCenterItem(adminInfoCenterFormPreviewItem())
+});
+
+function releaseAdminImages(){
+  adminImageUrls.forEach(url => URL.revokeObjectURL(url));
+  adminImageUrls.clear();
+}
+
+function removeAdminInfoFile(file){
+  if(!file || adminInfoCenterBusy || adminInfoReading) return;
+  adminInfoEditor.remove(file);
+  adminInfoCenterExistingFiles = adminInfoCenterExistingFiles.filter(item => item !== file);
+  adminInfoCenterNewFiles = adminInfoCenterNewFiles.filter(item => item !== file);
+  renderAdminInfoCenterFiles();
+}
 
 function setAdminInfoCenterStatus(message, kind){
   if(!adminInfoCenterStatus) return;
   adminInfoCenterStatus.textContent = message || '';
+  if(kind === 'error') adminInfoEditor.message(message);
+  else if(kind === 'success') adminInfoEditor.message('');
   adminInfoCenterStatus.classList.toggle('error', kind === 'error');
   adminInfoCenterStatus.classList.toggle('success', kind === 'success');
 }
@@ -108,12 +134,17 @@ function renderAdminInfoCenterFiles(){
     remove.className = 'button-flat';
     remove.textContent = 'Entfernen';
     remove.disabled = adminInfoCenterBusy;
-    remove.addEventListener('click', () => {
-      if(file.id) adminInfoCenterExistingFiles = adminInfoCenterExistingFiles.filter(item => String(item.id) !== String(file.id));
-      else adminInfoCenterNewFiles = adminInfoCenterNewFiles.filter(item => item.localId !== file.localId);
-      renderAdminInfoCenterFiles();
-    });
+    remove.addEventListener('click', () => removeAdminInfoFile(file));
     row.append(label, remove);
+    if(kind === 'image'){
+      const insert = document.createElement('button');
+      insert.type = 'button';
+      insert.className = 'button-flat';
+      insert.textContent = 'In den Text';
+      insert.title = 'An die letzte Cursorposition im Text setzen';
+      insert.onclick = () => adminInfoEditor.insert(file);
+      row.insertBefore(insert,remove);
+    }
     const fields = document.createElement('div');
     fields.className = 'admin-info-center-file-fields';
     const caption = document.createElement('input');
@@ -123,7 +154,7 @@ function renderAdminInfoCenterFiles(){
     caption.value = file.caption || '';
     caption.disabled = adminInfoCenterBusy;
     caption.setAttribute('aria-label', kind === 'image' ? 'Bildunterschrift' : 'Dateibeschreibung');
-    caption.addEventListener('input', () => { file.caption = caption.value; });
+    caption.addEventListener('input', () => { file.caption = caption.value; adminInfoEditor.refresh(file); });
     fields.appendChild(caption);
     if(kind === 'image'){
       const altText = document.createElement('input');
@@ -133,7 +164,7 @@ function renderAdminInfoCenterFiles(){
       altText.value = file.altText || '';
       altText.disabled = adminInfoCenterBusy;
       altText.setAttribute('aria-label', 'Alternativtext für das Bild');
-      altText.addEventListener('input', () => { file.altText = altText.value; });
+      altText.addEventListener('input', () => { file.altText = altText.value; adminInfoEditor.refresh(file); });
       fields.appendChild(altText);
     }
     card.append(row, fields);
@@ -144,16 +175,21 @@ function renderAdminInfoCenterFiles(){
 async function selectAdminInfoCenterFiles(){
   const selected = Array.from(adminInfoCenterFiles && adminInfoCenterFiles.files ? adminInfoCenterFiles.files : []);
   if(adminInfoCenterFiles) adminInfoCenterFiles.value = '';
-  if(!selected.length) return;
-  if(adminInfoCenterAllFiles().length + selected.length > ADMIN_INFO_CENTER_MAX_ATTACHMENTS){
+  return addAdminInfoFiles(selected);
+}
+
+async function addAdminInfoFiles(selected,inline = false,previous = null){
+  if(!selected.length || adminInfoReading || adminInfoCenterBusy) return;
+  const retained = adminInfoCenterAllFiles().filter(file => file !== previous);
+  if(retained.length + selected.length > ADMIN_INFO_CENTER_MAX_ATTACHMENTS){
     setAdminInfoCenterStatus('Pro Mitteilung sind höchstens vier Dateien möglich.', 'error');
     return;
   }
   const pending = [];
-  let total = adminInfoCenterAllFiles().reduce((sum, file) => sum + Math.max(0, Number(file.size || 0)), 0);
+  let total = retained.reduce((sum, file) => sum + Math.max(0, Number(file.size || 0)), 0);
   for(const file of selected){
     const type = adminInfoCenterFileType(file);
-    if(!type){ setAdminInfoCenterStatus('Erlaubt sind ausschließlich JPG-, PNG-, WebP-, PDF- und PGN-Dateien.', 'error'); return; }
+    if(!type || (inline && !type.startsWith('image/'))){ setAdminInfoCenterStatus('Erlaubt sind ausschließlich JPG-, PNG-, WebP-, PDF- und PGN-Dateien.', 'error'); return; }
     const max = type === 'application/x-chess-pgn' ? ADMIN_INFO_CENTER_MAX_PGN_BYTES : ADMIN_INFO_CENTER_MAX_FILE_BYTES;
     if(!file.size || file.size > max){
       setAdminInfoCenterStatus(type === 'application/x-chess-pgn' ? 'Eine PGN-Datei darf höchstens 2 MB groß sein.' : 'Eine Datei darf höchstens 3 MB groß sein.', 'error');
@@ -163,24 +199,37 @@ async function selectAdminInfoCenterFiles(){
     pending.push({file, type});
   }
   if(total > ADMIN_INFO_CENTER_MAX_TOTAL_BYTES){ setAdminInfoCenterStatus('Alle Dateien zusammen dürfen höchstens 8 MB groß sein.', 'error'); return; }
+  adminInfoReading = true;
+  adminInfoCenterForm.inert = true;
+  const session = adminInfoCenterNewFiles;
+  const added = [];
   setAdminInfoCenterStatus('Dateien werden eingelesen…', '');
   try{
     for(const entry of pending){
       const base64 = await readAdminInfoCenterFile(entry.file);
-      adminInfoCenterNewFiles.push({
+      added.push({
         localId:'new_' + Date.now() + '_' + Math.random().toString(36).slice(2),
         name:String(entry.file.name || 'Datei').slice(0, 100),
         type:entry.type,
         size:entry.file.size,
         base64,
         kind:entry.type.startsWith('image/') ? 'image' : entry.type.includes('pgn') ? 'pgn' : 'document',
-        caption:'',
-        altText:''
+        caption:previous?.caption || '',
+        altText:previous?.altText || ''
       });
+    }
+    if(session !== adminInfoCenterNewFiles) return;
+    adminInfoCenterNewFiles.push(...added);
+    adminInfoCenterForm.inert = false;
+    if(inline) adminInfoEditor.insert(added[0],previous);
+    if(previous){
+      adminInfoCenterExistingFiles = adminInfoCenterExistingFiles.filter(f => f !== previous);
+      adminInfoCenterNewFiles = adminInfoCenterNewFiles.filter(f => f !== previous);
     }
     renderAdminInfoCenterFiles();
     setAdminInfoCenterStatus(pending.length === 1 ? 'Datei wurde hinzugefügt.' : pending.length + ' Dateien wurden hinzugefügt.', 'success');
   } catch(err){ setAdminInfoCenterStatus(err && err.message ? err.message : 'Die Dateien konnten nicht eingelesen werden.', 'error'); }
+  finally { adminInfoReading = false; adminInfoCenterForm.inert = false; }
 }
 
 function resetAdminInfoCenterForm(){
@@ -192,7 +241,8 @@ function resetAdminInfoCenterForm(){
   if(adminInfoCenterStatusSelect) adminInfoCenterStatusSelect.value = 'draft';
   if(adminInfoCenterItemTitle) adminInfoCenterItemTitle.value = '';
   if(adminInfoCenterSummary) adminInfoCenterSummary.value = '';
-  if(adminInfoCenterBody) adminInfoCenterBody.value = '';
+  releaseAdminImages();
+  adminInfoEditor.set(null);
   if(adminInfoCenterLinkUrl) adminInfoCenterLinkUrl.value = '';
   if(adminInfoCenterActionLabel) adminInfoCenterActionLabel.value = '';
   if(adminInfoCenterStartsAt) adminInfoCenterStartsAt.value = adminInfoCenterInputDate(new Date());
@@ -206,16 +256,17 @@ function resetAdminInfoCenterForm(){
 }
 
 function editAdminInfoCenterItem(item){
-  if(!item) return;
+  if(!item || adminInfoCenterBusy || adminInfoReading) return;
   adminInfoCenterEditingId = String(item.id || '');
-  adminInfoCenterExistingFiles = Array.isArray(item.attachments) ? item.attachments.slice() : [];
+  adminInfoCenterExistingFiles = Array.isArray(item.attachments) ? item.attachments.map(file => ({...file})) : [];
   adminInfoCenterNewFiles = [];
   if(adminInfoCenterFormTitle) adminInfoCenterFormTitle.textContent = 'Mitteilung bearbeiten';
   if(adminInfoCenterCategory) adminInfoCenterCategory.value = item.category || 'news';
   if(adminInfoCenterStatusSelect) adminInfoCenterStatusSelect.value = item.status || 'draft';
   if(adminInfoCenterItemTitle) adminInfoCenterItemTitle.value = item.title || '';
   if(adminInfoCenterSummary) adminInfoCenterSummary.value = item.summary || '';
-  if(adminInfoCenterBody) adminInfoCenterBody.value = item.body || '';
+  releaseAdminImages();
+  adminInfoEditor.set(item);
   if(adminInfoCenterLinkUrl) adminInfoCenterLinkUrl.value = item.linkUrl || '';
   if(adminInfoCenterActionLabel) adminInfoCenterActionLabel.value = item.actionLabel || '';
   if(adminInfoCenterStartsAt) adminInfoCenterStartsAt.value = adminInfoCenterInputDate(item.startsAt || item.publishedAt || new Date());
@@ -277,7 +328,8 @@ function openAdminInfoCenter(){
 }
 
 function closeAdminInfoCenter(reopenOverview){
-  if(adminInfoCenterBusy) return;
+  if(adminInfoCenterBusy || adminInfoReading) return;
+  releaseAdminImages();
   if(adminInfoCenterBackdrop) adminInfoCenterBackdrop.hidden = true;
   setAdminInfoCenterStatus('', '');
   if(reopenOverview && isCurrentUserAdmin()){
@@ -296,7 +348,7 @@ function adminInfoCenterFormPreviewItem(){
     summary:String(adminInfoCenterSummary && adminInfoCenterSummary.value || '').trim() || 'Der Kurztext erscheint hier.',
     body:String(adminInfoCenterBody && adminInfoCenterBody.value || '').trim() || 'Der Nachrichtentext erscheint hier.',
     publishedAt:new Date().toISOString(), linkUrl:String(adminInfoCenterLinkUrl && adminInfoCenterLinkUrl.value || '').trim(),
-    actionLabel:String(adminInfoCenterActionLabel && adminInfoCenterActionLabel.value || '').trim(), attachments:[]
+    actionLabel:String(adminInfoCenterActionLabel && adminInfoCenterActionLabel.value || '').trim(), richBody:adminInfoCenterBody.value.trim() ? adminInfoEditor.data() : null, attachments:adminInfoCenterAllFiles()
   };
 }
 
@@ -309,10 +361,15 @@ function previewAdminInfoCenterItem(item){
 
 async function saveAdminInfoCenter(event){
   if(event) event.preventDefault();
-  if(adminInfoCenterBusy || !isCurrentUserAdmin()) return;
+  if(adminInfoCenterBusy || adminInfoReading || !isCurrentUserAdmin()) return;
+  if(adminInfoCenterBody.value.trim().length < 3 || adminInfoCenterBody.value.length > 12000){
+    setAdminInfoCenterStatus('Bitte eine Nachricht mit 3 bis 12.000 Zeichen eingeben.', 'error');
+    return;
+  }
   const sendEmail = !!(adminInfoCenterEmailCheckbox && adminInfoCenterEmailCheckbox.checked);
   if(sendEmail && !window.confirm('Diese Mitteilung wirklich zusätzlich per E-Mail an die berechtigten Mitglieder versenden?')) return;
   adminInfoCenterBusy = true;
+  adminInfoCenterForm.inert = true;
   if(adminInfoCenterSaveBtn) adminInfoCenterSaveBtn.disabled = true;
   setAdminInfoCenterStatus('Mitteilung wird gespeichert…', '');
   try{
@@ -322,6 +379,7 @@ async function saveAdminInfoCenter(event){
       status:String(adminInfoCenterStatusSelect && adminInfoCenterStatusSelect.value || 'draft'),
       title:String(adminInfoCenterItemTitle && adminInfoCenterItemTitle.value || ''),
       summary:String(adminInfoCenterSummary && adminInfoCenterSummary.value || ''),
+      richBody:adminInfoEditor.data(),
       body:String(adminInfoCenterBody && adminInfoCenterBody.value || ''),
       linkUrl:String(adminInfoCenterLinkUrl && adminInfoCenterLinkUrl.value || ''),
       actionLabel:String(adminInfoCenterActionLabel && adminInfoCenterActionLabel.value || ''),
@@ -330,18 +388,18 @@ async function saveAdminInfoCenter(event){
       sendEmail,
       keepAttachmentIds:adminInfoCenterExistingFiles.map(file => String(file.id || '')).filter(Boolean),
       attachmentMeta:adminInfoCenterExistingFiles.map(file => ({id:String(file.id || ''), caption:String(file.caption || ''), altText:String(file.altText || '')})),
-      attachments:adminInfoCenterNewFiles.map(file => ({name:file.name, type:file.type, size:file.size, base64:file.base64, caption:String(file.caption || ''), altText:String(file.altText || '')}))
+      attachments:adminInfoCenterNewFiles.map(file => ({localId:file.localId, name:file.name, type:file.type, size:file.size, base64:file.base64, caption:String(file.caption || ''), altText:String(file.altText || '')}))
     })});
     resetAdminInfoCenterForm();
     await loadAdminInfoCenter();
     await loadInfoCenter();
     setAdminInfoCenterStatus(data.message || 'Die Mitteilung wurde gespeichert.', data.mailResult && data.mailResult.ok === false ? 'error' : 'success');
   } catch(err){ setAdminInfoCenterStatus(err && err.message ? err.message : 'Die Mitteilung konnte nicht gespeichert werden.', 'error'); }
-  finally { adminInfoCenterBusy = false; if(adminInfoCenterSaveBtn) adminInfoCenterSaveBtn.disabled = false; updateAdminInfoCenterChannelUi(); renderAdminInfoCenterFiles(); }
+  finally { adminInfoCenterForm.inert = false; adminInfoCenterBusy = false; if(adminInfoCenterSaveBtn) adminInfoCenterSaveBtn.disabled = false; updateAdminInfoCenterChannelUi(); renderAdminInfoCenterFiles(); }
 }
 
 async function deleteAdminInfoCenterItem(item){
-  if(adminInfoCenterBusy || !item || !item.id) return;
+  if(adminInfoCenterBusy || adminInfoReading || !item || !item.id) return;
   if(!window.confirm('Info-Center-Mitteilung „' + (item.title || 'ohne Titel') + '“ wirklich löschen?')) return;
   adminInfoCenterBusy = true;
   setAdminInfoCenterStatus('Mitteilung wird gelöscht…', '');
@@ -357,14 +415,13 @@ async function deleteAdminInfoCenterItem(item){
 
 if(adminInfoCenterOpenBtn) adminInfoCenterOpenBtn.addEventListener('click', openAdminInfoCenter);
 if(adminInfoCenterCloseBtn) adminInfoCenterCloseBtn.addEventListener('click', () => closeAdminInfoCenter(true));
-if(adminInfoCenterResetBtn) adminInfoCenterResetBtn.addEventListener('click', resetAdminInfoCenterForm);
+if(adminInfoCenterResetBtn) adminInfoCenterResetBtn.addEventListener('click', () => { if(!adminInfoCenterBusy && !adminInfoReading) resetAdminInfoCenterForm(); });
 if(adminInfoCenterForm) adminInfoCenterForm.addEventListener('submit', saveAdminInfoCenter);
 if(adminInfoCenterFiles) adminInfoCenterFiles.addEventListener('change', selectAdminInfoCenterFiles);
 if(adminInfoCenterStatusSelect) adminInfoCenterStatusSelect.addEventListener('change', updateAdminInfoCenterChannelUi);
 if(adminInfoCenterSummary) adminInfoCenterSummary.addEventListener('input', adminInfoCenterUpdateCounts);
-if(adminInfoCenterBody) adminInfoCenterBody.addEventListener('input', adminInfoCenterUpdateCounts);
 if(adminInfoCenterPreviewBtn) adminInfoCenterPreviewBtn.addEventListener('click', () => previewAdminInfoCenterItem(adminInfoCenterFormPreviewItem()));
 if(adminInfoCenterBackdrop) adminInfoCenterBackdrop.addEventListener('click', event => { if(event.target === adminInfoCenterBackdrop) closeAdminInfoCenter(true); });
 document.addEventListener('keydown', event => {
-  if(event.key === 'Escape' && adminInfoCenterBackdrop && !adminInfoCenterBackdrop.hidden){ event.preventDefault(); closeAdminInfoCenter(true); }
+  if(event.key === 'Escape' && adminInfoCenterBackdrop && !adminInfoCenterBackdrop.hidden){ event.preventDefault(); if(!adminInfoEditor.escape()) closeAdminInfoCenter(true); }
 });
