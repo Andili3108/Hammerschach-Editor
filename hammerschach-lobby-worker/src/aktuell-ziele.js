@@ -41,8 +41,8 @@ function selection(ctx, area, column) {
 async function info(ctx) {
   await ctx.deps.ensureInfoCenterTables(ctx.env);
   const filter=selection(ctx,'info','id');
-  const items = await rows(ctx.db.prepare('SELECT id,title,status,starts_at,ends_at FROM info_center_items WHERE 1=1'+filter.clause+' ORDER BY created_at DESC').bind(...filter.args));
-  return items.map(r => item(r.id, r.title, r.status==='published' && !!r.starts_at && r.starts_at<=ctx.iso && (!r.ends_at||r.ends_at>ctx.iso), {ends:r.ends_at}));
+  const items = await rows(ctx.db.prepare('SELECT id,title,status,starts_at,ends_at,created_at FROM info_center_items WHERE 1=1'+filter.clause+' ORDER BY created_at DESC').bind(...filter.args));
+  return items.map(r => item(r.id, r.title || 'Mitteilung · '+new Date(r.created_at || r.starts_at).toLocaleString('de-DE',{timeZone:'Europe/Berlin'}), r.status==='published' && !!r.starts_at && r.starts_at<=ctx.iso && (!r.ends_at||r.ends_at>ctx.iso), {ends:r.ends_at}));
 }
 async function notices(ctx) {
   // A new installation may not yet have opened the board.

@@ -10243,6 +10243,14 @@ async function prepareInfoTarget(env,user,raw) {
   return JSON.stringify(target);
 }
 
+// A navigation label never becomes part of the article or the editable title.
+function infoCenterListTitle(row) {
+  const firstLine = String(row.body || '').trim().split(/\r?\n/,1)[0];
+  const text = cleanInfoCenterTitle(firstLine) || cleanInfoCenterSummary(row.summary);
+  if (!text) return infoCenterCategoryLabel(cleanInfoCenterCategory(row.category));
+  return text.length <= 78 ? text : Array.from(text).slice(0,75).join('').trimEnd() + '…';
+}
+
 function infoCenterItemDto(row, attachments = [], options = {}) {
   const category = cleanInfoCenterCategory(row && row.category);
   return {
@@ -10251,6 +10259,7 @@ function infoCenterItemDto(row, attachments = [], options = {}) {
     categoryLabel:infoCenterCategoryLabel(category),
     icon:infoCenterCategoryIcon(category),
     title:cleanInfoCenterTitle(row && row.title),
+    listTitle:row.title ? undefined : infoCenterListTitle(row),
     summary:cleanInfoCenterSummary(row && row.summary),
     body:options.includeBody ? cleanInfoCenterBody(row && row.body) : undefined,
     richTitle:options.includeBody && row.rich_title ? JSON.parse(row.rich_title) : undefined,
@@ -10429,8 +10438,8 @@ async function saveAdminInfoCenterItem(env, adminUser, body) {
   const content = cleanInfoCenterBody(body && body.body);
   const summary = cleanInfoCenterSummary(body && body.summary);
   const status = cleanInfoCenterStatus(body && body.status);
-  if (title.length < 3 || content.length < 3) {
-    return {ok:false, status:400, code:'INVALID_INFO_TEXT', message:'Bitte Überschrift und Nachricht vollständig eingeben.'};
+  if (content.length < 3) {
+    return {ok:false, status:400, code:'INVALID_INFO_TEXT', message:'Die Nachricht muss mindestens drei Zeichen enthalten.'};
   }
   if (body && body.sendEmail === true && status !== 'published') {
     return {ok:false, status:400, code:'INFO_EMAIL_REQUIRES_PUBLISH', message:'Eine zusätzliche E-Mail kann nur beim Veröffentlichen versendet werden.'};
@@ -10501,7 +10510,7 @@ async function saveAdminInfoCenterItem(env, adminUser, body) {
   }
   let richTitle = null, richSummary = null, richBody = null;
   try {
-    if (body.richTitle != null) richTitle = infoCenterDocument(body.richTitle, null, 120);
+    if (title && body.richTitle != null) richTitle = infoCenterDocument(body.richTitle, null, 120);
     const embedded = new Set();
     // An empty array explicitly clears a previously formatted summary.
     if (body.richSummary != null && !(Array.isArray(body.richSummary) && !body.richSummary.length)) {
@@ -10578,7 +10587,7 @@ async function saveAdminInfoCenterItem(env, adminUser, body) {
   let mailResult = null;
   if (body && body.sendEmail === true && row.status === 'published') {
     const emailText = infoCenterMailText(row, [...kept.map(f => f.file_kind), ...newObjects.map(f => f.kind)]);
-    try { mailResult = await sendAdminMemberMessage(env, adminUser, {kind:'news', subject:row.title, message:emailText, infoItemId:itemId, confirmed:true}); }
+    try { mailResult = await sendAdminMemberMessage(env, adminUser, {kind:'news', subject:row.title.length >= 3 ? row.title : 'Gamer · ' + (row.title || infoCenterListTitle(row)), message:emailText, infoItemId:itemId, confirmed:true}); }
     catch (error) { mailResult = {ok:false, code:'INFO_EMAIL_FAILED', message:error && error.message ? error.message : 'Der optionale Mailversand ist fehlgeschlagen.'}; }
     const mailComplete = !!(mailResult && mailResult.ok && Number(mailResult.sentCount || 0) > 0 && Number(mailResult.failedCount || 0) === 0);
     if (mailComplete) {

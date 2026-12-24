@@ -57,7 +57,7 @@ const visibleSources=async (env,now,requested=null)=>{
   }
   if(tables.has('info_center_items')){
     const rows=await all(db,`SELECT id,title,summary,link_url,starts_at FROM info_center_items WHERE status='published' AND starts_at<=? AND (ends_at IS NULL OR ends_at>?) ORDER BY starts_at DESC`,iso,iso);
-    for(const r of rows)add('Info-Center','info:'+r.id,r.title,r.summary,'?info='+encodeURIComponent(r.id),r.starts_at,r.link_url);
+    for(const r of rows)add('Info-Center','info:'+r.id,r.title || 'Info-Center · '+new Date(r.starts_at).toLocaleString('de-DE',{timeZone:'Europe/Berlin'}),r.summary,'?info='+encodeURIComponent(r.id),r.starts_at,r.link_url);
   }
   if(tables.has('notice_board')){
     const rows=await all(db,'SELECT id,published,published_at FROM notice_board WHERE published IS NOT NULL AND published_at<=?',iso);
