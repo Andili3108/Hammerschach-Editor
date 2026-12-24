@@ -8744,7 +8744,14 @@ function prepareAdminMemberMessageEmail(env, payload) {
   const attachmentResult = normalizeMailAttachment(payload && payload.attachment);
   if (!attachmentResult.ok) return attachmentResult;
   const attachment = attachmentResult.attachment;
-  const publicUrl = configuredGamerPublicUrl(env);
+  let publicUrl = configuredGamerPublicUrl(env);
+  const article = kind === 'news' && payload.infoItemId;
+  if (article && publicUrl) {
+    const target = new URL(publicUrl);
+    target.searchParams.set('info', article);
+    publicUrl = target.href;
+  }
+  const buttonLabel = article ? 'Zum Beitrag im Info-Center' : 'Gamer öffnen';
   if (!recipientEmail || subject.length < 3 || messageText.length < 3) {
     return { ok:false, status:400, code:'INVALID_MEMBER_MESSAGE', message:'Betreff und Nachricht sind nicht vollständig.' };
   }
@@ -8769,13 +8776,13 @@ ${messageText}${attachmentText}
 
 ${preferenceText}${publicUrl ? `
 
-Gamer öffnen:
+${buttonLabel}:
 ${publicUrl}` : ''}
 
 Viele Grüße
 Gamer`;
   const buttonHtml = publicUrl
-    ? `<p style="margin:22px 0;"><a href="${escapeEmailHtml(publicUrl)}" style="display:inline-block;padding:12px 18px;border-radius:999px;background:#843f46;color:#fff;text-decoration:none;font-weight:bold;">Gamer öffnen</a></p>`
+    ? `<p style="margin:22px 0;"><a href="${escapeEmailHtml(publicUrl)}" style="display:inline-block;padding:12px 18px;border-radius:999px;background:#843f46;color:#fff;text-decoration:none;font-weight:bold;">${buttonLabel}</a></p>`
     : '';
   const attachmentHtml = !attachment
     ? ''
@@ -8861,6 +8868,7 @@ async function sendAdminMemberMessage(env, adminUser, payload) {
         const mail = prepareAdminMemberMessageEmail(env, {
           recipientEmail:recipient.email,
           recipientName:recipient.username,
+          infoItemId:payload.infoItemId,
           kind,
           subject,
           message,
@@ -10021,6 +10029,7 @@ async function ensureInfoCenterTables(env) {
          title TEXT NOT NULL,
          summary TEXT NOT NULL,
          body TEXT NOT NULL,
+         rich_body TEXT,
          link_url TEXT,
          action_label TEXT,
          status TEXT NOT NULL DEFAULT 'draft',
@@ -10065,6 +10074,14 @@ async function ensureInfoCenterTables(env) {
     env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_info_center_attachments_item ON info_center_attachments (item_id, sort_order)`),
     env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_info_center_reads_user ON info_center_reads (user_id, read_at)`)
   ]);
+  const columns = await env.DB.prepare('PRAGMA table_info(info_center_items)').all();
+  if (!columns.results.some(field => field.name === 'rich_body')) {
+    try { await env.DB.prepare('ALTER TABLE info_center_items ADD COLUMN rich_body TEXT').run(); }
+    catch (error) {
+      // A parallel request may have added the column first.
+      await env.DB.prepare('SELECT rich_body FROM info_center_items LIMIT 0').all();
+    }
+  }
   infoCenterTablesReady = true;
   return true;
 }
@@ -10126,6 +10143,62 @@ function cleanInfoCenterFileDescription(value) {
   return String(value || '').replace(/[\r\n\t<>]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 240);
 }
 
+// The editor stores a restricted document tree, never arbitrary HTML or image URLs.
+function infoCenterDocument(nodes, images) {
+  const tags = new Set('div p h2 h3 b i u s strong em span a ul ol li br hr img'.split(' '));
+  const seen = new Set();
+  let count = 0;
+  function clean(list, depth) {
+    if (!Array.isArray(list) || depth > 32) throw Error();
+    return list.map(node => {
+      if (++count > 6000) throw Error();
+      if (typeof node === 'string') return node;
+      if (!node || !tags.has(node.tag)) throw Error();
+      const out = {tag:node.tag};
+      if (['left','right','center','justify'].includes(node.align)) out.align = node.align;
+      if (node.tag === 'img') {
+        const id = images.get(node.key);
+        if (!id || seen.has(id)) throw Error();
+        seen.add(id);
+        out.key = id;
+        out.width = [25,50,75,100].includes(node.width) ? node.width : 100;
+        return out;
+      }
+      if (node.tag === 'a') {
+        const url = new URL(node.href);
+        if (!['http:', 'https:'].includes(url.protocol) || url.href.length > 1500) throw Error();
+        out.href = url.href;
+      }
+      if ([2,3,4,5].includes(node.size)) out.size = node.size;
+      for (const attr of ['ink','mark']) {
+        if (typeof node[attr] === 'string' && /^#[a-f0-9]{6}$/.test(node[attr])) out[attr] = node[attr];
+      }
+      if (node.tag !== 'br' && node.tag !== 'hr') out.children = clean(node.children, depth + 1);
+      return out;
+    });
+  }
+  const result = JSON.stringify(clean(nodes, 0));
+  if (result.length > 180000) throw Error();
+  return result;
+}
+
+function infoCenterMailText(row, kinds) {
+  const summary = cleanInfoCenterSummary(row.summary);
+  const body = cleanInfoCenterBody(row.body);
+  const full = body.startsWith(summary) ? body : summary + '\n\n' + body;
+  const images = kinds.includes('image');
+  const files = kinds.some(kind => kind !== 'image');
+  const extra = images && files ? 'Bilder und Dateien' : images ? 'Bilder' : files ? 'Dateien' : '';
+  const note = extra ? '\n\nDie zugehörigen ' + extra + ' findest du im Info-Center des Gamers.' : '';
+  if (full.length + note.length <= ADMIN_MEMBER_MESSAGE_MAX_LENGTH) return full + note;
+  const end = ' …\n\nDen vollständigen Beitrag findest du im Info-Center des Gamers.';
+  const prefix = full.slice(0, ADMIN_MEMBER_MESSAGE_MAX_LENGTH - end.length);
+  const boundary = Math.max(prefix.lastIndexOf('\n'), ...Array.from(prefix.matchAll(/[.!?](?=\s)/g), m => m.index + 1));
+  const word = prefix.lastIndexOf(' ');
+  const cut = boundary > prefix.length * 0.6 ? boundary : word > prefix.length * 0.6 ? word : prefix.length;
+  return prefix.slice(0, cut).replace(/[\uD800-\uDBFF]$/, '').trimEnd() + end;
+}
+
 function infoCenterItemDto(row, attachments = [], options = {}) {
   const category = cleanInfoCenterCategory(row && row.category);
   return {
@@ -10136,6 +10209,7 @@ function infoCenterItemDto(row, attachments = [], options = {}) {
     title:cleanInfoCenterTitle(row && row.title),
     summary:cleanInfoCenterSummary(row && row.summary),
     body:options.includeBody ? cleanInfoCenterBody(row && row.body) : undefined,
+    richBody:options.includeBody && row.rich_body ? JSON.parse(row.rich_body) : undefined,
     linkUrl:cleanLobbyTickerLink(row && row.link_url),
     actionLabel:cleanInfoCenterTitle(row && row.action_label),
     status:cleanInfoCenterStatus(row && row.status),
@@ -10341,11 +10415,27 @@ async function saveAdminInfoCenterItem(env, adminUser, body) {
   const publishedAt = status === 'published'
     ? (existing && existing.status === 'published' && existing.published_at ? existing.published_at : now)
     : null;
+  const images = new Map(kept.filter(f => f.file_kind === 'image').map(f => [f.id, f.id]));
+  uploads.forEach((file, index) => {
+    file.id = crypto.randomUUID();
+    const key = rawUploads[index].localId;
+    if (file.kind === 'image' && typeof key === 'string' && key.startsWith('new_')) images.set(key, file.id);
+  });
+  let richBody = null;
+  if (body.richBody != null) {
+    try { richBody = infoCenterDocument(body.richBody, images); }
+    catch (_) { return {ok:false, status:400, code:'INVALID_INFO_DOCUMENT', message:'Bitte Formatierung, Links und eingebettete Bilder prüfen.'}; }
+  } else if (existing?.rich_body) {
+    return {ok:false, status:409, code:'INFO_EDITOR_REQUIRED', message:'Bitte die Seite neu laden, um die Formatierung zu erhalten.'};
+  }
+  if (String(body.body || '').trim().length > 12000) {
+    return {ok:false, status:400, code:'INFO_BODY_TOO_LONG', message:'Die Nachricht darf höchstens 12.000 Zeichen enthalten.'};
+  }
   const newObjects = [];
   try {
     for (let index = 0; index < uploads.length; index++) {
       const file = uploads[index];
-      const attachmentId = crypto.randomUUID();
+      const attachmentId = file.id;
       const objectKey = `info-center/${itemId}/${attachmentId}.${file.extension}`;
       await env.AVATARS.put(objectKey, file.bytes, {
         httpMetadata:{contentType:file.type},
@@ -10354,37 +10444,41 @@ async function saveAdminInfoCenterItem(env, adminUser, body) {
       newObjects.push({...file, id:attachmentId, objectKey, sortOrder:kept.length + index});
     }
 
+    const writes = [];
     if (existing) {
-      await env.DB.prepare(
-        `UPDATE info_center_items SET category = ?, title = ?, summary = ?, body = ?, link_url = ?, action_label = ?,
+      writes.push(env.DB.prepare(
+        `UPDATE info_center_items SET category = ?, title = ?, summary = ?, body = ?, rich_body = ?, link_url = ?, action_label = ?,
                 status = ?, published_at = ?, starts_at = ?, ends_at = ?, show_in_ticker = ?, updated_at = ? WHERE id = ?`
-      ).bind(category, title, summary, content, linkUrl || null, actionLabel || null, status, publishedAt,
-        startsAt, endsAt, 0, now, itemId).run();
+      ).bind(category, title, summary, content, richBody, linkUrl || null, actionLabel || null, status, publishedAt,
+        startsAt, endsAt, 0, now, itemId));
     } else {
-      await env.DB.prepare(
+      writes.push(env.DB.prepare(
         `INSERT INTO info_center_items
-           (id, category, title, summary, body, link_url, action_label, status, published_at, starts_at, ends_at,
+           (id, category, title, summary, body, rich_body, link_url, action_label, status, published_at, starts_at, ends_at,
             show_in_ticker, email_sent_at, created_by_user_id, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?)`
-      ).bind(itemId, category, title, summary, content, linkUrl || null, actionLabel || null, status, publishedAt,
-        startsAt, endsAt, 0, String(adminUser && adminUser.id || ''), now, now).run();
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?)`
+      ).bind(itemId, category, title, summary, content, richBody, linkUrl || null, actionLabel || null, status, publishedAt,
+        startsAt, endsAt, 0, String(adminUser && adminUser.id || ''), now, now));
     }
 
     for (const file of newObjects) {
-      await env.DB.prepare(
+      writes.push(env.DB.prepare(
         `INSERT INTO info_center_attachments
            (id, item_id, file_name, mime_type, size_bytes, object_key, file_kind, caption, alt_text, sort_order, created_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-      ).bind(file.id, itemId, file.name, file.type, file.size, file.objectKey, file.kind, file.caption, file.altText, file.sortOrder, now).run();
+      ).bind(file.id, itemId, file.name, file.type, file.size, file.objectKey, file.kind, file.caption, file.altText, file.sortOrder, now));
     }
     for (const file of kept) {
       const meta = attachmentMeta.get(String(file.id)) || {};
-      await env.DB.prepare(`UPDATE info_center_attachments SET caption = ?, alt_text = ? WHERE id = ? AND item_id = ?`)
-        .bind(cleanInfoCenterFileDescription(meta.caption), String(file.file_kind || '') === 'image' ? cleanInfoCenterFileDescription(meta.altText) : '', String(file.id), itemId).run();
+      writes.push(env.DB.prepare(`UPDATE info_center_attachments SET caption = ?, alt_text = ? WHERE id = ? AND item_id = ?`)
+        .bind(cleanInfoCenterFileDescription(meta.caption), String(file.file_kind || '') === 'image' ? cleanInfoCenterFileDescription(meta.altText) : '', String(file.id), itemId));
     }
     const removed = currentAttachments.filter(item => !keepIds.has(String(item.id)));
     for (const item of removed) {
-      await env.DB.prepare(`DELETE FROM info_center_attachments WHERE id = ? AND item_id = ?`).bind(String(item.id), itemId).run();
+      writes.push(env.DB.prepare(`DELETE FROM info_center_attachments WHERE id = ? AND item_id = ?`).bind(String(item.id), itemId));
+    }
+    await env.DB.batch(writes);
+    for (const item of removed) {
       if (env.AVATARS && item.object_key) {
         try { await env.AVATARS.delete(String(item.object_key)); } catch (_) {}
       }
@@ -10400,8 +10494,8 @@ async function saveAdminInfoCenterItem(env, adminUser, body) {
   await syncInfoCenterTickerItem(env, row);
   let mailResult = null;
   if (body && body.sendEmail === true && row.status === 'published') {
-    const emailText = [row.summary, '', cleanInfoCenterBody(row.body), '', 'Die vollständige Mitteilung findest du im Info-Center des Gamers.'].join('\n').slice(0, ADMIN_MEMBER_MESSAGE_MAX_LENGTH);
-    try { mailResult = await sendAdminMemberMessage(env, adminUser, {kind:'news', subject:row.title, message:emailText, confirmed:true}); }
+    const emailText = infoCenterMailText(row, [...kept.map(f => f.file_kind), ...newObjects.map(f => f.kind)]);
+    try { mailResult = await sendAdminMemberMessage(env, adminUser, {kind:'news', subject:row.title, message:emailText, infoItemId:itemId, confirmed:true}); }
     catch (error) { mailResult = {ok:false, code:'INFO_EMAIL_FAILED', message:error && error.message ? error.message : 'Der optionale Mailversand ist fehlgeschlagen.'}; }
     const mailComplete = !!(mailResult && mailResult.ok && Number(mailResult.sentCount || 0) > 0 && Number(mailResult.failedCount || 0) === 0);
     if (mailComplete) {
