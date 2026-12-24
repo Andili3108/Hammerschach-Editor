@@ -40,7 +40,7 @@
 </script>
 <!-- Design v11: produktive Hammerschach-Turnierzentrale -->
   <link rel="stylesheet" href="css/gamer.css?v=20261205-webapp" />
-  <link rel="stylesheet" href="css/gamer-editor.css?v=20261224-1" />
+  <link rel="stylesheet" href="css/gamer-editor.css?v=20261224-2" />
 <link rel="stylesheet" href="css/move-notation.css?v=20260917-theme-3">
 <link rel="stylesheet" href="css/my-games-overview.css?v=20261201-zugpfeile-1">
 <link rel="stylesheet" href="css/member-games.css?v=20260917-theme-3">
@@ -1771,12 +1771,20 @@
                 <label>Kategorie<select id="adminInfoCenterCategory"><option value="news">ℹ️ Neuigkeit</option><option value="update">🛠️ Gamer-Update</option><option value="event">📅 Veranstaltung</option><option value="service">⚙️ Servicehinweis</option></select></label>
                 <label>Status<select id="adminInfoCenterStatusSelect"><option value="draft">Entwurf</option><option value="published">Veröffentlicht</option><option value="archived">Archiviert</option></select></label>
               </div>
-              <label>Überschrift<input id="adminInfoCenterItemTitle" type="text" maxlength="120" required /></label>
-              <label>Kurztext<textarea id="adminInfoCenterSummary" maxlength="280" required></textarea><span id="adminInfoCenterSummaryCount" class="admin-info-center-count">0 / 280</span></label>
-              <div class="ge-label">Nachricht <span id="adminInfoCenterBodyCount" class="admin-info-center-count">0 / 12000</span></div>
+              <input id="adminInfoCenterItemTitle" type="hidden" />
+              <textarea id="adminInfoCenterSummary" hidden></textarea>
               <textarea id="adminInfoCenterBody" hidden></textarea>
-              <div id="adminInfoEditor" class="ge-editor"></div>
-              <div class="ge-help">Text markieren und formatieren. Mit „＋ Bild“ oder per Zwischenablage einfügen. Bild antippen, um es zu bearbeiten.</div>
+              <div id="adminInfoEditor" class="ge-editor">
+                <div class="ge-fields">
+                  <div class="ge-label">Überschrift <span id="adminInfoTitleCount" class="admin-info-center-count"></span></div>
+                  <div data-ge-field="title" aria-label="Überschrift"></div>
+                  <div class="ge-label">Kurztext <span id="adminInfoCenterSummaryCount" class="admin-info-center-count"></span></div>
+                  <div data-ge-field="summary" aria-label="Kurztext"></div>
+                  <div class="ge-label">Nachricht <span id="adminInfoCenterBodyCount" class="admin-info-center-count"></span></div>
+                  <div data-ge-field="body" aria-label="Nachricht"></div>
+                </div>
+              </div>
+              <div class="ge-help">Die Leiste formatiert das aktive Feld. Für Bilder den Cursor in die Nachricht setzen und „＋ Bild“ wählen oder das Bild einfügen.</div>
               <div class="admin-info-center-row">
                 <label>Link · optional<input id="adminInfoCenterLinkUrl" type="url" maxlength="500" placeholder="https://www.andili.de/…" /></label>
                 <label>Schaltflächentext<input id="adminInfoCenterActionLabel" type="text" maxlength="80" placeholder="Mehr erfahren" /></label>
@@ -3076,9 +3084,9 @@
 <script src="js/game-moments.js?v=20260917-theme-3"></script>
 <script src="js/chess-chronicle.js?v=20260917-theme-3"></script>
 <script src="js/lobby-ticker.js?v=20260927-series-3"></script>
-<script src="js/gamer-editor.js?v=20261224-1"></script>
-<script src="js/info-center.js?v=20261224-1"></script>
-<script src="js/admin-info-center.js?v=20261224-1"></script>
+<script src="js/gamer-editor.js?v=20261224-2"></script>
+<script src="js/info-center.js?v=20261224-2"></script>
+<script src="js/admin-info-center.js?v=20261224-2"></script>
 <script src="js/account-profile.js?v=20260917-theme-3"></script>
 <script src="js/auth-recovery.js?v=20260918-password-reset-1"></script>
 <script src="js/rating-history.js?v=20260920-profile-1"></script>
