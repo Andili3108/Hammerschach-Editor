@@ -2,10 +2,25 @@
 .ge-label,.ge-help,.ge-hint{color:var(--ui-muted);font:700 12px/1.45 Arial,sans-serif}
 .ge-label{display:flex;justify-content:space-between}
 .ge-help{font-weight:500;margin-top:-4px}
-.ge-editor{border:1px solid rgb(var(--ui-line-rgb) / .23);border-radius:12px;background:var(--ui-surface);overflow:hidden}
-.ge-editor:focus-within{border-color:var(--ui-accent)}
+.ge-editor{border:1px solid rgb(var(--ui-line-rgb) / .23);border-radius:12px;background:var(--ui-surface);overflow:clip}
+/* Shared toolbar and independent text fields. */
+.ge-strip{position:sticky;top:0;z-index:2;background:var(--ui-surface);box-shadow:0 2px 6px rgb(0 0 0 / .08)}
+.ge-target{padding:5px 10px 0;background:var(--ui-surface-alt);color:var(--ui-accent);font:700 12px/1.35 Arial,sans-serif}
+.ge-target::before{content:"Aktives Feld · ";font-weight:400;color:var(--ui-muted)}
+.ge-fields{display:flex;flex-direction:column;gap:5px;padding:10px}
+.ge-fields .ge-label:not(:first-child){margin-top:5px}
+.ge-fields .ge-area{border:1px solid rgb(var(--ui-line-rgb) / .24);border-radius:8px;scroll-margin-top:155px;background:var(--ui-surface);user-select:text;-webkit-user-select:text}
+.ge-fields .ge-active{border-color:var(--ui-accent);box-shadow:0 0 0 2px rgb(var(--ui-line-rgb) / .09)}
+.ge-fields [data-ge-field=title]{min-height:44px;max-height:140px;padding:9px 10px;resize:none}
+.ge-fields [data-ge-field=summary]{min-height:82px;max-height:220px;padding:9px 10px}
+.ge-fields .ge-text[data-ge-field=title],.info-center-detail h4.ge-text{font-size:21px;font-weight:500;line-height:1.28}
+.ge-fields .ge-text[data-ge-field=summary],.info-center-detail .info-center-detail-summary.ge-text{font-size:16px;line-height:1.45}
+.ge-editor .ge-bar button[aria-expanded=true]{border-color:var(--ui-accent)!important;box-shadow:inset 0 -2px var(--ui-accent)!important}
+.ge-editor .ge-bar button:disabled{opacity:.42;cursor:default}
+.ge-editor .ge-bar button:focus-visible{outline:2px solid var(--ui-accent);outline-offset:1px}
+.ge-bar .ge-swatch::before{content:"";display:inline-block;width:12px;height:12px;border:1px solid rgb(0 0 0 / .14);border-radius:50%;background:var(--ge-swatch);vertical-align:-2px;margin-right:5px}
 .ge-bar,.ge-image-tools{display:flex;flex-wrap:wrap;gap:4px;padding:7px;background:var(--ui-surface-alt);border-bottom:1px solid rgb(var(--ui-line-rgb) / .14)}
-.ge-editor [hidden],#adminInfoCenterBody[hidden]{display:none!important}
+.ge-editor [hidden],#adminInfoCenterBody[hidden],#adminInfoCenterSummary[hidden],#adminInfoCenterItemTitle[hidden]{display:none!important}
 .ge-editor :is(.ge-bar,.ge-image-tools) :is(button,select){
   box-sizing:border-box;width:auto!important;min-width:30px!important;min-height:32px!important;
   margin:0;padding:4px 7px!important;border-radius:7px!important;border:1px solid rgb(var(--ui-line-rgb) / .19)!important;
@@ -20,7 +35,18 @@
 .ge-hint:not(:empty){padding:6px 10px;color:var(--ui-accent)}
 .ge-area{box-sizing:border-box;min-height:220px;max-height:44vh;padding:14px;cursor:text;outline:none;overflow:auto;resize:vertical}
 .ge-editor.ge-full{position:fixed;inset:1.5%;display:flex;flex-direction:column;z-index:20;overflow:auto;box-shadow:0 0 0 200vmax rgb(0 0 0 / .5)}
-.ge-full .ge-area{flex:1;max-height:none;resize:none}
+.ge-full .ge-fields{flex:1}
+.ge-full .ge-area[data-ge-field=body]{flex:1;max-height:none;resize:none}
+.ge-full .ge-strip{flex:none}
+@media(max-height:650px),(max-width:560px){
+  .ge-strip{position:static}
+  .ge-fields .ge-area{scroll-margin-top:8px}
+  .ge-editor .ge-bar{gap:3px;padding:5px}
+  .ge-fields{padding:6px}
+}
+@media(max-width:560px){
+  .ge-editor .ge-bar button{padding-inline:6px!important}
+}
 .admin-info-center-modal:has(.ge-full){transform:none;overflow:visible}
 .admin-info-center-file-head{flex-wrap:wrap}
 .admin-info-center-file-head span{flex:1 1 110px}
@@ -63,5 +89,5 @@ html.dark-mode .ge-text font[color][style*="background-color"]{color:#16212e}
   .admin-info-center-panel,.admin-info-center-modal{padding:10px}
   #adminInfoCenterBackdrop{padding:6px}
   .admin-info-center-row label,.admin-info-center-form input{min-width:0}
-  .ge-full .ge-area{min-height:100px}
+  .ge-full .ge-area[data-ge-field=body]{min-height:160px}
 }
