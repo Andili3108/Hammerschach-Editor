@@ -2,6 +2,7 @@ import {newsletter,prepareNewsletter} from './newsletter.js';
 import {resolveAutoChannel} from './tv-auto-channel.js';
 import { handleSeasonalApi } from './seasonal-design.js';
 import { handleWelcome } from './welcome.js';
+import { areas as aktuellAreas, getArea as aktuellArea, resolve as resolveAktuell } from './aktuell-ziele.js';
 import { handleAktuell } from './gamer-aktuell.js';
 import { handleNoticeBoard } from './notice-board.js';
 import { handleHsc08 } from './hsc08.js';
@@ -10032,6 +10033,7 @@ async function ensureInfoCenterTables(env) {
          rich_body TEXT,
          rich_title TEXT,
          rich_summary TEXT,
+         internal_target TEXT,
          link_url TEXT,
          action_label TEXT,
          status TEXT NOT NULL DEFAULT 'draft',
@@ -10077,7 +10079,7 @@ async function ensureInfoCenterTables(env) {
     env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_info_center_reads_user ON info_center_reads (user_id, read_at)`)
   ]);
   const columns = await env.DB.prepare('PRAGMA table_info(info_center_items)').all();
-  for (const column of ['rich_body','rich_title','rich_summary']) {
+  for (const column of ['rich_body','rich_title','rich_summary','internal_target']) {
     if (columns.results.some(field => field.name === column)) continue;
     try { await env.DB.prepare(`ALTER TABLE info_center_items ADD COLUMN ${column} TEXT`).run(); }
     catch (error) {
@@ -10207,6 +10209,40 @@ function infoCenterMailText(row, kinds) {
   return prefix.slice(0, cut).replace(/[\uD800-\uDBFF]$/, '').trimEnd() + end;
 }
 
+// Keep the editorial selection private. Only send the resolved action to readers.
+function infoTargetEditor(user,env) {
+  return isAdminUser(user,env) && user.username?.toLowerCase() === 'andili';
+}
+async function resolveInfoTarget(env,user,target,manage=false) {
+  const now=Date.now();
+  const member=user?.id && !user.disabled && !user.deleted_at ? user : null;
+  const ctx={env,db:env.DB,now,iso:new Date(now).toISOString(),user:member,manage,
+    admin:infoTargetEditor(member,env),cache:new Map(),
+    deps:{loadTvConfig,ensureInfoCenterTables,ensureTournamentTables,ensureChessChronicleTable}};
+  if(target.content && target.area!=='manual') ctx.references=new Map([[target.area,new Set([target.content])]]);
+  return resolveAktuell(ctx,target,member?'lobby':'start');
+}
+
+async function prepareInfoTarget(env,user,raw) {
+  const area=raw.area;
+  const registered=aktuellArea(area);
+  if(!registered && area!=='manual') throw Error('Unbekannter Gamer-Bereich.');
+  const field=(key,max)=>{
+    const value=raw[key]??'';
+    if(typeof value!=='string' || value.length>max) throw Error('Ungültiges Linkziel.');
+    return value.trim();
+  };
+  const target={area,content:field('content',180),game:field('game',900),url:area==='manual'?field('url',1000):''};
+  if((target.content && !registered?.source) || (target.game && (area!=='archive'||!target.content)) ||
+     (area==='manual' && !target.url)) throw Error('Bitte das Linkziel prüfen.');
+  let check;
+  try { check=await resolveInfoTarget(env,user,target,true); }
+  catch { throw Error('Das interne Ziel ist momentan nicht erreichbar.'); }
+  if(!check.ok && check.issue!=='Inhalt noch nicht oder nicht mehr veröffentlicht.') throw Error(check.issue);
+  if(check.proof) target.proof=check.proof;
+  return JSON.stringify(target);
+}
+
 function infoCenterItemDto(row, attachments = [], options = {}) {
   const category = cleanInfoCenterCategory(row && row.category);
   return {
@@ -10220,6 +10256,7 @@ function infoCenterItemDto(row, attachments = [], options = {}) {
     richTitle:options.includeBody && row.rich_title ? JSON.parse(row.rich_title) : undefined,
     richSummary:options.includeBody && row.rich_summary ? JSON.parse(row.rich_summary) : undefined,
     richBody:options.includeBody && row.rich_body ? JSON.parse(row.rich_body) : undefined,
+    internalTarget:options.edit && row.internal_target ? JSON.parse(row.internal_target) : undefined,
     linkUrl:cleanLobbyTickerLink(row && row.link_url),
     actionLabel:cleanInfoCenterTitle(row && row.action_label),
     status:cleanInfoCenterStatus(row && row.status),
@@ -10286,7 +10323,18 @@ async function loadInfoCenterItem(env, user, itemId, options = {}) {
     row.is_read = 1;
   }
   const attachments = await infoCenterAttachmentsForItem(env, id);
-  return infoCenterItemDto(row, attachments, {includeBody:true});
+  const item = infoCenterItemDto(row, attachments, {includeBody:true});
+  if(row.internal_target){
+    item.actionLabel='';
+    try {
+      const result=await resolveInfoTarget(env,user,JSON.parse(row.internal_target));
+      if(result.ok && result.action){
+        item.internalAction=result.action;
+        item.actionLabel=cleanInfoCenterTitle(row.action_label);
+      }
+    } catch { /* An unavailable destination must not hide the article. */ }
+  }
+  return item;
 }
 
 async function listAdminInfoCenterItems(env) {
@@ -10302,7 +10350,7 @@ async function listAdminInfoCenterItems(env) {
   const items = [];
   for (const row of rows) {
     const attachments = await infoCenterAttachmentsForItem(env, row.id);
-    items.push(infoCenterItemDto(row, attachments, {includeBody:true}));
+    items.push(infoCenterItemDto(row, attachments, {includeBody:true,edit:true}));
   }
   return items;
 }
@@ -10396,7 +10444,19 @@ async function saveAdminInfoCenterItem(env, adminUser, body) {
   if (endsAt && Date.parse(endsAt) <= Date.parse(startsAt)) return {ok:false, status:400, code:'INVALID_INFO_PERIOD', message:'Das Enddatum muss nach dem Start liegen.'};
   const linkUrl = cleanLobbyTickerLink(body && body.linkUrl);
   if (String(body && body.linkUrl || '').trim() && !linkUrl) return {ok:false, status:400, code:'INVALID_INFO_LINK', message:'Der Link muss mit https:// oder / beginnen.'};
-  const actionLabel = cleanInfoCenterTitle(body && body.actionLabel) || (linkUrl ? 'Mehr erfahren' : '');
+  if(existing?.internal_target && !Object.hasOwn(body,'internalTarget')) {
+    return {ok:false,status:409,message:'Bitte die Seite neu laden, um das interne Linkziel zu erhalten.'};
+  }
+  let internalTarget=null;
+  if(body.internalTarget != null || existing?.internal_target){
+    if(!infoTargetEditor(adminUser,env)) return {ok:false,status:403,message:'Interne Zielauswahl nicht freigeschaltet.'};
+    if(body.internalTarget != null){
+      if(linkUrl) return {ok:false,status:400,message:'Bitte nur ein Linkziel auswählen.'};
+      try { internalTarget=await prepareInfoTarget(env,adminUser,body.internalTarget); }
+      catch(error){ return {ok:false,status:400,message:error.message}; }
+    }
+  }
+  const actionLabel = cleanInfoCenterTitle(body && body.actionLabel) || (linkUrl || internalTarget ? 'Mehr erfahren' : '');
   const itemId = existing ? String(existing.id) : crypto.randomUUID();
   const currentAttachments = existing ? await infoCenterAttachmentsForItem(env, itemId) : [];
   const keepIds = new Set((Array.isArray(body && body.keepAttachmentIds) ? body.keepAttachmentIds : []).map(String));
@@ -10470,17 +10530,17 @@ async function saveAdminInfoCenterItem(env, adminUser, body) {
     const writes = [];
     if (existing) {
       writes.push(env.DB.prepare(
-        `UPDATE info_center_items SET category = ?, title = ?, summary = ?, body = ?, rich_body = ?, rich_title = ?, rich_summary = ?, link_url = ?, action_label = ?,
+        `UPDATE info_center_items SET category = ?, title = ?, summary = ?, body = ?, rich_body = ?, rich_title = ?, rich_summary = ?, internal_target = ?, link_url = ?, action_label = ?,
                 status = ?, published_at = ?, starts_at = ?, ends_at = ?, show_in_ticker = ?, updated_at = ? WHERE id = ?`
-      ).bind(category, title, summary, content, richBody, richTitle, richSummary, linkUrl || null, actionLabel || null, status, publishedAt,
+      ).bind(category, title, summary, content, richBody, richTitle, richSummary, internalTarget, linkUrl || null, actionLabel || null, status, publishedAt,
         startsAt, endsAt, 0, now, itemId));
     } else {
       writes.push(env.DB.prepare(
         `INSERT INTO info_center_items
-           (id, category, title, summary, body, rich_body, rich_title, rich_summary, link_url, action_label, status, published_at, starts_at, ends_at,
+           (id, category, title, summary, body, rich_body, rich_title, rich_summary, internal_target, link_url, action_label, status, published_at, starts_at, ends_at,
             show_in_ticker, email_sent_at, created_by_user_id, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?)`
-      ).bind(itemId, category, title, summary, content, richBody, richTitle, richSummary, linkUrl || null, actionLabel || null, status, publishedAt,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?)`
+      ).bind(itemId, category, title, summary, content, richBody, richTitle, richSummary, internalTarget, linkUrl || null, actionLabel || null, status, publishedAt,
         startsAt, endsAt, 0, String(adminUser && adminUser.id || ''), now, now));
     }
 
@@ -13353,7 +13413,11 @@ async function handleAuthApi(request, env, url) {
   if (url.pathname === '/api/admin/info-center' && request.method === 'GET') {
     const admin = await requireAdminSession(request, env);
     if (!admin.ok) return admin.response;
-    try { return json({ok:true, items:await listAdminInfoCenterItems(env)}); }
+    try {
+      const areas=infoTargetEditor(admin.session.user,env)
+        ? Object.entries(aktuellAreas).map(([id,a])=>({id,label:a.label,members:!!a.members,contents:!!a.source})) : null;
+      return json({ok:true, areas, items:await listAdminInfoCenterItems(env)});
+    }
     catch (error) {
       console.error('Admin info center list failed', error && error.message ? error.message : String(error || 'unknown'));
       return json({ok:false, code:'ADMIN_INFO_CENTER_UNAVAILABLE', message:'Die Info-Center-Verwaltung konnte nicht geladen werden.'}, {status:500});
