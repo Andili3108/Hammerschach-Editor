@@ -139,54 +139,136 @@ const GamerEditor = (() => {
   function create(host, options){
     const bar = document.createElement('div');
     bar.className = 'ge-bar';
-    const area = document.createElement('div');
-    area.className = 'ge-text ge-area';
-    area.contentEditable = 'true';
-    area.setAttribute('role','textbox');
-    area.setAttribute('aria-multiline','true');
-    area.setAttribute('aria-label','Nachricht');
-    area.lang = 'de';
+    bar.setAttribute('role','group');
+    bar.setAttribute('aria-label','Text formatieren');
+    const strip = document.createElement('div');
+    strip.className = 'ge-strip';
+    const targetLabel = document.createElement('div');
+    targetLabel.className = 'ge-target';
+    const choices = document.createElement('div');
+    choices.className = 'ge-bar ge-choices';
+    choices.hidden = true;
+    const fields = Array.from(host.querySelectorAll('[data-ge-field]'));
+    const field = key => fields.find(el => el.dataset.geField === key);
+    const area = field('body');
+    let active = fields[0], openMenu = null, menuRange = null;
+    const ranges = new Map();
+    const bodyOnly = [];
+    const multiline = [];
     const tools = document.createElement('div');
     tools.className = 'ge-image-tools';
     tools.hidden = true;
     const hint = document.createElement('div');
     hint.className = 'ge-hint';
     hint.setAttribute('aria-live','polite');
-    host.append(bar,tools,area,hint);
-    let range = null, selected = null, moving = null, replacing = null;
+    strip.append(targetLabel,bar,choices,tools,hint);
+    host.prepend(strip);
+    let selected = null, moving = null, replacing = null;
     const files = options.files;
     const fileFor = img => files().find(f => keyOf(f) === img?.dataset.key);
     const images = () => Array.from(area.querySelectorAll('img'));
-    function remember(){
+    function closeMenu(){
+      if(openMenu) openMenu.setAttribute('aria-expanded','false');
+      openMenu = null;
+      menuRange = null;
+      choices.hidden = true;
+      choices.replaceChildren();
+    }
+    function activate(el){
+      if(active !== el){
+        closeMenu();
+        selectImage(null);
+      }
+      active = el;
+      fields.forEach(f => f.classList.toggle('ge-active',f === el));
+      targetLabel.textContent = el.getAttribute('aria-label');
+      bodyOnly.forEach(button => button.disabled = el !== area);
+      multiline.forEach(button => button.disabled = el === field('title'));
+    }
+    function current(el){
       const sel = getSelection();
-      if(sel.rangeCount && area.contains(sel.getRangeAt(0).commonAncestorContainer)){
-        range = sel.getRangeAt(0).cloneRange();
+      if(!sel?.rangeCount) return null;
+      const r = sel.getRangeAt(0);
+      return el.contains(r.commonAncestorContainer) ? r : null;
+    }
+    function remember(){
+      const r = current(active);
+      if(!openMenu && r && document.activeElement === active) ranges.set(active,r.cloneRange());
+    }
+    function restore(el = active, pinned = null){
+      const saved = pinned || ranges.get(el);
+      const live = current(el);
+      if(document.activeElement === el && live && (!pinned || (
+        live.startContainer === pinned.startContainer && live.startOffset === pinned.startOffset &&
+        live.endContainer === pinned.endContainer && live.endOffset === pinned.endOffset))) return;
+      el.focus({preventScroll:true});
+      const sel = getSelection();
+      if(saved && el.contains(saved.commonAncestorContainer)){
+        sel.removeAllRanges();
+        sel.addRange(saved.cloneRange());
+      } else if(!current(el)){
+        sel.selectAllChildren(el);
+        sel.collapseToEnd();
       }
     }
-    function restore(){
-      const saved = range;
-      area.focus({preventScroll:true});
-      const sel = getSelection();
-      sel.removeAllRanges();
-      if(saved && area.contains(saved.commonAncestorContainer)) sel.addRange(saved);
-      else {
-        const end = document.createRange();
-        end.selectNodeContents(area);
-        end.collapse(false);
-        sel.addRange(end);
+    // Browser formatting may replace nodes. Resolve a lost selection by its
+    // character positions, scoped to this field, even across nested spans.
+    function bookmark(el){
+      const r = current(el);
+      if(!r || r.collapsed || !r.toString()) return null;
+      const prefix = document.createRange();
+      prefix.selectNodeContents(el);
+      prefix.setEnd(r.startContainer,r.startOffset);
+      const start = prefix.toString().length;
+      return {start,end:start+r.toString().length};
+    }
+    function reselect(el, mark){
+      if(!mark) return;
+      const now = bookmark(el);
+      if(now?.start === mark.start && now.end === mark.end) return;
+      const walk = document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+      const r = document.createRange();
+      let offset = 0, started = false, node;
+      while((node = walk.nextNode())){
+        const next = offset + node.length;
+        if(!started && next > mark.start){
+          r.setStart(node,mark.start-offset);
+          started = true;
+        }
+        if(started && next >= mark.end){
+          r.setEnd(node,mark.end-offset);
+          const sel = getSelection();
+          sel.removeAllRanges();
+          sel.addRange(r);
+          return;
+        }
+        offset = next;
       }
+    }
+    function sync(el){
+      options.change(el.dataset.geField,el.innerText.replace(/\u00a0/g,' '));
     }
     function change(){
       images().forEach(img => { if(!fileFor(img)) img.remove(); });
       if(selected && !area.contains(selected)) selectImage(null);
       remember();
-      options.change(area.innerText.replace(/\u00a0/g,' '));
+      // Undo/redo may also affect the previously active editing host.
+      fields.forEach(sync);
     }
     function command(name, value = null){
-      restore();
+      const el = active;
+      restore(el);
+      const mark = /^(insertText|insertHTML|insertHorizontalRule|undo|redo)$/.test(name) ? null : bookmark(el);
       document.execCommand(name,false,value);
+      reselect(el,mark);
       change();
     }
+    // Capture before the browser can focus a toolbar control. Native selects
+    // are used only for image settings, never for formatting selected text.
+    strip.addEventListener('pointerdown',e => {
+      remember();
+      if(e.target.closest('button')) e.preventDefault();
+    },true);
     function button(label,title,action,container = bar){
       const el = document.createElement('button');
       el.type = 'button';
@@ -194,29 +276,48 @@ const GamerEditor = (() => {
       el.title = title;
       el.setAttribute('aria-label',title);
       el.onmousedown = e => e.preventDefault();
-      el.onclick = action;
+      el.onclick = () => {
+        if(el !== openMenu && container !== choices) closeMenu();
+        action();
+      };
       container.append(el);
       return el;
     }
     function menu(title, entries, action, container = bar){
+      if(container === bar){
+        const trigger = button(title + ' ▾',title,() => {
+          if(openMenu === trigger){ closeMenu(); restore(); return; }
+          closeMenu();
+          menuRange = current(active)?.cloneRange() || ranges.get(active);
+          openMenu = trigger;
+          trigger.setAttribute('aria-expanded','true');
+          entries.forEach(([value,label]) => {
+            const entry = button(label,label,() => {
+              const pinned = menuRange;
+              closeMenu();
+              restore(active,pinned);
+              action(value);
+            },choices);
+            if(inks.includes(value) || markers.includes(value)){
+              entry.style.setProperty('--ge-swatch',value);
+              entry.className = 'ge-swatch';
+            }
+          });
+          choices.hidden = false;
+          if(document.activeElement === trigger) choices.firstElementChild.focus();
+        });
+        trigger.setAttribute('aria-expanded','false');
+        return trigger;
+      }
       const select = document.createElement('select');
       select.title = title;
       select.setAttribute('aria-label',title);
-      if(container === bar) select.add(new Option(title,''));
-      entries.forEach(([value,label]) => {
-        const option = new Option(label,value);
-        if(inks.includes(value)){ option.style.color = value; option.style.background = 'white'; }
-        if(markers.includes(value)){ option.style.background = value; option.style.color = 'black'; }
-        select.add(option);
-      });
-      select.onchange = () => {
-        if(select.value) action(select.value);
-        if(container === bar) select.selectedIndex = 0;
-      };
+      entries.forEach(([value,label]) => select.add(new Option(label,value)));
+      select.onchange = () => action(select.value);
       container.append(select);
       return select;
     }
-    menu('Absatz',[['div','Normal'],['h2','Überschrift'],['h3','Zwischentitel']],v => command('formatBlock',v));
+    multiline.push(menu('Absatz',[['div','Normal'],['h2','Überschrift'],['h3','Zwischentitel']],v => command('formatBlock',v)));
     menu('Größe',[[2,'Klein'],[3,'Normal'],[4,'Groß'],[5,'Sehr groß']],v => command('fontSize',v));
     for(const [name,label,title] of [['bold','F','Fett'],['italic','K','Kursiv'],['underline','U','Unterstreichen'],['strikeThrough','S','Durchstreichen']]){
       button(label,title,() => command(name)).classList.add('ge-' + name);
@@ -224,8 +325,8 @@ const GamerEditor = (() => {
     menu('Farbe',inks.map((v,i) => [v,['Rot','Blau','Grün','Violett','Orange','Grau'][i]]),v => command('foreColor',v));
     menu('Marker',markers.map((v,i) => [v,['Gelb','Grün','Blau','Rosa'][i]]),v => command('hiliteColor',v));
     menu('Ausrichtung',[['Left','Links'],['Center','Mittig'],['Right','Rechts'],['Full','Blocksatz']],v => command('justify' + v));
-    button('• ≡','Aufzählung',() => command('insertUnorderedList'));
-    button('1. ≡','Nummerierung',() => command('insertOrderedList'));
+    multiline.push(button('• ≡','Aufzählung',() => command('insertUnorderedList')));
+    multiline.push(button('1. ≡','Nummerierung',() => command('insertOrderedList')));
     button('Link','Link einfügen',() => {
       const input = prompt('Link mit https:// oder http:// eingeben','https://');
       if(!input) return;
@@ -239,7 +340,7 @@ const GamerEditor = (() => {
         command('insertHTML',a.outerHTML);
       } else command('createLink',url);
     });
-    button('―','Trennlinie',() => command('insertHorizontalRule'));
+    bodyOnly.push(button('―','Trennlinie',() => command('insertHorizontalRule')));
     menu('Emoji',['♟️','♔','🏆','📅','📺','🎉','💡','👍','💪','😊','😉','😅','🤣','❤️'].map(v => [v,v]),v => command('insertText',v));
     const picker = document.createElement('input');
     picker.type = 'file';
@@ -251,7 +352,9 @@ const GamerEditor = (() => {
       if(file) options.upload(file,fileFor(replacing));
       picker.value = '';
     };
-    button('＋ Bild','Bild einfügen',() => { replacing = null; picker.click(); }).className = 'ge-add';
+    const addImage = button('＋ Bild','Bild einfügen',() => { replacing = null; picker.click(); });
+    addImage.className = 'ge-add';
+    bodyOnly.push(addImage);
     button('↶','Rückgängig',() => command('undo'));
     button('↷','Wiederholen',() => command('redo'));
     button('Tx','Formatierung entfernen',() => { command('unlink'); command('removeFormat'); });
@@ -290,11 +393,13 @@ const GamerEditor = (() => {
       caption.value = fileFor(img)?.caption || '';
     }
     function insert(file, oldFile){
+      closeMenu();
+      activate(area);
       const previous = images().find(img => fileFor(img) === (oldFile || file));
       const img = picture(file,previous ? {width:Number(previous.dataset.width),align:previous.dataset.align} : {});
       if(oldFile && previous) previous.replaceWith(img);
       else {
-        restore();
+        restore(area);
         const pos = getSelection().getRangeAt(0);
         pos.collapse(false);
         previous?.remove();
@@ -311,23 +416,45 @@ const GamerEditor = (() => {
       img.scrollIntoView({block:'nearest'});
     }
     document.addEventListener('selectionchange',remember);
-    area.addEventListener('keyup',remember);
-    area.addEventListener('mouseup',remember);
-    area.addEventListener('input',change);
-    area.addEventListener('dragstart',e => e.preventDefault());
-    area.addEventListener('drop',e => e.preventDefault());
-    area.addEventListener('paste',e => {
-      e.preventDefault();
-      remember();
-      const image = Array.from(e.clipboardData.files).find(file => file.type.startsWith('image/'));
-      if(image){
-        const suffix = {'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[image.type];
-        const file = suffix && !/\.(?:png|jpe?g|webp)$/i.test(image.name)
-          ? new File([image],'Screenshot.' + suffix,{type:image.type}) : image;
-        options.upload(file);
+    for(const el of fields){
+      el.classList.add('ge-text','ge-area');
+      el.contentEditable = 'true';
+      el.setAttribute('role','textbox');
+      el.setAttribute('aria-multiline',String(el !== field('title')));
+      el.lang = 'de';
+      el.addEventListener('focus',() => activate(el));
+      el.addEventListener('pointerdown',() => { closeMenu(); activate(el); });
+      el.addEventListener('keyup',remember);
+      el.addEventListener('mouseup',remember);
+      el.addEventListener('input',() => { if(openMenu) closeMenu(); change(); });
+      el.addEventListener('dragstart',e => e.preventDefault());
+      el.addEventListener('drop',e => e.preventDefault());
+      if(el === field('title')){
+        el.addEventListener('keydown',e => {
+          if(e.key === 'Enter' && !e.isComposing){ e.preventDefault(); field('summary').focus(); }
+        });
+        el.addEventListener('beforeinput',e => {
+          if(['insertParagraph','insertLineBreak'].includes(e.inputType)) e.preventDefault();
+        });
       }
-      else command('insertText',e.clipboardData.getData('text/plain'));
-    });
+      el.addEventListener('paste',e => {
+        e.preventDefault();
+        activate(el);
+        remember();
+        const image = Array.from(e.clipboardData.files).find(file => file.type.startsWith('image/'));
+        if(image){
+          if(el !== area){ hint.textContent = 'Bilder bitte in die Nachricht einfügen.'; return; }
+          const suffix = {'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[image.type];
+          const file = suffix && !/\.(?:png|jpe?g|webp)$/i.test(image.name)
+            ? new File([image],'Screenshot.' + suffix,{type:image.type}) : image;
+          options.upload(file);
+        } else {
+          const text = e.clipboardData.getData('text/plain');
+          command('insertText',el === field('title') ? text.replace(/[\r\n]+/g,' ') : text);
+        }
+      });
+    }
+    activate(active);
     area.addEventListener('click',e => {
       remember();
       if(e.target.localName === 'img') selectImage(e.target);
@@ -350,7 +477,9 @@ const GamerEditor = (() => {
         if(img) img.alt = file.altText || file.name;
         if(img && img === selected) caption.value = file.caption;
       },
+      focus(key){ field(key).focus(); },
       escape(){
+        if(openMenu){ closeMenu(); restore(); return true; }
         if(moving || selected){ selectImage(null); return true; }
         if(host.classList.contains('ge-full')){ fullscreen(false); return true; }
         return false;
@@ -360,17 +489,28 @@ const GamerEditor = (() => {
         change();
       },
       set(item){
-        range = null;
+        closeMenu();
+        ranges.clear();
         selectImage(null);
         fullscreen(false);
-        area.replaceChildren();
-        if(item?.richBody) render(area,item.richBody,files(),options.load,true);
-        else if(item?.body) area.textContent = item.body;
-        area.scrollTop = 0;
-        change();
+        for(const el of fields){
+          const key = el.dataset.geField;
+          const rich = item?.['rich' + key[0].toUpperCase() + key.slice(1)];
+          el.style.textAlign = '';
+          el.replaceChildren();
+          if(rich?.length) render(el,rich,files(),options.load,true);
+          else if(item?.[key]) el.textContent = item[key];
+          el.scrollTop = 0;
+          sync(el);
+        }
+        activate(fields[0]);
       },
       message(text){ hint.textContent = text; },
-      data:() => read(area)
+      data(key = 'body'){
+        const el = field(key);
+        const nodes = read(el);
+        return el.style.textAlign ? [{tag:'div',align:el.style.textAlign,children:nodes}] : nodes;
+      }
     };
   }
   return {create,render};

@@ -184,10 +184,12 @@ function renderInfoCenterDetail(item){
   meta.className = 'info-center-detail-meta';
   meta.textContent = (item.icon || 'ℹ️') + ' ' + (item.categoryLabel || 'Mitteilung') + ' · ' + infoCenterDate(item.publishedAt || item.startsAt);
   const title = document.createElement('h4');
-  title.textContent = item.title || 'Mitteilung';
-  const summary = document.createElement('p');
+  if(item.richTitle?.length) GamerEditor.render(title,item.richTitle,[]);
+  else title.textContent = item.title || 'Mitteilung';
+  const summary = document.createElement('div');
   summary.className = 'info-center-detail-summary';
-  summary.textContent = item.summary || '';
+  if(item.richSummary?.length) GamerEditor.render(summary,item.richSummary,[]);
+  else summary.textContent = item.summary || '';
   const body = document.createElement('div');
   body.className = 'info-center-detail-body';
   const allFiles = Array.isArray(item.attachments) ? item.attachments : [];

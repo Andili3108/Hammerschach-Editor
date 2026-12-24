@@ -11,9 +11,11 @@ let adminInfoCenterNewFiles = [];
 let adminInfoCenterBusy = false;
 let adminInfoReading = false;
 const adminImageUrls = new Set();
+const adminInfoFields = {title:adminInfoCenterItemTitle,summary:adminInfoCenterSummary,body:adminInfoCenterBody};
+const adminInfoTitleCount = document.getElementById('adminInfoTitleCount');
 const adminInfoEditor = GamerEditor.create(document.getElementById('adminInfoEditor'),{
   files:adminInfoCenterAllFiles,
-  change:text => { adminInfoCenterBody.value = text; adminInfoCenterUpdateCounts(); },
+  change:(key,text) => { adminInfoFields[key].value = text; adminInfoCenterUpdateCounts(); },
   load:(file,img) => loadInfoCenterImage(file,img,adminImageUrls),
   upload:(file,previous) => addAdminInfoFiles([file],true,previous),
   remove:removeAdminInfoFile,
@@ -94,6 +96,7 @@ function readAdminInfoCenterFile(file){
 }
 
 function adminInfoCenterUpdateCounts(){
+  adminInfoTitleCount.textContent = adminInfoCenterItemTitle.value.length + ' / 120';
   if(adminInfoCenterSummaryCount) adminInfoCenterSummaryCount.textContent = String(adminInfoCenterSummary ? adminInfoCenterSummary.value.length : 0) + ' / 280';
   if(adminInfoCenterBodyCount) adminInfoCenterBodyCount.textContent = String(adminInfoCenterBody ? adminInfoCenterBody.value.length : 0) + ' / 12000';
 }
@@ -239,8 +242,6 @@ function resetAdminInfoCenterForm(){
   if(adminInfoCenterFormTitle) adminInfoCenterFormTitle.textContent = 'Neue Mitteilung';
   if(adminInfoCenterCategory) adminInfoCenterCategory.value = 'news';
   if(adminInfoCenterStatusSelect) adminInfoCenterStatusSelect.value = 'draft';
-  if(adminInfoCenterItemTitle) adminInfoCenterItemTitle.value = '';
-  if(adminInfoCenterSummary) adminInfoCenterSummary.value = '';
   releaseAdminImages();
   adminInfoEditor.set(null);
   if(adminInfoCenterLinkUrl) adminInfoCenterLinkUrl.value = '';
@@ -263,8 +264,6 @@ function editAdminInfoCenterItem(item){
   if(adminInfoCenterFormTitle) adminInfoCenterFormTitle.textContent = 'Mitteilung bearbeiten';
   if(adminInfoCenterCategory) adminInfoCenterCategory.value = item.category || 'news';
   if(adminInfoCenterStatusSelect) adminInfoCenterStatusSelect.value = item.status || 'draft';
-  if(adminInfoCenterItemTitle) adminInfoCenterItemTitle.value = item.title || '';
-  if(adminInfoCenterSummary) adminInfoCenterSummary.value = item.summary || '';
   releaseAdminImages();
   adminInfoEditor.set(item);
   if(adminInfoCenterLinkUrl) adminInfoCenterLinkUrl.value = item.linkUrl || '';
@@ -276,7 +275,7 @@ function editAdminInfoCenterItem(item){
   adminInfoCenterUpdateCounts();
   updateAdminInfoCenterChannelUi();
   renderAdminInfoCenterFiles();
-  if(adminInfoCenterItemTitle) adminInfoCenterItemTitle.focus();
+  adminInfoEditor.focus('title');
 }
 
 function adminInfoCenterStatusLabel(item){
@@ -345,6 +344,8 @@ function adminInfoCenterFormPreviewItem(){
   return {
     id:'preview', category, categoryLabel:labels[category] || 'Mitteilung', icon:icons[category] || 'ℹ️',
     title:String(adminInfoCenterItemTitle && adminInfoCenterItemTitle.value || '').trim() || 'Überschrift der Mitteilung',
+    richTitle:adminInfoCenterItemTitle.value.trim() ? adminInfoEditor.data('title') : null,
+    richSummary:adminInfoCenterSummary.value.trim() ? adminInfoEditor.data('summary') : null,
     summary:String(adminInfoCenterSummary && adminInfoCenterSummary.value || '').trim() || 'Der Kurztext erscheint hier.',
     body:String(adminInfoCenterBody && adminInfoCenterBody.value || '').trim() || 'Der Nachrichtentext erscheint hier.',
     publishedAt:new Date().toISOString(), linkUrl:String(adminInfoCenterLinkUrl && adminInfoCenterLinkUrl.value || '').trim(),
@@ -362,9 +363,13 @@ function previewAdminInfoCenterItem(item){
 async function saveAdminInfoCenter(event){
   if(event) event.preventDefault();
   if(adminInfoCenterBusy || adminInfoReading || !isCurrentUserAdmin()) return;
-  if(adminInfoCenterBody.value.trim().length < 3 || adminInfoCenterBody.value.length > 12000){
-    setAdminInfoCenterStatus('Bitte eine Nachricht mit 3 bis 12.000 Zeichen eingeben.', 'error');
-    return;
+  for(const [key,label,max] of [['title','Überschrift',120],['summary','Kurztext',280],['body','Nachricht',12000]]){
+    const value = adminInfoFields[key].value;
+    if(value.trim().length < 3 || value.length > max){
+      adminInfoEditor.focus(key);
+      setAdminInfoCenterStatus(label + ' muss 3 bis ' + max.toLocaleString('de-DE') + ' Zeichen enthalten.', 'error');
+      return;
+    }
   }
   const sendEmail = !!(adminInfoCenterEmailCheckbox && adminInfoCenterEmailCheckbox.checked);
   if(sendEmail && !window.confirm('Diese Mitteilung wirklich zusätzlich per E-Mail an die berechtigten Mitglieder versenden?')) return;
@@ -379,6 +384,8 @@ async function saveAdminInfoCenter(event){
       status:String(adminInfoCenterStatusSelect && adminInfoCenterStatusSelect.value || 'draft'),
       title:String(adminInfoCenterItemTitle && adminInfoCenterItemTitle.value || ''),
       summary:String(adminInfoCenterSummary && adminInfoCenterSummary.value || ''),
+      richTitle:adminInfoEditor.data('title'),
+      richSummary:adminInfoEditor.data('summary'),
       richBody:adminInfoEditor.data(),
       body:String(adminInfoCenterBody && adminInfoCenterBody.value || ''),
       linkUrl:String(adminInfoCenterLinkUrl && adminInfoCenterLinkUrl.value || ''),
@@ -419,7 +426,6 @@ if(adminInfoCenterResetBtn) adminInfoCenterResetBtn.addEventListener('click', ()
 if(adminInfoCenterForm) adminInfoCenterForm.addEventListener('submit', saveAdminInfoCenter);
 if(adminInfoCenterFiles) adminInfoCenterFiles.addEventListener('change', selectAdminInfoCenterFiles);
 if(adminInfoCenterStatusSelect) adminInfoCenterStatusSelect.addEventListener('change', updateAdminInfoCenterChannelUi);
-if(adminInfoCenterSummary) adminInfoCenterSummary.addEventListener('input', adminInfoCenterUpdateCounts);
 if(adminInfoCenterPreviewBtn) adminInfoCenterPreviewBtn.addEventListener('click', () => previewAdminInfoCenterItem(adminInfoCenterFormPreviewItem()));
 if(adminInfoCenterBackdrop) adminInfoCenterBackdrop.addEventListener('click', event => { if(event.target === adminInfoCenterBackdrop) closeAdminInfoCenter(true); });
 document.addEventListener('keydown', event => {
