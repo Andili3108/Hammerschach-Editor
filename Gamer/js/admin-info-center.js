@@ -324,7 +324,7 @@ function renderAdminInfoCenterItems(){
   adminInfoCenterItems.forEach(item => {
     const card = document.createElement('div');
     card.className = 'admin-info-center-card status-' + String(item.status || 'draft');
-    const title = document.createElement('div'); title.className = 'admin-info-center-card-title'; title.textContent = (item.icon || 'ℹ️') + ' ' + (item.title || 'Mitteilung');
+    const title = document.createElement('div'); title.className = 'admin-info-center-card-title'; title.textContent = (item.icon || 'ℹ️') + ' ' + (item.title || item.listTitle || 'Mitteilung');
     const summary = document.createElement('div'); summary.className = 'admin-info-center-card-summary'; summary.textContent = item.summary || '';
     const meta = document.createElement('div'); meta.className = 'admin-info-center-card-meta';
     meta.textContent = adminInfoCenterStatusLabel(item) + ' · ' + (item.categoryLabel || 'Mitteilung') + ' · ' + formatAdminDateTime(item.publishedAt || item.startsAt || item.createdAt) + ' · ' + Number(item.attachmentCount || 0) + ' Datei(en)' + (item.emailSentAt ? ' · Mail versendet' : '');
@@ -391,7 +391,7 @@ function adminInfoCenterFormPreviewItem(){
   const icons = {news:'ℹ️', update:'🛠️', event:'📅', service:'⚙️'};
   return {
     id:'preview', category, categoryLabel:labels[category] || 'Mitteilung', icon:icons[category] || 'ℹ️',
-    title:String(adminInfoCenterItemTitle && adminInfoCenterItemTitle.value || '').trim() || 'Überschrift der Mitteilung',
+    title:String(adminInfoCenterItemTitle && adminInfoCenterItemTitle.value || '').trim(),
     richTitle:adminInfoCenterItemTitle.value.trim() ? adminInfoEditor.data('title') : null,
     richSummary:adminInfoEditor.data('summary'),
     summary:String(adminInfoCenterSummary && adminInfoCenterSummary.value || '').trim(),
@@ -417,9 +417,9 @@ async function saveAdminInfoCenter(event){
   }
   for(const [key,label,max] of [['title','Überschrift',120],['summary','Kurztext',280],['body','Nachricht',12000]]){
     const value = adminInfoFields[key].value;
-    if((key !== 'summary' && value.trim().length < 3) || value.length > max){
+    if((key === 'body' && value.trim().length < 3) || value.length > max){
       adminInfoEditor.focus(key);
-      setAdminInfoCenterStatus(key === 'summary' ? 'Der Kurztext darf höchstens 280 Zeichen enthalten.' : label + ' muss 3 bis ' + max.toLocaleString('de-DE') + ' Zeichen enthalten.', 'error');
+      setAdminInfoCenterStatus(key === 'body' ? 'Die Nachricht muss 3 bis 12.000 Zeichen enthalten.' : label + ' darf höchstens ' + max + ' Zeichen enthalten.', 'error');
       return;
     }
   }
@@ -436,7 +436,7 @@ async function saveAdminInfoCenter(event){
       status:String(adminInfoCenterStatusSelect && adminInfoCenterStatusSelect.value || 'draft'),
       title:String(adminInfoCenterItemTitle && adminInfoCenterItemTitle.value || ''),
       summary:String(adminInfoCenterSummary && adminInfoCenterSummary.value || ''),
-      richTitle:adminInfoEditor.data('title'),
+      richTitle:adminInfoCenterItemTitle.value.trim() ? adminInfoEditor.data('title') : [],
       richSummary:adminInfoEditor.data('summary'),
       richBody:adminInfoEditor.data(),
       body:String(adminInfoCenterBody && adminInfoCenterBody.value || ''),
@@ -459,7 +459,7 @@ async function saveAdminInfoCenter(event){
 
 async function deleteAdminInfoCenterItem(item){
   if(adminInfoCenterBusy || adminInfoReading || !item || !item.id) return;
-  if(!window.confirm('Info-Center-Mitteilung „' + (item.title || 'ohne Titel') + '“ wirklich löschen?')) return;
+  if(!window.confirm('Info-Center-Mitteilung „' + (item.title || item.listTitle || 'ohne Titel') + '“ wirklich löschen?')) return;
   adminInfoCenterBusy = true;
   setAdminInfoCenterStatus('Mitteilung wird gelöscht…', '');
   try{

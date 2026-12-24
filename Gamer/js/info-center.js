@@ -61,8 +61,8 @@ function updateInfoCenterBar(){
     button.className = 'info-center-overview-item' + (item.unread ? ' unread' : '');
     button.dataset.infoCenterId = String(item.id || '');
     const title = document.createElement('strong');
-    title.textContent = (item.icon || 'ℹ️') + ' ' + (item.title || 'Mitteilung');
-    button.title = item.title || 'Mitteilung';
+    title.textContent = (item.icon || 'ℹ️') + ' ' + (item.title || item.listTitle || 'Mitteilung');
+    button.title = item.title || item.listTitle || 'Mitteilung';
     const meta = document.createElement('span');
     meta.className = 'info-center-overview-meta';
     meta.textContent = (item.categoryLabel || 'Mitteilung') + (item.unread ? ' · Neu' : '');
@@ -109,7 +109,7 @@ function renderInfoCenterList(){
     date.textContent = infoCenterDate(item.publishedAt || item.startsAt);
     head.append(category, date);
     const title = document.createElement('strong');
-    title.textContent = item.title || 'Mitteilung';
+    title.textContent = item.title || item.listTitle || 'Mitteilung';
     const summary = document.createElement('span');
     summary.className = 'info-center-list-summary';
     summary.textContent = item.summary || '';
@@ -184,9 +184,13 @@ function renderInfoCenterDetail(item){
   const meta = document.createElement('div');
   meta.className = 'info-center-detail-meta';
   meta.textContent = (item.icon || 'ℹ️') + ' ' + (item.categoryLabel || 'Mitteilung') + ' · ' + infoCenterDate(item.publishedAt || item.startsAt);
-  const title = document.createElement('h4');
-  if(item.richTitle?.length) GamerEditor.render(title,item.richTitle,[]);
-  else title.textContent = item.title || 'Mitteilung';
+  infoCenterDetail.append(meta);
+  if(item.title?.trim()){
+    const title = document.createElement('h4');
+    if(item.richTitle?.length) GamerEditor.render(title,item.richTitle,[]);
+    else title.textContent = item.title;
+    infoCenterDetail.append(title);
+  }
   const summary = document.createElement('div');
   summary.className = 'info-center-detail-summary';
 
@@ -204,7 +208,6 @@ function renderInfoCenterDetail(item){
     paragraph.textContent = block.trim();
     body.appendChild(paragraph);
   });
-  infoCenterDetail.append(meta, title);
   if(summary.textContent.trim() || summaryImages.size) infoCenterDetail.append(summary);
   infoCenterDetail.append(body);
 
