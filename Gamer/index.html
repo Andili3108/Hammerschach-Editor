@@ -40,6 +40,7 @@
 </script>
 <!-- Design v11: produktive Hammerschach-Turnierzentrale -->
   <link rel="stylesheet" href="css/gamer.css?v=20261205-webapp" />
+  <link rel="stylesheet" href="css/gamer-editor.css?v=20261224-1" />
 <link rel="stylesheet" href="css/move-notation.css?v=20260917-theme-3">
 <link rel="stylesheet" href="css/my-games-overview.css?v=20261201-zugpfeile-1">
 <link rel="stylesheet" href="css/member-games.css?v=20260917-theme-3">
@@ -1260,8 +1261,8 @@
           <h4>35. Turnierübersicht in der Lobby</h4>
           <p>Ganz oben in der Mitglieder-Lobby zeigt der gelbe Turnierbereich offene, ausgebuchte und laufende Turniere kompakt untereinander. Anstehende Turniere – mit offener Anmeldung oder bereits ausgebucht – stehen zuerst, laufende Turniere darunter. Über <strong>„Öffnen“</strong> gelangst du direkt zum jeweiligen Turnier; weitere und beendete Turniere erreichst du über <strong>„Alle Turniere“</strong> im Turnierfeld. Außerhalb der Desktop-Lobby bleibt „🏆 Turniere“ im Header beziehungsweise mobilen Menü erreichbar.</p>
           <h4>36. Info-Center</h4>
-          <p>Direkt unter der Turnierübersicht zeigt das blaue Info-Center-Karussell veröffentlichte Neuigkeiten, Gamer-Updates, Veranstaltungen und Servicehinweise. Mit den Pfeilen kannst du zwischen den Mitteilungen blättern. Ein Klick auf die Mitteilung öffnet das vollständige Info-Center; dort stehen weiterhin alle Informationen chronologisch bereit und ungelesene Einträge sind mit <strong>„Neu“</strong> gekennzeichnet. Bilder, PDF- und PGN-Dateien können einer Mitteilung beigefügt werden.</p>
-          <p>Andili verwaltet die Inhalte unter <strong>„Mein Profil“ → „Administration“ → „Redaktion“ → „Info-Center“</strong>. Eine Mitteilung kann als Entwurf gespeichert, veröffentlicht oder archiviert werden. Veröffentlichte Mitteilungen erscheinen automatisch im Info-Center-Karussell und können – nach ausdrücklicher Bestätigung – optional zusätzlich per E-Mail angekündigt werden.</p>
+          <p>Das Info-Center zeigt veröffentlichte Neuigkeiten, Gamer-Updates, Veranstaltungen und Servicehinweise. Ein Klick auf eine Mitteilung öffnet das vollständige Info-Center. Dort stehen weiterhin alle Informationen chronologisch bereit und ungelesene Einträge sind mit <strong>„Neu“</strong> gekennzeichnet. Bilder im Text kannst du zum Vergrößern antippen. PDF- und PGN-Dateien findest du unter dem Beitrag.</p>
+          <p>Andili verwaltet die Inhalte unter <strong>„Mein Profil“ → „Administration“ → „Redaktion“ → „Info-Center“</strong>. Eine Mitteilung kann als Entwurf gespeichert, veröffentlicht oder archiviert werden. Veröffentlichte Mitteilungen erscheinen automatisch in der Info-Center-Übersicht und können – nach ausdrücklicher Bestätigung – optional zusätzlich per E-Mail angekündigt werden.</p>
         </div>
         <div class="info-actions">
           <button id="infoCloseBtn" class="button-flat" type="button">Schließen</button>
@@ -1761,7 +1762,7 @@
     <div id="adminInfoCenterBackdrop" class="identity-backdrop" hidden>
       <div class="identity-modal admin-info-center-modal" role="dialog" aria-modal="true" aria-labelledby="adminInfoCenterTitle">
         <h3 id="adminInfoCenterTitle">Info-Center verwalten</h3>
-        <p>Mitteilungen bleiben im Info-Center nachlesbar und erscheinen nach der Veröffentlichung automatisch im blauen Info-Center-Karussell. E-Mail ist ein optionaler zusätzlicher Kanal.</p>
+        <p>Mitteilungen bleiben im Info-Center nachlesbar und erscheinen nach der Veröffentlichung automatisch in der Info-Center-Übersicht. E-Mail ist ein optionaler zusätzlicher Kanal.</p>
         <div class="admin-info-center-grid">
           <section class="admin-info-center-panel">
             <div class="admin-info-center-form-head"><h4 id="adminInfoCenterFormTitle">Neue Mitteilung</h4><button id="adminInfoCenterResetBtn" class="button-flat" type="button">Neue Mitteilung</button></div>
@@ -1772,7 +1773,10 @@
               </div>
               <label>Überschrift<input id="adminInfoCenterItemTitle" type="text" maxlength="120" required /></label>
               <label>Kurztext<textarea id="adminInfoCenterSummary" maxlength="280" required></textarea><span id="adminInfoCenterSummaryCount" class="admin-info-center-count">0 / 280</span></label>
-              <label>Nachricht<textarea id="adminInfoCenterBody" class="admin-info-center-body-input" maxlength="12000" required></textarea><span id="adminInfoCenterBodyCount" class="admin-info-center-count">0 / 12000</span></label>
+              <div class="ge-label">Nachricht <span id="adminInfoCenterBodyCount" class="admin-info-center-count">0 / 12000</span></div>
+              <textarea id="adminInfoCenterBody" hidden></textarea>
+              <div id="adminInfoEditor" class="ge-editor"></div>
+              <div class="ge-help">Text markieren und formatieren. Mit „＋ Bild“ oder per Zwischenablage einfügen. Bild antippen, um es zu bearbeiten.</div>
               <div class="admin-info-center-row">
                 <label>Link · optional<input id="adminInfoCenterLinkUrl" type="url" maxlength="500" placeholder="https://www.andili.de/…" /></label>
                 <label>Schaltflächentext<input id="adminInfoCenterActionLabel" type="text" maxlength="80" placeholder="Mehr erfahren" /></label>
@@ -1781,14 +1785,14 @@
                 <label>Sichtbar ab<input id="adminInfoCenterStartsAt" type="datetime-local" required /></label>
                 <label>Sichtbar bis · optional<input id="adminInfoCenterEndsAt" type="datetime-local" /></label>
               </div>
-              <label class="admin-info-center-upload">Bilder, PDF oder PGN · maximal 4 Dateien
+              <label class="admin-info-center-upload">Anhänge · Bilder, PDF oder PGN · insgesamt 4 Dateien inkl. Bilder im Text
                 <input id="adminInfoCenterFiles" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.pdf,.pgn,image/jpeg,image/png,image/webp,application/pdf,application/x-chess-pgn,text/plain" />
               </label>
               <div id="adminInfoCenterFilesList" class="admin-info-center-files"></div>
               <div class="admin-info-center-options">
                 <label><input id="adminInfoCenterEmailCheckbox" type="checkbox" /> Zusätzlich per E-Mail versenden</label>
               </div>
-              <div class="admin-info-center-mail-note">E-Mail ist standardmäßig ausgeschaltet und wird nur beim ausdrücklich bestätigten Speichern versendet.</div>
+              <div class="admin-info-center-mail-note">Versand nur nach Bestätigung. Die E-Mail enthält Klartext und einen Direktlink. Bei mehr als 5.000 Zeichen wird der Text gekürzt. Bilder und Dateien bleiben im Info-Center.</div>
               <div class="admin-info-center-submit"><button id="adminInfoCenterPreviewBtn" class="button-flat" type="button">Vorschau</button><button id="adminInfoCenterSaveBtn" type="submit">Mitteilung speichern</button></div>
             </form>
             <div id="adminInfoCenterStatus" class="admin-info-center-status" aria-live="polite"></div>
@@ -3072,8 +3076,9 @@
 <script src="js/game-moments.js?v=20260917-theme-3"></script>
 <script src="js/chess-chronicle.js?v=20260917-theme-3"></script>
 <script src="js/lobby-ticker.js?v=20260927-series-3"></script>
-<script src="js/info-center.js?v=20261205-aktuell"></script>
-<script src="js/admin-info-center.js?v=20260920-info-three-7"></script>
+<script src="js/gamer-editor.js?v=20261224-1"></script>
+<script src="js/info-center.js?v=20261224-1"></script>
+<script src="js/admin-info-center.js?v=20261224-1"></script>
 <script src="js/account-profile.js?v=20260917-theme-3"></script>
 <script src="js/auth-recovery.js?v=20260918-password-reset-1"></script>
 <script src="js/rating-history.js?v=20260920-profile-1"></script>
