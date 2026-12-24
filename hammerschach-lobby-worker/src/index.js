@@ -10147,10 +10147,9 @@ function cleanInfoCenterFileDescription(value) {
 }
 
 // The editor stores a restricted document tree, never arbitrary HTML or image URLs.
-function infoCenterDocument(nodes, images, textLimit = 0) {
+function infoCenterDocument(nodes, images, textLimit = 0, seen = new Set()) {
   const tags = new Set('div p h2 h3 b i u s strong em span a ul ol li br hr img'.split(' '));
-  const seen = new Set();
-  let count = 0, characters = 0;
+  let count = 0, characters = 0, hasImage = false;
   function clean(list, depth) {
     if (!Array.isArray(list) || depth > 32) throw Error();
     return list.map(node => {
@@ -10161,11 +10160,12 @@ function infoCenterDocument(nodes, images, textLimit = 0) {
         return node;
       }
       if (!node || !tags.has(node.tag)) throw Error();
-      if (textLimit && ['img','hr'].includes(node.tag)) throw Error();
+      if (textLimit && node.tag === 'hr') throw Error();
       const out = {tag:node.tag};
       if (['left','right','center','justify'].includes(node.align)) out.align = node.align;
       if (node.tag === 'img') {
-        const id = images.get(node.key);
+        const id = images?.get(node.key);
+        hasImage = true;
         if (!id || seen.has(id)) throw Error();
         seen.add(id);
         out.key = id;
@@ -10186,7 +10186,7 @@ function infoCenterDocument(nodes, images, textLimit = 0) {
     });
   }
   const result = JSON.stringify(clean(nodes, 0));
-  if (result.length > (textLimit ? 48000 : 180000) || (textLimit && !characters)) throw Error();
+  if (result.length > (textLimit ? 48000 : 180000) || (textLimit && !characters && !hasImage)) throw Error();
   return result;
 }
 
@@ -10379,10 +10379,10 @@ async function saveAdminInfoCenterItem(env, adminUser, body) {
   const category = cleanInfoCenterCategory(body && body.category);
   const title = cleanInfoCenterTitle(body && body.title);
   const content = cleanInfoCenterBody(body && body.body);
-  const summary = cleanInfoCenterSummary(body && body.summary) || cleanInfoCenterSummary(content);
+  const summary = cleanInfoCenterSummary(body && body.summary);
   const status = cleanInfoCenterStatus(body && body.status);
-  if (title.length < 3 || summary.length < 3 || content.length < 3) {
-    return {ok:false, status:400, code:'INVALID_INFO_TEXT', message:'Bitte Überschrift, Kurztext und Nachricht vollständig eingeben.'};
+  if (title.length < 3 || content.length < 3) {
+    return {ok:false, status:400, code:'INVALID_INFO_TEXT', message:'Bitte Überschrift und Nachricht vollständig eingeben.'};
   }
   if (body && body.sendEmail === true && status !== 'published') {
     return {ok:false, status:400, code:'INFO_EMAIL_REQUIRES_PUBLISH', message:'Eine zusätzliche E-Mail kann nur beim Veröffentlichen versendet werden.'};
@@ -10442,8 +10442,12 @@ async function saveAdminInfoCenterItem(env, adminUser, body) {
   let richTitle = null, richSummary = null, richBody = null;
   try {
     if (body.richTitle != null) richTitle = infoCenterDocument(body.richTitle, null, 120);
-    if (body.richSummary != null) richSummary = infoCenterDocument(body.richSummary, null, 280);
-    if (body.richBody != null) richBody = infoCenterDocument(body.richBody, images);
+    const embedded = new Set();
+    // An empty array explicitly clears a previously formatted summary.
+    if (body.richSummary != null && !(Array.isArray(body.richSummary) && !body.richSummary.length)) {
+      richSummary = infoCenterDocument(body.richSummary, images, 280, embedded);
+    }
+    if (body.richBody != null) richBody = infoCenterDocument(body.richBody, images, 0, embedded);
   } catch (_) {
     return {ok:false, status:400, code:'INVALID_INFO_DOCUMENT', message:'Bitte Formatierung, Links und eingebettete Bilder prüfen.'};
   }
