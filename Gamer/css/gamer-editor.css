@@ -1,0 +1,67 @@
+.ge-editor,.ge-text,.admin-info-center-panel{min-width:0}
+.ge-label,.ge-help,.ge-hint{color:var(--ui-muted);font:700 12px/1.45 Arial,sans-serif}
+.ge-label{display:flex;justify-content:space-between}
+.ge-help{font-weight:500;margin-top:-4px}
+.ge-editor{border:1px solid rgb(var(--ui-line-rgb) / .23);border-radius:12px;background:var(--ui-surface);overflow:hidden}
+.ge-editor:focus-within{border-color:var(--ui-accent)}
+.ge-bar,.ge-image-tools{display:flex;flex-wrap:wrap;gap:4px;padding:7px;background:var(--ui-surface-alt);border-bottom:1px solid rgb(var(--ui-line-rgb) / .14)}
+.ge-editor [hidden],#adminInfoCenterBody[hidden]{display:none!important}
+.ge-editor :is(.ge-bar,.ge-image-tools) :is(button,select){
+  box-sizing:border-box;width:auto!important;min-width:30px!important;min-height:32px!important;
+  margin:0;padding:4px 7px!important;border-radius:7px!important;border:1px solid rgb(var(--ui-line-rgb) / .19)!important;
+  background:var(--ui-surface)!important;color:var(--ui-text)!important;font:600 13px/1.2 Arial,sans-serif!important;
+  cursor:pointer;box-shadow:none!important;text-shadow:none!important;letter-spacing:normal
+}
+.ge-editor .ge-bar button.ge-bold{font-weight:1000!important}
+.ge-editor .ge-bar button.ge-italic{font-style:italic!important}
+.ge-underline{text-decoration:underline}
+.ge-strikeThrough{text-decoration:line-through}
+.ge-editor .ge-bar button.ge-add,.ge-editor .ge-bar button:hover,.ge-editor .ge-image-tools button:hover{background:var(--ui-accent)!important;color:var(--ui-on-accent)!important}
+.ge-hint:not(:empty){padding:6px 10px;color:var(--ui-accent)}
+.ge-area{box-sizing:border-box;min-height:220px;max-height:44vh;padding:14px;cursor:text;outline:none;overflow:auto;resize:vertical}
+.ge-editor.ge-full{position:fixed;inset:1.5%;display:flex;flex-direction:column;z-index:20;overflow:auto;box-shadow:0 0 0 200vmax rgb(0 0 0 / .5)}
+.ge-full .ge-area{flex:1;max-height:none;resize:none}
+.admin-info-center-modal:has(.ge-full){transform:none;overflow:visible}
+.admin-info-center-file-head{flex-wrap:wrap}
+.admin-info-center-file-head span{flex:1 1 110px}
+.ge-text.ge-text,.identity-modal .ge-text p{color:var(--ui-text);font:400 16px/1.55 Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}
+:is(.info-modal,.identity-modal) .ge-text :is(h2,h3){margin:12px 0 6px;font-weight:800;line-height:1.25;color:var(--ui-text);text-align:inherit}
+.ge-text.ge-text h2{font-size:1.4em}
+.ge-text.ge-text h3{font-size:1.18em}
+.ge-text :is(ul,ol){padding-inline-start:1.6em;margin:.4em 0;white-space:normal}
+.ge-text li{white-space:pre-wrap}
+.ge-text a{color:var(--ui-accent);text-decoration:underline}
+.ge-text hr{border:0;border-top:1px solid rgb(var(--ui-line-rgb) / .3);margin:1em 0}
+.ge-text :is(img,.ge-figure){display:block;max-width:100%;height:auto;margin:12px auto;cursor:pointer}
+.ge-text [data-align=left]{margin-left:0}
+.ge-text [data-align=right]{margin-right:0}
+.ge-text .ge-selected{outline:3px solid var(--ui-accent);outline-offset:2px}
+.ge-figure{text-align:center;color:var(--ui-muted);font:500 14px/1.4 Arial,sans-serif}
+.ge-figure button{display:block;width:100%!important;padding:0!important;margin:0 0 5px!important;background:transparent!important;box-shadow:none!important;border:none!important}
+.ge-figure button img{margin:0;cursor:zoom-in}
+.ge-zoom{padding:10px;border:none;border-radius:14px;background:var(--ui-surface);text-align:center}
+.ge-zoom::backdrop{background:rgb(0 0 0 / .76)}
+.ge-zoom img{display:block;width:auto!important;max-width:88vw;max-height:76vh;margin:0 auto 10px;cursor:zoom-out}
+.ge-text font[size="2"]{font-size:13px}
+.ge-text font[size="3"]{font-size:16px}
+.ge-text font[size="4"]{font-size:20px}
+.ge-text font[size="5"]{font-size:26px}
+html.dark-mode .ge-text font[color="#933343"]{color:#ffa8ae}
+html.dark-mode .ge-text font[color="#165497"]{color:#92cbff}
+html.dark-mode .ge-text font[color="#006952"]{color:#88ebcf}
+html.dark-mode .ge-text font[color="#74439b"]{color:#dfbaff}
+html.dark-mode .ge-text font[color="#a14508"]{color:#ffbe87}
+html.dark-mode .ge-text font[color="#455468"]{color:#c4cede}
+.ge-text [style*="background-color"]{color:#16212e}
+html.dark-mode .ge-text [style*="background-color"] font[color],
+html.dark-mode .ge-text font[color][style*="background-color"]{color:#16212e}
+@media(max-width:850px){
+  .ge-editor :is(.ge-bar,.ge-image-tools) :is(button,select){min-height:36px!important;min-width:34px!important}
+  .admin-info-center-grid{grid-template-columns:minmax(0,1fr)}
+  .ge-area{min-height:190px;padding:10px}
+  .admin-info-center-form-head{flex-wrap:wrap}
+  .admin-info-center-panel,.admin-info-center-modal{padding:10px}
+  #adminInfoCenterBackdrop{padding:6px}
+  .admin-info-center-row label,.admin-info-center-form input{min-width:0}
+  .ge-full .ge-area{min-height:100px}
+}
