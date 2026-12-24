@@ -10571,6 +10571,9 @@ async function infoCenterAttachmentResponse(request, env, user, attachmentId) {
   headers.set('content-type', String(row.mime_type || headers.get('content-type') || 'application/octet-stream'));
   headers.set('content-length', String(row.size_bytes || object.size || ''));
   headers.set('x-content-type-options', 'nosniff');
+  // The Gamer frontend fetches attachment bytes from a separate Worker origin.
+  headers.set('access-control-allow-origin', '*');
+  headers.append('vary', 'Authorization');
   headers.set('cache-control', 'private, max-age=300');
   const disposition = String(row.file_kind || '') === 'pgn' ? 'attachment' : 'inline';
   const asciiName = cleanMailAttachmentFilename(row.file_name).replace(/[^A-Za-z0-9._-]/g, '_') || 'Datei';
