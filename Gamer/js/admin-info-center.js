@@ -235,6 +235,35 @@ async function addAdminInfoFiles(selected,inline = false,previous = null){
   finally { adminInfoReading = false; adminInfoCenterForm.inert = false; }
 }
 
+const infoTargetRoot=document.getElementById('adminInfoTarget');
+const infoTargetFields=adminInfoCenterForm.elements;
+let infoTargetPicker,infoTargetAreas=[],infoTargetSession='';
+function updateInfoTargetNotice(){
+  const member=infoTargetAreas.find(a=>a.id===infoTargetFields.area.value)?.members;
+  infoTargetRoot.querySelector('[data-warning]').textContent=member
+    ? 'Die Schaltfläche ist nur für berechtigte Mitglieder sichtbar.' : '';
+}
+function setInfoTarget(item){
+  if(!infoTargetPicker){
+    infoTargetPicker=createGamerTargetPicker(infoTargetRoot,
+      ()=>isCurrentUserAdmin() && infoTargetSession===onlineAuthToken,
+      message=>setAdminInfoCenterStatus(message,'error'),updateInfoTargetNotice);
+  }
+  const target=item?.internalTarget;
+  infoTargetFields.area.value=target?.area || (item?.linkUrl?'external':'none');
+  infoTargetFields.url.value=target?.url || '';
+  infoTargetPicker.choices(target?.content,target?.game);
+}
+function infoTargetValues(){
+  const {area,content,game,url}=infoTargetFields;
+  const external=area.value==='external';
+  const internal=area.value && !external && area.value!=='none';
+  return {
+    linkUrl:external?adminInfoCenterLinkUrl.value.trim():'',
+    internalTarget:internal?{area:area.value,content:content.value,game:game.value,url:area.value==='manual'?url.value.trim():''}:null
+  };
+}
+
 function resetAdminInfoCenterForm(){
   adminInfoCenterEditingId = '';
   adminInfoCenterExistingFiles = [];
@@ -245,6 +274,7 @@ function resetAdminInfoCenterForm(){
   releaseAdminImages();
   adminInfoEditor.set(null);
   if(adminInfoCenterLinkUrl) adminInfoCenterLinkUrl.value = '';
+  setInfoTarget(null);
   if(adminInfoCenterActionLabel) adminInfoCenterActionLabel.value = '';
   if(adminInfoCenterStartsAt) adminInfoCenterStartsAt.value = adminInfoCenterInputDate(new Date());
   if(adminInfoCenterEndsAt) adminInfoCenterEndsAt.value = '';
@@ -267,6 +297,7 @@ function editAdminInfoCenterItem(item){
   releaseAdminImages();
   adminInfoEditor.set(item);
   if(adminInfoCenterLinkUrl) adminInfoCenterLinkUrl.value = item.linkUrl || '';
+  setInfoTarget(item);
   if(adminInfoCenterActionLabel) adminInfoCenterActionLabel.value = item.actionLabel || '';
   if(adminInfoCenterStartsAt) adminInfoCenterStartsAt.value = adminInfoCenterInputDate(item.startsAt || item.publishedAt || new Date());
   if(adminInfoCenterEndsAt) adminInfoCenterEndsAt.value = adminInfoCenterInputDate(item.endsAt);
@@ -313,7 +344,16 @@ async function loadAdminInfoCenter(){
   if(!isCurrentUserAdmin()) return;
   setAdminInfoCenterStatus('Mitteilungen werden geladen…', '');
   try{
+    const token=infoTargetSession;
     const data = await authApi('/api/admin/info-center');
+    if(!token || token!==onlineAuthToken || token!==infoTargetSession) return;
+    if(Array.isArray(data.areas)){
+      const previous=infoTargetFields.area.value;
+      infoTargetAreas=data.areas;
+      infoTargetPicker.setAreas(infoTargetAreas,new Option('Externer Link','external'));
+      infoTargetFields.area.value=previous;
+      updateInfoTargetNotice();
+    }
     adminInfoCenterItems = Array.isArray(data.items) ? data.items : [];
     renderAdminInfoCenterItems();
     setAdminInfoCenterStatus('Info-Center ist aktuell.', 'success');
@@ -324,12 +364,18 @@ function openAdminInfoCenter(){
   if(!isCurrentUserAdmin()) return;
   if(adminOverviewBackdrop) adminOverviewBackdrop.hidden = true;
   if(adminInfoCenterBackdrop) adminInfoCenterBackdrop.hidden = false;
+  infoTargetSession=onlineAuthToken;
+  infoTargetAreas=[];
+  infoTargetFields.area.replaceChildren(new Option('Kein Linkziel','none'),new Option('Externer Link','external'));
+  adminInfoCenterList.replaceChildren();
   resetAdminInfoCenterForm();
   loadAdminInfoCenter();
 }
 
 function closeAdminInfoCenter(reopenOverview){
   if(adminInfoCenterBusy || adminInfoReading) return;
+  infoTargetSession='';
+  infoTargetPicker?.cancel();
   releaseAdminImages();
   if(adminInfoCenterBackdrop) adminInfoCenterBackdrop.hidden = true;
   setAdminInfoCenterStatus('', '');
@@ -350,7 +396,7 @@ function adminInfoCenterFormPreviewItem(){
     richSummary:adminInfoEditor.data('summary'),
     summary:String(adminInfoCenterSummary && adminInfoCenterSummary.value || '').trim(),
     body:String(adminInfoCenterBody && adminInfoCenterBody.value || '').trim() || 'Der Nachrichtentext erscheint hier.',
-    publishedAt:new Date().toISOString(), linkUrl:String(adminInfoCenterLinkUrl && adminInfoCenterLinkUrl.value || '').trim(),
+    publishedAt:new Date().toISOString(), ...infoTargetValues(),
     actionLabel:String(adminInfoCenterActionLabel && adminInfoCenterActionLabel.value || '').trim(), richBody:adminInfoCenterBody.value.trim() ? adminInfoEditor.data() : null, attachments:adminInfoCenterAllFiles()
   };
 }
@@ -365,6 +411,10 @@ function previewAdminInfoCenterItem(item){
 async function saveAdminInfoCenter(event){
   if(event) event.preventDefault();
   if(adminInfoCenterBusy || adminInfoReading || !isCurrentUserAdmin()) return;
+  if(!infoTargetFields.area.value || infoTargetPicker.blocked()){
+    setAdminInfoCenterStatus('Bitte warten, bis das Linkziel geladen ist, oder den Bereich erneut auswählen.', 'error');
+    return;
+  }
   for(const [key,label,max] of [['title','Überschrift',120],['summary','Kurztext',280],['body','Nachricht',12000]]){
     const value = adminInfoFields[key].value;
     if((key !== 'summary' && value.trim().length < 3) || value.length > max){
@@ -390,7 +440,7 @@ async function saveAdminInfoCenter(event){
       richSummary:adminInfoEditor.data('summary'),
       richBody:adminInfoEditor.data(),
       body:String(adminInfoCenterBody && adminInfoCenterBody.value || ''),
-      linkUrl:String(adminInfoCenterLinkUrl && adminInfoCenterLinkUrl.value || ''),
+      ...infoTargetValues(),
       actionLabel:String(adminInfoCenterActionLabel && adminInfoCenterActionLabel.value || ''),
       startsAt:adminInfoCenterOutputDate(adminInfoCenterStartsAt && adminInfoCenterStartsAt.value),
       endsAt:adminInfoCenterOutputDate(adminInfoCenterEndsAt && adminInfoCenterEndsAt.value),

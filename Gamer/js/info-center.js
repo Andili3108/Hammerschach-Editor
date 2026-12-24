@@ -245,12 +245,24 @@ function renderInfoCenterDetail(item){
     });
     infoCenterDetail.append(filesTitle, files);
   }
-  if(item.linkUrl){
+  if(item.internalAction || item.internalTarget || item.linkUrl){
     const action = document.createElement('button');
     action.type = 'button';
     action.className = 'info-center-detail-action';
     action.textContent = item.actionLabel || 'Mehr erfahren';
+    if(item.internalTarget){
+      // An unsaved preview must not navigate away from the editor.
+      action.disabled=true;
+      action.title='Interne Verlinkung in der Vorschau deaktiviert';
+    }
     action.addEventListener('click', () => {
+      if(item.internalAction){
+        const target=item.internalAction;
+        closeInfoCenter();
+        try { GamerAktuell.navigate(target); }
+        catch(error){ alert(error.message || 'Das Ziel konnte nicht geöffnet werden.'); }
+        return;
+      }
       try{
         const url = new URL(item.linkUrl, window.location.origin);
         if(['http:','https:'].includes(url.protocol)) window.open(url.href, '_blank', 'noopener,noreferrer');
