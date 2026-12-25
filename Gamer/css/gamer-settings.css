@@ -56,6 +56,7 @@
  #gamerSettings .settings-head{padding:10px 14px 0}
  #gamerSettings .settings-intro{padding-left:14px;padding-right:14px}
  #gamerSettings .settings-tabs{padding:0 14px 10px;gap:4px}
+ #gamerSettings .settings-tabs:has(#settingsAdmin:not([hidden])){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  #gamerSettings .settings-tabs button{flex:1;padding:6px 4px;font-size:13px}
  #gamerSettings button,#gamerSettings select{min-height:44px}
  #gamerSettings .settings-row{min-height:44px}
