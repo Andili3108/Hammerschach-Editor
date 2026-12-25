@@ -1,0 +1,65 @@
+/* The first tab keeps the existing puzzle/news panels and their own navigation. */
+.global-chat-shell .global-chat-header {
+  display:flex; flex-wrap:wrap; align-items:center; gap:10px;
+}
+.global-chat-shell .lobby-chat-toggle-wrap { gap:6px; min-width:0; margin-right:auto }
+.global-chat-shell .lobby-chat-toggle-wrap [data-lobby-view],
+.global-chat-shell #lobbyVideoRegie {
+  flex:0 1 auto; min-width:0; width:auto; padding:8px 13px;
+  min-height:38px; font-size:14px; line-height:1.2;
+}
+.global-chat-shell :is([data-lobby-view],#lobbyVideoPanel,#lobbyVideoRegie,#lobbyVideoMore)[hidden],
+html.visitor-start-view .global-chat-header :is(.global-chat-presence,#lobbyChatTab,#lobbyVideoRegie) { display:none!important }
+html.visitor-start-view #memberLobby .global-chat-header:has(#lobbyVideoTab:not([hidden])) {display:flex!important}
+.member-lobby-view .global-chat-shell .global-chat-header:has(> [data-aktuell=lobby]:not([hidden])) {
+  display:flex; flex-wrap:wrap;
+}
+.global-chat-shell .global-chat-header > [data-aktuell=lobby] {flex:1 0 100%;order:4;min-width:0}
+.global-chat-shell .global-chat-header .aktuell-tag {display:inline;margin-right:.4em;font-size:inherit}
+#lobbyVideoPanel {box-sizing:border-box;width:min(100%,880px);margin:0 auto;padding:16px}
+.lobby-video-head {display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.lobby-video-head h2 {margin:0;font-size:19px;line-height:1.25;color:var(--ui-text);overflow-wrap:anywhere}
+#lobbyVideoMeta {margin:5px 0 0;color:var(--ui-muted);font-size:14px;overflow-wrap:anywhere}
+.lobby-video-head > div {min-width:0;max-width:100%}
+.lobby-video-head button {max-width:100%;white-space:normal;flex:none;width:auto;min-height:38px}
+#lobbyVideoPlayer {width:100%;max-width:100%;aspect-ratio:16/9;min-height:200px;background:#000;overflow:hidden;border-radius:13px}
+#lobbyVideoPlayer iframe {display:block;width:100%;height:100%;min-height:200px;border:0}
+.global-chat-shell:has(#lobbyVideoPanel:not([hidden])) {min-height:0}
+#lobbyVideoDialog {
+  box-sizing:border-box;width:min(580px,calc(100vw - 24px));max-height:calc(100dvh - 24px);
+  margin:auto;overflow:auto;overscroll-behavior:contain;padding:20px;
+  border:1px solid rgb(var(--ui-line-rgb) / .32);border-radius:18px;
+  background:var(--ui-surface);color:var(--ui-text);box-shadow:0 16px 48px #0004;
+}
+#lobbyVideoDialog::backdrop {background:#0008}
+#lobbyVideoForm fieldset {border:0;padding:0;margin:0;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+#lobbyVideoForm label {display:grid;gap:6px;font-size:15px;font-weight:700;min-width:0}
+#lobbyVideoForm .lobby-video-wide {grid-column:1/-1}
+#lobbyVideoForm .lobby-video-enabled {display:flex;align-items:center;gap:9px}
+#lobbyVideoForm input[type=checkbox] {width:19px;height:19px;margin:0;flex:none;accent-color:var(--ui-accent)}
+#lobbyVideoForm :is(input:not([type=checkbox]),select) {
+  box-sizing:border-box;width:100%;min-width:0;background:var(--ui-field);color:var(--ui-text);
+  border:1px solid rgb(var(--ui-line-rgb) / .32);padding:9px;border-radius:9px;font:inherit;font-weight:400;font-size:16px;
+}
+.lobby-video-check {background:var(--ui-surface-alt);border-radius:10px;padding:12px;line-height:1.45;font-size:14px;overflow-wrap:anywhere}
+#lobbyVideoLast {color:var(--ui-muted)}
+#lobbyVideoError {color:var(--ui-accent);font-weight:bold}
+.lobby-video-buttons {display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.lobby-video-buttons button {width:auto;min-height:42px}
+#lobbyVideoStatus:not(:empty) {margin-top:10px;font-size:14px;overflow-wrap:anywhere}
+@media(max-width:740px) {
+  .global-chat-shell .lobby-chat-toggle-wrap {width:100%;gap:4px}
+  .global-chat-shell .lobby-chat-toggle-wrap [data-lobby-view] {flex:1 1 auto;padding:6px 5px;font-size:13px;min-height:44px}
+  .global-chat-shell #lobbyChatTab {gap:3px;min-width:max-content}
+  .global-chat-shell .global-chat-presence {margin-left:auto}
+  .global-chat-shell #lobbyVideoRegie:not([hidden]) + .global-chat-presence {margin-left:0}
+  .global-chat-shell #lobbyVideoRegie {margin-left:auto;padding:5px 10px;min-height:34px}
+  #lobbyVideoPanel {padding:10px}
+  #lobbyVideoPanel .lobby-video-head {flex-wrap:wrap;gap:8px;margin-bottom:10px}
+  .lobby-video-head h2 {font-size:17px}
+}
+@media(max-width:520px) {
+  #lobbyVideoDialog {padding:14px}
+  #lobbyVideoForm fieldset {grid-template-columns:minmax(0,1fr);gap:12px}
+  .lobby-video-buttons button {flex:1 1 auto;font-size:14px;padding:8px}
+}
