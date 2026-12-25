@@ -78,6 +78,7 @@
   <link rel="stylesheet" href="css/gamer-aktuell.css?v=20261207-iphone-chatzeile">
 <link rel="stylesheet" href="css/newsletter.css">
 <link rel="stylesheet" href="css/admin-center.css?v=20261217-1">
+<link rel="stylesheet" href="css/lobby-tv.css?v=20261225-1">
 </head>
 <body>
 <div class="app" role="main">
@@ -786,14 +787,24 @@
         <div id="infoCenterOverviewList" class="info-center-overview-list" tabindex="0" role="region" aria-label="Aktuelle Mitteilungen"></div>
       </section>
       </div>
-      <div class="box global-chat-shell" aria-label="Aufgaben, Nachrichten und Chat">
+      <div class="box global-chat-shell" aria-label="Schach, Nachrichten, Video und Chat">
         <div class="global-chat-header">
-          <div class="lobby-chat-toggle-wrap">
-            <button id="lobbyChatTab" class="side-toggle-btn" type="button" aria-pressed="false" aria-controls="lobbyChatPanel">Chat<span id="lobbyChatUnread" class="lobby-chat-unread" aria-live="polite" hidden></span></button>
+          <div class="lobby-chat-toggle-wrap" role="tablist" aria-label="Lobbybereiche">
+            <button id="lobbyCornerTab" data-lobby-view="corner" class="side-toggle-btn active" type="button" role="tab" aria-selected="true" aria-controls="lobbyCornerPanel">Schach &amp; Aktuelles</button>
+            <button id="lobbyVideoTab" data-lobby-view="video" class="side-toggle-btn" type="button" role="tab" aria-selected="false" aria-controls="lobbyVideoPanel" tabindex="-1" hidden>Gamer-TV aktuell</button>
+            <button id="lobbyChatTab" data-lobby-view="chat" class="side-toggle-btn" type="button" role="tab" aria-selected="false" tabindex="-1" hidden aria-controls="lobbyChatPanel">Chat<span id="lobbyChatUnread" class="lobby-chat-unread" aria-live="polite" hidden></span></button>
           </div>
+          <button type="button" id="lobbyVideoRegie" class="button-flat" aria-haspopup="dialog" aria-controls="lobbyVideoDialog" hidden>Regie</button>
           <div class="global-chat-presence" aria-live="polite"><span class="global-chat-presence-dot" aria-hidden="true"></span><span id="globalChatOnlineCount">0 Mitglieder online</span></div>
         </div>
-        <div id="lobbyChatPanel" class="global-chat-layout" role="region" aria-label="Mitglieder-Chat" hidden>
+        <section id="lobbyVideoPanel" role="tabpanel" aria-labelledby="lobbyVideoTab" hidden>
+          <div class="lobby-video-head">
+            <div><h2 id="lobbyVideoTitle"></h2><p id="lobbyVideoMeta"></p></div>
+            <button type="button" id="lobbyVideoMore" class="button-flat" hidden></button>
+          </div>
+          <div id="lobbyVideoPlayer"></div>
+        </section>
+        <div id="lobbyChatPanel" class="global-chat-layout" role="tabpanel" aria-labelledby="lobbyChatTab" hidden>
           <div class="global-chat-main">
             <div id="globalChatMessages" class="global-chat-messages" aria-live="polite" aria-label="Nachrichten im Mitglieder-Chat">
               <div class="global-chat-empty">Der Mitglieder-Chat wird verbunden…</div>
@@ -810,7 +821,7 @@
             <div id="globalChatMembersList" class="global-chat-members-list"><div class="global-chat-member"><span class="presence-dot"></span><span class="global-chat-member-name">Noch niemand verbunden</span></div></div>
           </aside>
         </div>
-        <div id="lobbyCornerPanel" class="corner-layout" role="region" aria-label="Aufgaben der Woche und Nachrichten" hidden>
+        <div id="lobbyCornerPanel" class="corner-layout" role="tabpanel" aria-labelledby="lobbyCornerTab" hidden>
           <section class="corner-card corner-puzzles" aria-labelledby="weeklyHeading">
             <div class="weekly-header">
               <h2 id="weeklyHeading">Aufgaben der Woche</h2>
@@ -917,7 +928,7 @@
         <div class="info-scroll" id="firstStepsScroll" tabindex="0">
           <h4>1. Erst einmal umsehen</h4>
           <p>Im Willkommensfenster kannst du den zehnminütigen Rundgang ansehen oder mit „Überspringen“ gleich loslegen. Beim Schließen der automatischen Begrüßung merkt sich dein Browser die angezeigte Version. Unter „❓ Hilfe &amp; Infos“ öffnet „👋 Willkommen beim Gamer“ die Begrüßung und „🎬 Gamer-Vorstellung“ direkt den Film.</p>
-          <p>Ohne Anmeldung kannst du unter anderem die öffentlichen Schach-News, das Schwarze Brett, Schachwelt, Gamer-TV und die freien Trainingsinhalte öffnen. Auf kleinen Bildschirmen findest du die Navigation über die Menütaste ☰ ganz rechts.</p>
+          <p>Ohne Anmeldung kannst du unter anderem die öffentlichen Schach-News, das Schwarze Brett, Schachwelt, Gamer-TV und die freien Trainingsinhalte öffnen. Unter „Gamer-TV aktuell“ kannst du das aktuelle Video direkt auf der Startseite ansehen, wenn der Reiter eingeblendet ist. Auf kleinen Bildschirmen findest du die Navigation über die Menütaste ☰ ganz rechts.</p>
           <p>Unter <strong>Partien → Rangliste</strong> kannst du alle acht Ranglisten ansehen. Nach dem Login findest du sie unter <strong>Mitglieder → Rating-Rangliste</strong>. Dein Spielername erscheint in einer Rangliste, sobald du in dieser Kategorie fünf gewertete Partien gespielt hast.</p>
           <h4>2. Kostenlos anmelden</h4>
           <p>Öffne <strong>„Registrierung / Login“</strong>, wähle „Registrierung“ und trage Benutzername, Mailadresse und zweimal dein Kennwort (mindestens acht Zeichen) ein. Bestätige anschließend deine Mailadresse über den zugesandten Link. Danach kannst du dich mit Benutzername oder Mailadresse und Kennwort einloggen. Beim ersten Login begrüßt dich unser Leitbild.</p>
@@ -1010,6 +1021,9 @@
           <p>Live-Partien kannst du mit einem registrierten Account oder als eingeladener Gast spielen. <strong>Eine neue Partie und einen Einladungslink können nur registrierte und eingeloggte Mitglieder erstellen.</strong> Ein Mitglied darf seinen Gegner bei einer Live-Partie weiterhin per Link als Gast einladen. Über <strong>„Registrierung / Login“</strong> meldest du dich an oder erstellst einen neuen Account. Als Gast wirst du mit einem Gastnamen angezeigt.</p>
           <p><strong>♜ Aktuell</strong> zeigt redaktionelle Hinweise auf der Startseite und in der Lobby, wenn das Display genügend Platz bietet. Ein Pfeil führt zum genannten Inhalt. Bei mehreren Meldungen kannst du den Wechsel mit der Pausentaste anhalten und fortsetzen.</p>
           <p>Die Besucher-Startseite begrüßt dich mit Informationen zur kostenlosen Registrierung und dem frei zugänglichen Info-Center. Darunter findest du die Aufgaben der Woche und die Nachrichtenkarte. Unter <strong>„♟️ Spielen“</strong> kannst du ohne Anmeldung zu zweit an einem Gerät spielen. Online-Spielangebote und laufende Partien sind einsehbar; öffentliche Partien kannst du als Zuschauer verfolgen. Zum Anbieten oder Annehmen einer Online-Partie benötigst du einen Account. <strong>„♜ Schachwelt“</strong> mit der öffentlichen Rubrik „Verein“, Ergebnisdienst, Partienarchiv, Liveboards, Schach aktuell und Mediathek sowie <strong>„📺 Gamer-TV“</strong> stehen Besuchern offen. Im <strong>Training</strong> bleibt die bisherige Auswahl freier Inhalte bestehen. Die übrigen Trainingsbereiche sind sichtbar und mit „Nur für Mitglieder“ gekennzeichnet. Nach dem Login öffnet sich die Mitglieder-Lobby.</p>
+          <h5>Schach &amp; Aktuelles und Gamer-TV aktuell</h5>
+          <p>„Schach &amp; Aktuelles“ öffnet sich zuerst. Hier findest du die Wochenaufgaben, den Ticker und das Schwarze Brett. Für Mitglieder steht daneben der Reiter „Chat“ bereit.</p>
+          <p>Wenn die Redaktion den Videobereich aktiviert hat, findest du unter „Gamer-TV aktuell“ das jüngste ausgewählte Video aus einem YouTube-Kanal oder einer Playlist. Drücke im Player auf Wiedergabe. Beim Wechsel zu einem anderen Reiter endet die Wiedergabe. „Weitere Videos ansehen“ führt, falls eingeblendet, zu einem passenden Gamer-TV-Sender. Dieser Direktlink öffnet für Gäste die Registrierung und den Login.</p>
           <h5>📌 Schwarzes Brett – Turniere und Vereinsmeldungen</h5>
           <p>Auf der Besucher-Startseite und in der Lobby teilt sich das Schwarze Brett eine Karte mit dem <strong>Gamer-Ticker</strong>. Wähle <strong>„📌 Schwarzes Brett“</strong>, um regionale Turniereinladungen und Vereinsmeldungen zu sehen. Beim ersten Besuch ist der Ticker ausgewählt. Danach merkt sich dein Browser den zuletzt gewählten Reiter. Auch wenn du in der Lobby zum Chat und wieder zurück wechselst, findest du deine Auswahl wieder.</p>
           <p>Die zuletzt veröffentlichte Meldung steht oben. <strong>„NEU“</strong> kennzeichnet jede Meldung in den ersten sieben Tagen nach der Veröffentlichung. Die Zahl am Reiter zeigt, wie viele Meldungen gerade neu sind. Ein Klick auf einen Titel öffnet die vollständige Meldung. Je nach Beitrag findest du dort Bilder, Dateianhänge oder die Schaltflächen <strong>„Zur Ausschreibung“</strong> und <strong>„Zur Turnierseite“</strong>. Anhänge und externe Links öffnen sich in einem eigenen Tab. Mit <strong>„Schließen“</strong> kehrst du zur Liste zurück.</p>
@@ -1223,6 +1237,7 @@
           <p>Unter „Schachwelt“ erreichst du die Liveboards über „Vereinsschach“ und „Turnierschach“. Ist für einen TV-Sender ein Liveboard freigeschaltet, öffnet „Liveboards öffnen“ das Brett neben der Übertragung in einem eigenen verschiebbaren Fenster im Gamer. Du kannst es minimieren und wieder öffnen.</p>
           <p>Über <strong>„📺 Gamer-TV“</strong> direkt rechts neben „Training“ öffnest du ausgewählte Schach-Livestreams innerhalb des Gamers. Die TV-Regie kann bis zu drei parallel laufende Ereignisse als <strong>TV 1</strong>, <strong>TV 2</strong> und <strong>TV 3</strong> bereitstellen. Sind mehrere Sender aktiv, wechselst du unmittelbar oberhalb des Videofensters zwischen ihnen; der zuletzt auf diesem Gerät gewählte Sender wird beim nächsten Öffnen wiederhergestellt. Für jeden Senderplatz kann ein YouTube-Kanal einmalig hinterlegt werden; automatisch angezeigt wird zuerst der laufende Stream, danach die nächste angekündigte Übertragung und andernfalls die zuletzt beendete Übertragung als Replay. Bei einer YouTube-Playlist öffnet <strong>„📋 Videos dieser Playlist“</strong> eine übersichtliche, nummerierte Videoliste mit Vorschaubildern. Bei Playlists mit Startdatum steht beim Öffnen jeden Tag das nächste Video bereit. Du kannst jederzeit ein anderes Video aus der Liste auswählen. Ein Klick auf einen Eintrag spielt die gewählte Übertragung direkt in Gamer-TV ab. Die Liste wird ohne zusätzlichen API-Schlüssel unmittelbar aus dem YouTube-Player übernommen. Nicht belegte Senderplätze bleiben ausgeblendet. Ist momentan keine Übertragung vorhanden, zeigt der gewählte Sender eine klare Sendepause statt eines leeren Videofensters.</p>
           <p><strong>Automatische Videoauswahl:</strong> Ein Sender kann passende Videos eines YouTube-Kanals sammeln. Über <strong>„Videos dieses Kanals“</strong> wählst du einen Beitrag aus. Je nach Sender stehen neue oder ältere Beiträge zuerst. Neue Treffer werden ungefähr alle 30 Minuten ergänzt; dein laufendes Video wird dabei nicht unterbrochen. Bereits gefundene Beiträge bleiben in der Auswahl, auch wenn sie nicht mehr zu den neuesten Uploads gehören. Bei einer vorübergehenden Störung bleibt die letzte verfügbare Auswahl erhalten. YouTube kann einzelne Videos später sperren oder ihre Einbettung einschränken.</p>
+          <p><strong>Regie in der Lobby:</strong> Sie steuert „Gamer-TV aktuell“ auf beiden Startseiten unabhängig von den drei Sendern. Wähle Kanal oder Playlist und das Intervall. Bei der ersten Aktivierung wird die Quelle geprüft. Danach läuft die Prüfung täglich oder montags um 03:00 Uhr deutscher Zeit oder nur manuell über „Jetzt aktualisieren“. Bei Playlists zählt das Veröffentlichungsdatum des Videos. Bei einem Abruffehler bleibt die letzte erfolgreiche Auswahl erhalten. Ein optionaler Verweis erscheint nur, wenn der Zielsender aktiv ist.</p>
           <p><strong>Für die Administration:</strong> Die kleine Schaltfläche <strong>„Regie“</strong> oben rechts öffnet die Sendereinstellungen. Zuerst TV 1, TV 2 oder TV 3 wählen, dann Sender einschalten, Videoquelle und Liveboards einstellen und speichern. Beim Quellenwechsel bleiben verdeckte Einstellungen erhalten. Bei einer YouTube-Playlist kannst du unter „Datum des ersten Videos“ den ersten Tag festlegen. Leere das Feld und speichere, um die tägliche Vorauswahl auszuschalten. Für einen automatischen Kanal sind Kanaladresse, UC-Kanal-ID oder @Handle möglich; ein optionaler Titelfilter berücksichtigt Groß-/Kleinschreibung nicht. Handles benötigen die vorhandene YouTube-API-Anbindung. Die erste Suche erfasst nur die zuletzt gelieferten Uploads. Abrufzeit, Treffer und Fehler stehen in der Regie. Ungespeicherte Änderungen werden beim Schließen nicht ohne Rückfrage verworfen.</p>
           <p>Der Stream startet nicht ungefragt mit Ton. Mit <strong>„↩️ Zur Startseite“</strong> beziehungsweise für Mitglieder <strong>„↩️ Zur Lobby“</strong> wird die Wiedergabe beendet und die passende Startansicht ohne Neuladen wiederhergestellt.</p>
 
@@ -1361,7 +1376,7 @@
 
           <h4>9. Technischer Betrieb und externe Inhalte</h4>
           <p>Der Gamer wird mit Cloudflare-Technik betrieben. Dabei kommen insbesondere Worker, eine D1-Datenbank, Durable Objects für dauerhaft erreichbare Spielräume und ein privater R2-Bucket für freiwillige Profilbilder zum Einsatz. Bei der Nutzung werden die technisch notwendigen Verbindungsdaten durch die beteiligten Server verarbeitet.</p>
-          <p>Die Lernvideos und Übertragungen von Gamer-TV werden über eingebettete YouTube-Player geladen. Erst beim Aufruf eines solchen Bereichs kann dadurch eine Verbindung zu YouTube beziehungsweise Google entstehen; dabei gelten die Datenschutzbestimmungen des jeweiligen Anbieters. Die Videos starten nicht ungefragt mit Ton.</p>
+          <p>Die Lernvideos, der Reiter „Gamer-TV aktuell“ und Übertragungen von Gamer-TV werden über eingebettete YouTube-Player geladen. Erst beim Aufruf eines solchen Bereichs kann dadurch eine Verbindung zu YouTube beziehungsweise Google entstehen; dabei gelten die Datenschutzbestimmungen des jeweiligen Anbieters. Die Videos starten nicht ungefragt mit Ton.</p>
           <p>In der Mediathek können bereits beim Anzeigen der Videoauswahl Vorschaubilder von YouTube geladen werden. Dabei erhält der Bildserver Verbindungsdaten wie die IP-Adresse, auch wenn du das Video noch nicht abspielst. Bei den Trainingsimpulsen wird der externe Player mit „Video laden“ eingebunden. Bei der Gamer-Vorstellung und beim Weihnachtsvideo wird der eingebettete Player erst geladen, wenn du „YouTube-Video laden“ wählst. Dann erhält YouTube die für den Abruf nötigen Verbindungsdaten, darunter die IP-Adresse.</p>
           <p>Im Schwarzen Brett und in Vereinsberichten können veröffentlichte Texte, Bilder und Anhänge personenbezogene Angaben enthalten. In der Vereinsmeisterschaft können Teilnehmernamen, Paarungen, Ergebnisse und Tabellen in der veröffentlichten Ansicht erscheinen. Die Teilnehmerliste wird getrennt von den Gamer-Konten geführt.</p>
           <p>Die Schachfiguren werden als lokale Bilddateien des Gamers geladen; hierfür wird keine Verbindung zu einem externen Bildserver hergestellt. Das Gamer-Logo in HTML-Mails kann als externes Bild eingebunden sein; manche Mailprogramme laden solche Bilder erst nach Zustimmung.</p>
@@ -1403,6 +1418,39 @@
       </div>
     </div>
 
+    <dialog id="lobbyVideoDialog" role="dialog" aria-modal="true" aria-labelledby="lobbyVideoHeading">
+      <form id="lobbyVideoForm">
+        <div class="lobby-video-head">
+          <h2 id="lobbyVideoHeading">Regie · Gamer-TV aktuell</h2>
+          <button type="button" class="button-flat" id="lobbyVideoClose" aria-label="Regie schließen">✕</button>
+        </div>
+        <fieldset disabled>
+          <label class="lobby-video-wide lobby-video-enabled"><input type="checkbox" name="enabled"> Auf Startseite und in der Lobby anzeigen</label>
+          <label>Videoquelle
+            <select name="sourceType"><option value="channel">YouTube-Kanal</option><option value="playlist">YouTube-Playlist</option></select>
+          </label>
+          <label>Aktualisierung
+            <select name="interval"><option value="daily">Täglich um 03:00 Uhr</option><option value="weekly">Montags um 03:00 Uhr</option><option value="manual">Nur manuell</option></select>
+          </label>
+          <label class="lobby-video-wide"><span id="lobbySourceLabel">Kanaladresse, @Kanal oder Kanal-ID</span>
+            <input name="source" required maxlength="1024" autocomplete="off" autocapitalize="off" spellcheck="false">
+          </label>
+          <label class="lobby-video-wide">Weitere Videos ansehen
+            <select name="slot"><option value="">Keine Schaltfläche</option><option value="tv1">Gamer-TV 1</option><option value="tv2">Gamer-TV 2</option><option value="tv3">Gamer-TV 3</option></select>
+          </label>
+          <div class="lobby-video-wide lobby-video-check">
+            <strong id="lobbyVideoCurrent"></strong>
+            <div id="lobbyVideoLast"></div>
+            <div id="lobbyVideoError"></div>
+          </div>
+          <div class="lobby-video-wide lobby-video-buttons">
+            <button type="button" class="button-flat" id="lobbyVideoRefresh">Jetzt aktualisieren</button>
+            <button type="submit">Speichern</button>
+          </div>
+        </fieldset>
+        <div id="lobbyVideoStatus" role="status"></div>
+      </form>
+    </dialog>
     <div id="authBackdrop" class="identity-backdrop" hidden>
       <div class="identity-modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
         <h3 id="authTitle">Registrierung / Login</h3>
@@ -3153,7 +3201,8 @@
 <script src="js/article-read-ui.js?v=20261025-bbmm-1"></script>
 <script src="js/live-board-position.js?v=20261011-corner-1"></script>
 <script src="js/weekly-puzzles.js?v=20261011-1"></script>
-<script src="js/schachecke.js?v=20261028-visitor-1"></script>
+<script src="js/lobby-tv.js?v=20261225-1"></script>
+<script src="js/schachecke.js?v=20261225-1"></script>
 <script src="js/live-board-clock.js?v=20261007-live-board-stability-1"></script>
 <script src="js/live-board-pgn.js?v=20261008-live-engine-1"></script>
 <script src="js/live-board-engine.js?v=20261008-live-engine-1"></script>
@@ -3198,7 +3247,7 @@
   <form method="dialog" class="members-actions"><button>Schließen</button></form>
 </dialog>
 <script src="js/rating-rankings.js?v=20261202-rangkarten"></script>
-<script src="js/gamer-aktuell.js?v=20261207-hochkant-beide"></script>
+<script src="js/gamer-aktuell.js?v=20261225-1"></script>
 <script src="js/welcome.js?v=20261220-vorstellung"></script>
 <script src="js/admin-gamer-aktuell.js?v=20261224-links"></script>
 <script src="js/newsletter.js"></script>
