@@ -118,3 +118,26 @@ test('Abschalten, erneute Aktivierung, HTTP-Fehler und Schutz der Leser-Route',a
   assert.deepEqual(outage.display,original.display);
   assert.deepEqual((await api(null,'','/api/lobby-tv')).display,original.display);
 });
+
+test('Worker-Kompatibilität: manuelle Umleitungen, keine Weitergabe des Schlüssels',async t=>{
+  const {api}=fixture(t);
+  const mock=globalThis.fetch;
+  const modes=[];
+  globalThis.fetch=async (url,options)=>{
+    modes.push(options?.redirect);
+    return mock(url,options);
+  };
+  const saved=await api(sample);
+  assert.equal(saved.status,200);
+  assert.deepEqual(modes,['manual','manual','manual']);
+  let requests=0;
+  globalThis.fetch=async()=>{requests++;return Response.redirect('https://example.invalid/',302);};
+  const failed=await api({action:'refresh',revision:1});
+  assert.equal(requests,1);
+  assert.match(failed.state.error,/Kanal.*Weiterleitung.*302/);
+  assert.deepEqual(failed.display,saved.display);
+  globalThis.fetch=async url=>{throw new TypeError('fetch failed '+url);};
+  const error=await api({action:'refresh',revision:2});
+  assert.match(error.state.error,/Kanal.*Worker/);
+  assert.doesNotMatch(error.state.error,/test-only|https:/);
+});
