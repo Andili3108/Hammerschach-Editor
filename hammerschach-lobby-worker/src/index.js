@@ -1,3 +1,4 @@
+import {handleLobbyTv, scheduleLobbyTv} from './lobby-tv.js';
 import {newsletter,prepareNewsletter} from './newsletter.js';
 import {resolveAutoChannel} from './tv-auto-channel.js';
 import { handleSeasonalApi } from './seasonal-design.js';
@@ -11086,6 +11087,11 @@ async function handleAuthApi(request, env, url) {
     const me = await publicUserWithRatings(env, session.user); me.moderation = await moderationStateForUser(env, session.user.id); return json({ ok: true, user: me });
   }
 
+  if (url.pathname === '/api/lobby-tv' || url.pathname === '/api/admin/lobby-tv') {
+    return handleLobbyTv(request,env,url,{json,requireAdminSession,readJsonBody,readAdminSetting,loadTvConfig,
+      cleanYoutubeChannelReference,cleanYoutubePlaylistId});
+  }
+
   if (url.pathname === '/api/tv' && request.method === 'GET') {
     const session = await lookupAuthSession(env, bearerTokenFromRequest(request));
     try {
@@ -20257,12 +20263,14 @@ export default {
 
   async scheduled(_event, env, ctx) {
     if (_event && _event.cron === '*/30 * * * *') {
+      const lobbyRefresh = scheduleLobbyTv(env,_event.scheduledTime,{readAdminSetting})
+        .catch(() => console.error('Gamer-TV aktuell konnte nicht aktualisiert werden.'));
       const refresh = (async () => {
         const config = await loadTvConfig(env);
         for (const slot of config.slots) if (slot.enabled && slot.mode === 'auto-channel') await resolveAutoChannel(env, slot, {refresh:true,force:true});
       })().catch(() => console.error('Automatische TV-Kanäle konnten nicht aktualisiert werden.'));
-      if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(refresh);
-      else await refresh;
+      if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(Promise.all([refresh,lobbyRefresh]));
+      else await Promise.all([refresh,lobbyRefresh]);
       return;
     }
     if (_event && _event.cron === CORNER_CRON) {
