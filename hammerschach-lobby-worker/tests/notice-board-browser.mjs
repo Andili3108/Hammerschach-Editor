@@ -41,7 +41,7 @@ try {
     await page.locator('#lobbyChatTab').click();
     await page.locator('#globalChatInput').waitFor();
     assert.equal(await boardTab.isVisible(),false);
-    await page.locator('#lobbyChatTab').click();
+    await page.locator('#lobbyCornerTab').click();
     await boardPane.waitFor();assert.equal(await boardTab.getAttribute('aria-selected'),'true');
   }
   await page.reload();await boardPane.waitFor();

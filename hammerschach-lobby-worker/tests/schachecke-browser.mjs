@@ -28,14 +28,14 @@ try{
   await page.waitForFunction(()=>document.querySelectorAll('#gamerTickerList li').length===9);
   assert.equal(await page.locator('#lobbyChatPanel').isVisible(),false);
   await page.waitForFunction(()=>globalChatConnected);chatSocket.send(JSON.stringify({type:'global_chat_message',message:{id:'hidden-test',senderName:'Testmitglied',text:'Nachricht bei geöffneter Schachecke',sentAt:Date.now()}}));await page.waitForFunction(()=>document.querySelector('#globalChatMessages').textContent.includes('Nachricht bei geöffneter Schachecke'));
-  assert.equal(await page.locator('#lobbyCornerTab').count(),0);
+  assert.equal(await page.locator('#lobbyCornerTab').count(),1);
   await page.waitForFunction(()=>document.querySelector('#lobbyChatUnread').textContent==='1');
   await page.evaluate(()=>{appendGlobalChatMessage({id:'hidden-test',text:'duplicate',sentAt:Date.now()});appendGlobalChatMessage({id:'own-test',text:'own',mine:true,sentAt:Date.now()});});
   assert.equal(await page.locator('#lobbyChatUnread').textContent(),'1');
   chatHistory=await page.evaluate(()=>globalChatMessages);await page.reload();await page.waitForFunction(()=>!document.querySelector('#lobbyCornerPanel').hidden);await page.waitForFunction(()=>document.querySelector('#lobbyChatUnread').textContent==='1');
-  await page.locator('#lobbyChatTab').click();assert.equal(await page.locator('#lobbyChatTab').getAttribute('aria-pressed'),'true');assert.equal(await page.locator('#lobbyChatUnread').isVisible(),false);
+  await page.locator('#lobbyChatTab').click();assert.equal(await page.locator('#lobbyChatTab').getAttribute('aria-selected'),'true');assert.equal(await page.locator('#lobbyChatUnread').isVisible(),false);
   await page.evaluate(()=>appendGlobalChatMessage({id:'read-test',text:'visible',sentAt:Date.now()}));assert.equal(await page.locator('#lobbyChatUnread').isVisible(),false);
-  await page.locator('#lobbyChatTab').click();assert.equal(await page.locator('#lobbyChatTab').getAttribute('aria-pressed'),'false');
+  await page.locator('#lobbyCornerTab').click();assert.equal(await page.locator('#lobbyChatTab').getAttribute('aria-selected'),'false');
   await page.evaluate(()=>appendGlobalChatMessage({id:'second-test',text:'new',sentAt:Date.now()}));assert.equal(await page.locator('#lobbyChatUnread').textContent(),'1');
   const rects=await page.locator('.corner-card').evaluateAll(els=>els.map(e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width};}));
   assert.equal(rects[0].y===rects[1].y,!mobile||width>650);assert.ok(await page.locator('#lobbyCornerPanel').evaluate(e=>e.scrollWidth<=e.clientWidth));
@@ -79,7 +79,7 @@ try{
   await page.evaluate(()=>HammerschachPreferences.set('scheme','light'));if(process.env.CORNER_SCREENSHOTS)await page.locator('.global-chat-shell').screenshot({path:path.join(process.env.CORNER_SCREENSHOTS,name+'-light.png')});
   await page.evaluate(()=>{HammerschachPreferences.set('autoQueen',true);onlineGameStarted=true;window.qaPromotion=showPromotionOverlay('w',{forceChoice:true});});await page.locator('#promotionBackdrop [data-piece="N"]').click();assert.equal(await page.evaluate(()=>qaPromotion),'N');await page.evaluate(()=>{onlineGameStarted=false;HammerschachPreferences.set('autoQueen',false);});
   const tickerCalls=requests.filter(x=>x==='/api/schachecke/ticker').length;
-  await page.locator('#lobbyChatTab').click();assert.equal(await page.locator('#lobbyChatPanel').isVisible(),true);await page.locator('#lobbyChatTab').click();assert.equal(requests.filter(x=>x==='/api/schachecke/ticker').length,tickerCalls);
+  await page.locator('#lobbyChatTab').click();assert.equal(await page.locator('#lobbyChatPanel').isVisible(),true);await page.locator('#lobbyCornerTab').click();assert.equal(requests.filter(x=>x==='/api/schachecke/ticker').length,tickerCalls);
   await page.locator('#lobbyChatTab').click();await page.reload();await page.waitForFunction(()=>!document.querySelector('#lobbyCornerPanel').hidden);
   user={id:'normal-user',username:'Mitglied',isAdmin:false};await page.evaluate(user=>{onlineAuthUser=user;updateAuthUi();},user);await page.waitForFunction(()=>!document.querySelector('#lobbyCornerPanel').hidden);assert.equal(await page.locator('#lobbyChatUnread').isVisible(),false);await page.locator('#lobbyChatTab').click();assert.equal(await page.locator('#lobbyChatPanel').isVisible(),true);
   assert.deepEqual(errors,[]);report.push({name,layout:'ok',solve:'ok',drag:mobile?'touch':'mouse',accountGate:'ok',toggleAndUnread:'ok',errors});await context.close();

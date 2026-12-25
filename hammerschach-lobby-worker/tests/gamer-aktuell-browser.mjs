@@ -17,7 +17,7 @@ try {
  for(const [name,width,height,touch,startVisible,lobbyVisible] of [
   ['desktop',1440,1000,false,true,true],['ipad-large-landscape',1194,834,true,true,true],
   ['ipad-landscape',1024,768,true,false,true],['ipad-portrait',768,1024,true,true,true],
-  ['iphone-portrait',390,844,true,true,true],['iphone-landscape',844,390,true,false,false]]) {
+  ['iphone-375',375,812,true,true,true],['iphone-portrait',390,844,true,true,true],['iphone-landscape',844,390,true,false,false]]) {
   const context=await browser.newContext({viewport:{width,height},screen:{width,height},hasTouch:touch,isMobile:touch});
   let enabled=true,empty=false,until=Date.now()+25*86400000,multiple=false;
   const errors=[];
@@ -69,10 +69,15 @@ try {
    const layout=await lobby.evaluate(el=>{
     const rect=node=>node.getBoundingClientRect();
     const chat=rect(document.getElementById('lobbyChatTab')),r=rect(el),online=rect(document.querySelector('.global-chat-presence'));
-    return {between:chat.right<=r.left && r.right<=online.left, sameRow:r.top<chat.bottom && r.bottom>online.top,
+    const lines=new Set(Array.from(el.querySelectorAll('.aktuell-item > span')).flatMap(span=>{
+     const range=document.createRange();range.selectNodeContents(span);
+     return Array.from(range.getClientRects(),rect=>Math.round(rect.bottom));
+    })).size;
+    return {below:r.top>=Math.max(chat.bottom,online.bottom) && r.left<=chat.left+1 && r.right>=online.right-1,lines,between:chat.right<=r.left && r.right<=online.left, sameRow:r.top<chat.bottom && r.bottom>online.top,
      fits:el.scrollWidth<=el.clientWidth && online.right<=innerWidth, width:Math.round(r.width)};
    });
-   console.log(name,layout);assert.ok(layout.between && layout.sameRow && layout.fits);
+   console.log(name,layout);assert.ok(layout.fits);
+   assert.ok(layout.below && layout.lines<=2);
   } else if(lobbyVisible) {
    for(const holiday of [false,true]) {
     await page.evaluate(on=>document.documentElement.classList.toggle('christmas-mode',on),holiday);
