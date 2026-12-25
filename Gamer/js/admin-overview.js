@@ -362,11 +362,14 @@ async function refreshAdminOverview(){
     if(adminBackupMarkBtn) adminBackupMarkBtn.disabled = false;
   }
 }
-function openAdminOverview(){
+// Unterdialoge können die Übersicht ohne neuen Einstieg erneut öffnen.
+let adminOverviewSource = 'profile';
+function openAdminOverview(source = adminOverviewSource){
   if(!onlineAuthToken || !onlineAuthUser || onlineAuthUser.isAdmin !== true){
     if(authError) authError.textContent = 'Diese Übersicht ist ausschließlich für den Administrator verfügbar.';
     return;
   }
+  adminOverviewSource = source;
   if(authBackdrop) authBackdrop.hidden = true;
   if(adminOverviewBackdrop) adminOverviewBackdrop.hidden = false;
   adminCenter.show(adminOverviewBackdrop.querySelector('#acSelect').value || 'ac-home', true);
@@ -377,11 +380,18 @@ function openAdminOverview(){
   });
   refreshAdminOverview();
 }
-function closeAdminOverview(reopenAccount){
+function closeAdminOverview(returnToSource){
+  const source = adminOverviewSource;
+  adminOverviewSource = 'profile';
   if(adminOverviewBackdrop) adminOverviewBackdrop.hidden = true;
   setAdminOverviewStatus('', '');
-  if(reopenAccount && onlineAuthToken && onlineAuthUser) {
+  if(returnToSource && onlineAuthToken && onlineAuthUser) {
     adminCenter.show('ac-home');
+    if(source === 'settings'){
+      window.HammerschachSettings.open();
+      document.getElementById('settingsAdmin')?.focus();
+      return;
+    }
     openAuthDialog('login');
     adminOverviewOpenBtn.focus();
   }
@@ -414,7 +424,7 @@ async function markAdminBackupNow(){
     if(adminBackupMarkBtn) adminBackupMarkBtn.disabled = false;
   }
 }
-if(adminOverviewOpenBtn) adminOverviewOpenBtn.addEventListener('click', openAdminOverview);
+if(adminOverviewOpenBtn) adminOverviewOpenBtn.addEventListener('click', () => openAdminOverview('profile'));
 if(adminOverviewRefreshBtn) adminOverviewRefreshBtn.addEventListener('click', refreshAdminOverview);
 if(adminBackupMarkBtn) adminBackupMarkBtn.addEventListener('click', markAdminBackupNow);
 if(adminFairplayOpenBtn) adminFairplayOpenBtn.addEventListener('click', openFairplayFromAdminOverview);

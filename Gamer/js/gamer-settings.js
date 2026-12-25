@@ -7,7 +7,7 @@
  dialog.id='gamerSettings';dialog.setAttribute('aria-labelledby','settingsTitle');
  dialog.innerHTML=`<div class="settings-head"><h2 id="settingsTitle">Einstellungen</h2><button type="button" class="settings-close" aria-label="Einstellungen schließen">×</button></div>
  <p class="settings-intro">Änderungen werden direkt übernommen.</p>
- <nav class="settings-tabs" aria-label="Einstellungsbereiche"><button type="button" data-tab="appearance">Darstellung</button><button type="button" data-tab="play">Spielverhalten</button><button type="button" data-tab="sound">Töne & Hinweise</button></nav>
+ <nav class="settings-tabs" aria-label="Einstellungsbereiche"><button type="button" data-tab="appearance">Darstellung</button><button type="button" data-tab="play">Spielverhalten</button><button type="button" data-tab="sound">Töne & Hinweise</button><button type="button" id="settingsAdmin" aria-haspopup="dialog" aria-controls="adminOverviewBackdrop" hidden>Administration</button></nav>
  <div class="settings-content"></div><footer><p id="settingsSaveStatus" role="status">Auf diesem Gerät gespeichert.</p><button type="button" id="settingsRetry" hidden>Kontospeicherung erneut versuchen</button><button type="button" id="settingsReset">Standard wiederherstellen</button><button type="button" id="settingsDone">Fertig</button></footer>`;
  document.body.append(dialog);
  const content=dialog.querySelector('.settings-content');
@@ -91,14 +91,25 @@
  const sounds=section('sound','Töne','Der Lautsprecher unter dem Brett schaltet alle Spieltöne gemeinsam stumm.');
  toggle(sounds,'sound','Ton einschalten');toggle(sounds,'moveSound','Figuren- und Zuggeräusche');toggle(sounds,'resultSound','Partiebeginn und Partieende');toggle(sounds,'lowTimeSound','Warnsignal bei Zeitnot','Einmalig bei höchstens zehn Sekunden Restzeit in Live-Partien.');toggle(sounds,'chatSound','Neue Nachrichten im Partiechat');
  const volume=document.createElement('label');volume.className='settings-row';volume.innerHTML='<span>Lautstärke <output></output></span><input type="range" min="0" max="100" step="5" data-preference="volume" aria-label="Lautstärke">';volume.querySelector('input').addEventListener('input',e=>P.set('volume',Number(e.target.value)));sounds.append(volume);
+ const adminButton=dialog.querySelector('#settingsAdmin');
+ function updateAdminButton(){
+   adminButton.hidden=!(onlineAuthToken && onlineAuthUser?.isAdmin===true && onlineAuthUser.username?.toLowerCase()==='andili');
+ }
+ window.addEventListener('hammerschach:auth-change',updateAdminButton);
+ adminButton.addEventListener('click',()=>{
+   updateAdminButton();
+   if(adminButton.hidden || !dialog.open)return;
+   dialog.close();
+   openAdminOverview('settings');
+ });
  function tab(name){content.dataset.tab=name;content.scrollTop=0;dialog.querySelectorAll('[data-section]').forEach(s=>s.hidden=s.dataset.section!==name);dialog.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===name)));}
  dialog.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
  dialog.querySelector('.settings-close').addEventListener('click',()=>dialog.close());
  dialog.querySelector('#settingsDone').addEventListener('click',()=>dialog.close());
  dialog.addEventListener('click',e=>{if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close();}});
- dialog.addEventListener('close',()=>document.getElementById('themeToggleBtn')?.focus());
+ dialog.addEventListener('close',()=>{if(adminOverviewBackdrop.hidden)document.getElementById('themeToggleBtn')?.focus();});
  dialog.querySelector('#settingsReset').addEventListener('click',()=>{if(!confirm('Alle persönlichen Einstellungen und die Brettgröße auf Standard zurücksetzen?'))return;editFit(true);for(const [key,value] of Object.entries(P.defaults))P.set(key,value);window.HammerschachBoardSize?.set(760);});
- window.HammerschachSettings={screenFitActive,open(){sizeRefresh();refresh();if(!dialog.open)dialog.showModal();}};
+ window.HammerschachSettings={screenFitActive,open(){updateAdminButton();sizeRefresh();refresh();if(!dialog.open)dialog.showModal();}};
  function refresh(){for(const el of dialog.querySelectorAll('[data-preference]')){const v=P.get(el.dataset.preference);if(el.type==='checkbox')el.checked=v;else el.value=v;}volume.querySelector('output').textContent=P.get('volume')+' %';preview.replaceChildren();for(let i=0;i<8;i++){const square=document.createElement('span');square.style.background=i%2?'var(--dark-square)':'var(--light-square)';if(i===2||i===5){const img=document.createElement('img');img.src=pieceImg[i===2?'N':'n'];img.alt=i===2?'Weißer Springer':'Schwarzer Springer';square.append(img);}preview.append(square);}}
  function broadcast(){const state=P.snapshot();document.querySelectorAll('iframe').forEach(frame=>{try{if(new URL(frame.src,location.href).origin===location.origin)frame.contentWindow?.postMessage({type:'hammerschach-preferences',preferences:state},location.origin==='null'?'*':location.origin);}catch(_){}});}
  let appliedBoard='',appliedPieces='',appliedScheme=null,appliedSound=null;
