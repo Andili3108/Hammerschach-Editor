@@ -16,19 +16,34 @@ window.HammerschachCorner = (() => {
     const day=String(Math.min(['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].indexOf(weekday),5));
     if($('weeklyDay').value!==day){stop();$('weeklyDay').value=day;game=null;}
   }
+  const tabs = [...document.querySelectorAll('[data-lobby-view]')];
+  const tv = window.LobbyVideo;
   function choose(view){
+    if(view==='video' && !tv.available()) return;
+    if(view==='chat' && identity==='visitor') return;
     const next=view==='corner'&&allowed;
     if(!next){stop();if(revealed&&step<puzzle?.moves.length){revealed=false;restart();}else if(game&&step<puzzle?.moves.length&&game.turn!==player){advance();status(step>=puzzle.moves.length?'Richtig gelöst!':(player==='w'?'Weiß':'Schwarz')+' am Zug.');}}
-    active=next;panel.hidden=!next;$('lobbyChatPanel').hidden=next||view==='pending'||identity==='visitor';
-    const button=$('lobbyChatTab');button.classList.toggle('active',!$('lobbyChatPanel').hidden);button.setAttribute('aria-pressed',String(!$('lobbyChatPanel').hidden));
+    active=next;
+    panel.hidden=!next;
+    $('lobbyChatPanel').hidden=view!=='chat';
+    tv.show(view==='video');
+    for (const tab of tabs) {
+      const current=tab.dataset.lobbyView===view;
+      tab.classList.toggle('active',current);
+      tab.setAttribute('aria-selected',String(current));
+      tab.tabIndex=current?0:-1;
+    }
     window.HammerschachLobbyUnread?.markIfVisible();
     if(next){if(game)render();loadPuzzles();loadNews();}
     if(typeof hammerschachScheduleHeightReport==='function')hammerschachScheduleHeightReport(true);
   }
   async function updateIdentity(){
     const next=onlineAuthToken&&onlineAuthUser?String(onlineAuthUser.id)+'|'+onlineAuthToken:'visitor';
+    tv.syncRole();
     if(next===identity)return accessPending;
-    identity=next;const version=++identityVersion;allowed=false;choose('pending');news=null;newsRetryAt=0;
+    $('lobbyChatTab').hidden=next==='visitor';
+    tv.load();
+    identity=next;accessPending=null;const version=++identityVersion;allowed=false;choose('pending');news=null;newsRetryAt=0;
     $('gamerTickerList').replaceChildren();newsStatus();
     if(identity==='visitor'){allowed=true;choose('corner');return;}
     accessPending=(async()=>{
@@ -41,16 +56,29 @@ window.HammerschachCorner = (() => {
       finally{if(version===identityVersion)accessPending=null;}
     })();return accessPending;
   }
-  async function toggleChat(){
-    if(identity==='visitor')return;
-    if(active){choose('chat');return;}
+  async function selectTab(tab){
+    const version=identityVersion;
     if(accessPending)await accessPending;
-    if(!allowed){
-      const version=identityVersion;
+    if(tab.hidden || version!==identityVersion)return;
+    const view=tab.dataset.lobbyView;
+    if(view==='corner'&&!allowed){
       try{const data=await authApi('/api/schachecke/access');if(version===identityVersion)allowed=data.allowed===true;}catch(_){}
+      if(!allowed || version!==identityVersion)return;
     }
-    choose(allowed?'corner':'chat');
+    choose(view);
   }
+  for(const tab of tabs){
+    tab.addEventListener('click',()=>selectTab(tab));
+    tab.addEventListener('keydown',event=>{
+      const list=tabs.filter(t=>!t.hidden), i=list.indexOf(tab);
+      const target={ArrowRight:(i+1)%list.length,ArrowLeft:(i+list.length-1)%list.length,Home:0,End:list.length-1}[event.key];
+      if(target===undefined)return;
+      event.preventDefault();
+      list[target].focus();
+      selectTab(list[target]);
+    });
+  }
+  tv.onUnavailable(()=>choose(allowed?'corner':identity==='visitor'?'pending':'chat'));
   async function loadPuzzles(){
     if(!allowed)return;
     const version=identityVersion;
@@ -154,7 +182,6 @@ window.HammerschachCorner = (() => {
     catch(error){if(version!==identityVersion)return;newsRetryAt=Date.now()+60000;if(news){news.stale=true;newsRender();}else newsStatus(error.message);}
     finally{newsPending=false;}
   }
-  $('lobbyChatTab').addEventListener('click',toggleChat);
   $('weeklyDay').addEventListener('change',restart);
   document.querySelectorAll('[data-weekly-level]').forEach(button=>button.addEventListener('click',()=>{
     const next=Number(button.dataset.weeklyLevel);if(next===level)return;level=next;
@@ -166,10 +193,17 @@ window.HammerschachCorner = (() => {
   window.addEventListener('hammerschach:preferences',()=>{if(active&&game)render();});
   const refresh=()=>{if(visible()){loadPuzzles();loadNews();}};
   document.addEventListener('visibilitychange',refresh);
+  // Embedded tools can hide the lobby through CSS while its hidden attribute stays false.
+  new MutationObserver(()=>{
+    if(!$('lobbyVideoPanel').hidden && (embeddedToolActive() || document.documentElement.classList.contains('local-game-open'))) {
+      choose(allowed?'corner':'chat');
+    }
+  }).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
   let lobbyWasHidden=$('memberLobby').hidden;
   new MutationObserver(()=>{
     const hidden=$('memberLobby').hidden;
-    if(lobbyWasHidden&&!hidden){selectToday();choose(accessPending?'pending':allowed?'corner':'chat');}
+    if(hidden)tv.show(false);
+    if(lobbyWasHidden&&!hidden){tv.load();selectToday();choose(accessPending?'pending':allowed?'corner':'chat');}
     lobbyWasHidden=hidden;
     window.HammerschachLobbyUnread?.markIfVisible();
     refresh();

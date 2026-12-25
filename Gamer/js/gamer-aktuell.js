@@ -26,7 +26,7 @@ window.GamerAktuell = (() => {
       case 'ranks': return $(onlineAuthUser?'memberRankBtn':'visitorRankBtn').click();
       case 'club': return HammerschachHsc08.open(true,'championship');
       case 'weekly':
-        if($('lobbyCornerPanel').hidden) $('lobbyChatTab').click();
+        if($('lobbyCornerPanel').hidden) $('lobbyCornerTab').click();
         return $('weeklyHeading').scrollIntoView({block:'center'});
       case 'archive': return openArchive(action);
       case 'tv':
@@ -145,7 +145,7 @@ window.GamerAktuell = (() => {
     const status = root.classList.contains('mobile-nav-test-active') ? $('mobileNavTestStatus') : $('status');
     if (startHost.parentElement !== status.parentElement) status.after(startHost);
     startHost.classList.toggle('aktuell-hochkant',touchPortrait());
-    const anchor = touchPortrait() ? $('globalChatOnlineCount').parentElement : status;
+    const anchor = touchPortrait() ? $('lobbyVideoRegie') : status;
     if (lobbyHost.parentElement !== anchor.parentElement) anchor.before(lobbyHost);
   }
   async function sync(force=false) {
