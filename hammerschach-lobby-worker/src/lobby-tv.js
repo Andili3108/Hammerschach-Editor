@@ -25,11 +25,27 @@ function settings(input, helpers) {
 async function youtube(env, resource, params) {
   if (!env.YOUTUBE_API_KEY) throw new SelectionError('Im Lobby-Worker fehlt das Secret YOUTUBE_API_KEY.');
   const query = new URLSearchParams({...params,key:env.YOUTUBE_API_KEY});
-  const response = await fetch('https://www.googleapis.com/youtube/v3/' + resource + '?' + query,
-    {signal:AbortSignal.timeout(12000),redirect:'error'});
-  if (!response.ok) throw new SelectionError('YouTube-Abruf fehlgeschlagen (HTTP ' + response.status + '). Bitte Quelle und API-Zugang prüfen.');
-  const data = await response.json();
-  if (!Array.isArray(data.items)) throw new SelectionError('YouTube hat keine gültige Liste geliefert.');
+  const stage = {channels:'Kanal',playlistItems:'Videoliste',videos:'Videodetails'}[resource];
+  const signal = AbortSignal.timeout(12000);
+  let response, data;
+  try {
+    // Older Workers reject redirect:'error' before sending. Never forward the key on a redirect.
+    response = await fetch('https://www.googleapis.com/youtube/v3/' + resource + '?' + query,
+      {signal,redirect:'manual'});
+    if (response.status >= 300 && response.status < 400) {
+      throw new SelectionError('YouTube-API (' + stage + ') – Weiterleitung abgelehnt (HTTP ' + response.status + ').');
+    }
+    if (!response.ok) throw new SelectionError('YouTube-API (' + stage + ') – HTTP ' + response.status + '. Bitte Quelle und API-Zugang prüfen.');
+    data = await response.json();
+  } catch (error) {
+    if (error instanceof SelectionError) throw error;
+    // Do not surface raw fetch exceptions, which may contain the API key.
+    const reason = signal.aborted ? 'Zeitüberschreitung nach 12 Sekunden.' :
+      error instanceof SyntaxError ? 'Antwort ist kein gültiges JSON.' :
+      'Der Worker konnte die API-Anfrage nicht abschließen.';
+    throw new SelectionError('YouTube-API (' + stage + ') – ' + reason);
+  }
+  if (!Array.isArray(data?.items)) throw new SelectionError('YouTube-API (' + stage + ') – ungültige Liste.');
   return data;
 }
 
@@ -105,7 +121,7 @@ async function refresh(env,state) {
     const video = await newestVideo(env,state);
     return {...state,video,checkedAt,successAt:checkedAt,error:''};
   } catch (error) {
-    return {...state,checkedAt,error:error instanceof SelectionError ? error.message : 'YouTube ist vorübergehend nicht erreichbar. Bitte später erneut versuchen.'};
+    return {...state,checkedAt,error:error instanceof SelectionError ? error.message : 'Interner Fehler im Lobby-Worker bei der Videoauswahl.'};
   }
 }
 
