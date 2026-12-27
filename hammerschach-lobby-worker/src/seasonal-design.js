@@ -14,10 +14,12 @@ export async function handleSeasonalApi(request, env, url, deps) {
   try {
     if (request.method === 'POST') {
       const body = await deps.readJsonBody(request);
-      if (!body || typeof body.christmasEnabled !== 'boolean')
-        return reply({ok:false, message:'Bitte Weihnachtsmodus ein- oder ausschalten.'}, 400);
-      await deps.writeAdminSetting(env, KEY, String(body.christmasEnabled), admin.session.user.id);
-      return reply({ok:true, christmasEnabled:body.christmasEnabled});
+      const mode = body?.mode ?? (typeof body?.christmasEnabled === 'boolean'
+        ? (body.christmasEnabled ? 'christmas' : 'standard') : null);
+      if (!['standard', 'christmas', 'newyear'].includes(mode))
+        return reply({ok:false, message:'Ungültige saisonale Gestaltung.'}, 400);
+      await deps.writeAdminSetting(env, KEY, mode === 'newyear' ? mode : String(mode === 'christmas'), admin.session.user.id);
+      return reply({ok:true, mode, christmasEnabled:mode === 'christmas'});
     }
     let saved = await deps.readAdminSetting(env, KEY);
     if (!saved) {
@@ -28,7 +30,8 @@ export async function handleSeasonalApi(request, env, url, deps) {
       saved = await deps.readAdminSetting(env, KEY);
       if (!saved) throw new Error('Setting unavailable');
     }
-    return reply({ok:true, christmasEnabled:saved.value === 'true'});
+    const mode = saved.value === 'newyear' ? 'newyear' : saved.value === 'true' ? 'christmas' : 'standard';
+    return reply({ok:true, mode, christmasEnabled:mode === 'christmas'});
   } catch (_) {
     return reply({ok:false, message:'Die saisonale Gestaltung konnte nicht geladen oder gespeichert werden. Bitte erneut versuchen.'}, 503);
   }
