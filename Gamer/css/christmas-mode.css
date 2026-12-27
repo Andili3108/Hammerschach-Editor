@@ -115,3 +115,38 @@ html.christmas-mode.member-lobby-view .lobby-christmas-ornaments { display:block
   .christmas-snow * { animation:none !important; }
 }
 html.member-lobby-view .christmas-snow { display:none !important; }
+
+.christmas-welcome .christmas-columns[hidden],
+html:not(.newyear-mode) .fireworks,
+.newyear-mode .christmas-ornaments svg { display:none !important; }
+.christmas-ornaments svg:nth-child(2) { left:auto; right:0; transform:scaleX(-1); }
+#seasonalMode { width:100%; min-height:44px; }
+.newyear-mode.member-lobby-view .lobby-christmas-ornaments { display:block; }
+.newyear-mode .christmas-welcome {
+  --card-top:#182946; --card-bottom:#091325; --card-ink:#f3f5ff;
+  --card-accent:#ffe0a2; --card-video:radial-gradient(ellipse at top,#2e4765,#0e192c);
+}
+.newyear-mode .newyear-columns :is(.christmas-video,.christmas-music) { color:#ffe0a2; }
+.newyear-columns a.button-flat { display:inline-flex; align-items:center; padding:8px 14px; border-radius:10px; }
+.fireworks { aspect-ratio:240/88; pointer-events:none; }
+.fireworks span {
+  position:absolute; width:34%; aspect-ratio:1; top:3%; left:31%; color:#ffc253;
+  animation:season-burst 4.8s ease-out infinite;
+}
+.fireworks span:nth-child(2) { left:3%; top:28%; width:24%; color:#e4efff; animation-delay:-3.2s; }
+.fireworks span:nth-child(3) { left:68%; top:19%; width:20%; animation-delay:-1.6s; }
+.fireworks[data-side=right] span { animation-direction:normal; animation-duration:5.7s; }
+.fireworks i {
+  position:absolute; bottom:50%; left:49%; height:49%; width:2%; min-width:1px;
+  transform-origin:bottom; background:linear-gradient(currentColor 0 7%,transparent 8% 15%,currentColor 16%,transparent 83%);
+  border-radius:100%;
+}
+html:not(.dark-mode) .lobby-christmas-ornaments .fireworks span { color:#ab6611; }
+html:not(.dark-mode) .lobby-christmas-ornaments .fireworks span:nth-child(2) { color:#526788; }
+@keyframes season-burst {
+  0% { opacity:0; transform:translateY(25%) scale(.04); }
+  8% { opacity:1; }
+  32% { opacity:.95; transform:scale(.88); }
+  70%,100% { opacity:0; transform:translateY(9%) scale(1); }
+}
+@media(prefers-reduced-motion:reduce) { .fireworks span { animation:none; } }

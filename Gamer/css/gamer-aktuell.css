@@ -15,7 +15,7 @@
     grid-area:1 / 1 / 2 / 6;
     width:min(100%,560px);
   }
-  html.member-lobby-view.christmas-mode .header-top-row > [data-aktuell=lobby]:not([hidden]) {
+  html.member-lobby-view:is(.christmas-mode,.newyear-mode) .header-top-row > [data-aktuell=lobby]:not([hidden]) {
     justify-self:center;
     width:min(calc(100% - 180px),560px);
   }
