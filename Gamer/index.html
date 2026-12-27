@@ -69,13 +69,13 @@
   <link rel="stylesheet" href="css/visitor-lobby.css?v=20261123-visitor-1">
 <link rel="stylesheet" href="css/game-list-view.css?v=20261105-1">
   <link rel="stylesheet" href="css/notice-board.css?v=20261207-turnierportale">
-<link rel="stylesheet" href="css/christmas-mode.css?v=20261206-lobbyzweige">
+<link rel="stylesheet" href="css/christmas-mode.css?v=20261227-silvester">
 <link rel="stylesheet" href="css/screen-fit.css?v=20261129-board-footer-1">
 <script defer src="js/screen-fit.js?v=20261129-board-footer-1"></script>
 <link rel="stylesheet" href="css/tv-regie.css?v=20261201-1">
 <link rel="stylesheet" href="css/rating-rankings.css?v=20261202-rangkarten">
   <link rel="stylesheet" href="css/welcome.css?v=20261220-vorstellung">
-  <link rel="stylesheet" href="css/gamer-aktuell.css?v=20261207-iphone-chatzeile">
+  <link rel="stylesheet" href="css/gamer-aktuell.css?v=20261227-silvester">
 <link rel="stylesheet" href="css/newsletter.css">
 <link rel="stylesheet" href="css/admin-center.css?v=20261217-1">
 <link rel="stylesheet" href="css/lobby-tv.css?v=20261225-1">
@@ -738,6 +738,21 @@
           <svg class="christmas-corner" viewBox="0 0 240 88" aria-hidden="true"><use href="#gamerFirCorner"/></svg>
         </div>
         <h2 id="christmasTitle">Frohe Weihnachten!</h2>
+        <div class="christmas-columns newyear-columns" hidden>
+          <div class="christmas-video">
+            <div class="christmas-consent">
+              <span class="christmas-music" aria-hidden="true">♫</span>
+              <strong>Musik zum Jahreswechsel</strong>
+              <a class="button-flat" href="https://youtu.be/e6KVo93aowo" target="_blank" rel="noopener noreferrer">Musikvideo auf YouTube öffnen ↗</a>
+            </div>
+          </div>
+          <div class="christmas-greeting">
+            <h3 id="newyearWish"></h3>
+            <p>Liebe Schachfreunde, danke für jede gemeinsame Partie und für die netten Gespräche am Brett!</p>
+            <p>Wir wünschen euch und euren Familien Gesundheit, Glück und viele schöne Stunden miteinander.</p>
+            <p class="christmas-signature">Herzliche Grüße<br>euer Hammerschach-Gamer</p>
+          </div>
+        </div>
         <div class="christmas-columns">
           <div>
             <div id="christmasVideo" class="christmas-video">
@@ -1745,8 +1760,13 @@
             </section></div>
             <div data-topic="season" hidden><section id="seasonalAdmin" class="admin-section" hidden aria-labelledby="seasonalAdminTitle">
             <h4 id="seasonalAdminTitle">Saisonale Gestaltung</h4>
-            <label><input id="christmasModeToggle" type="checkbox" role="switch" disabled> Weihnachtsmodus</label>
-            <p>Weihnachtsgestaltung auf Besucher-Startseite und in der Lobby für alle ein- oder ausschalten. Ohne automatische Datumssteuerung.</p>
+            <label for="seasonalMode">Gestaltung auswählen</label>
+            <select id="seasonalMode" disabled>
+              <option value="standard">Standard</option>
+              <option value="christmas">Weihnachten</option>
+              <option value="newyear">Silvester &amp; Neujahr</option>
+            </select>
+            <p>Die Auswahl gilt sofort für Startseite und Lobby. Nur der Silvestergruß wechselt zum Jahreswechsel automatisch.</p>
             <p id="seasonalAdminStatus" role="status" aria-live="polite"></p>
           </section></div>
           </div>
@@ -3130,7 +3150,7 @@
 <script src="Allgemeines/warum-schach.js?v=20261215-lp"></script>
 <script src="js/embedded-tools.js?v=20261215-lp"></script>
 <script src="js/member-avatars.js?v=20260917-theme-3"></script>
-<script src="js/lobby-welcome.js?v=20261127-weihnachten-2"></script>
+<script src="js/lobby-welcome.js?v=20261227-silvester"></script>
 <script src="js/lobby-chat-unread.js?v=20261011-2"></script>
 <script src="js/global-chat-lobby.js?v=20261028-visitor-1"></script>
 <script src="js/admin-overview.js?v=20261225-admin-1"></script>
@@ -3235,7 +3255,7 @@
   <footer><button class="button-flat" type="button" data-close>Schließen</button></footer>
 </dialog>
 <script src="js/notice-board.js?v=20261207-turnierportale"></script>
-<script src="js/christmas-mode.js?v=20261206-lobbyzweige"></script>
+<script src="js/christmas-mode.js?v=20261227-silvester"></script>
 <dialog id="ratingRanks" class="invite-modal members-modal" aria-labelledby="rankTitle">
   <header class="list-dialog-title-row"><h3 id="rankTitle">Rating-Rangliste</h3><form method="dialog"><button class="button-flat list-dialog-close-icon" aria-label="Schließen">×</button></form></header>
   <div class="member-search-box members-search-box">
