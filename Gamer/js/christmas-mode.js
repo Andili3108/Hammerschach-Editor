@@ -6,13 +6,13 @@
   const consent = video.firstElementChild;
   const adminPanel = document.getElementById('seasonalAdmin');
   const backdrop = document.getElementById('adminOverviewBackdrop');
-  const toggle = document.getElementById('christmasModeToggle');
+  const toggle = document.getElementById('seasonalMode');
   const status = document.getElementById('seasonalAdminStatus');
   // Only the anonymous start view gets snow; existing lobby decoration stays intact.
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let snow;
   function syncSnow() {
-    const active = enabled && !welcome.hidden && !document.hidden && !reducedMotion.matches
+    const active = mode === "christmas" && !welcome.hidden && !document.hidden && !reducedMotion.matches
       && !document.documentElement.classList.contains('member-lobby-view');
     if (!active) {
       snow?.remove();
@@ -84,6 +84,7 @@
         .map(layoutRect);
       for (const branch of layer.children) {
         branch.setAttribute('hidden', '');
+        if (branch.classList.contains('fireworks') !== (mode === 'newyear')) continue;
         if (!bounds.width || !document.documentElement.classList.contains('member-lobby-view')) continue;
         // Search inward from the corner, keeping clear of the logo, help and settings.
         for (const width of [150, 120, 90, 60]) {
@@ -126,15 +127,72 @@
   new MutationObserver(scheduleDecoration).observe(document.documentElement, {attributes:true, attributeFilter:['class']});
   window.addEventListener('resize', scheduleDecoration);
   document.fonts.ready.then(scheduleDecoration);
-  let enabled = false, known = false, saving = false, revision = 0, loading = false;
+  let mode = 'standard', known = false, saving = false, revision = 0, loading = false;
+  const title = document.getElementById('christmasTitle');
+  const christmasTitle = title.textContent;
+  const columns = panel.querySelector('.newyear-columns');
+  const dateFormat = new Intl.DateTimeFormat('sv-SE', {timeZone:'Europe/Berlin', year:'numeric', month:'2-digit', day:'2-digit'});
+  let rollover;
+  function updateGreeting() {
+    clearTimeout(rollover);
+    const root = document.documentElement;
+    if (mode !== 'newyear') {
+      delete root.dataset.yearGreeting;
+      title.textContent = christmasTitle;
+      return;
+    }
+    const now = new Date();
+    const [year, month] = dateFormat.format(now).split('-').map(Number);
+    const before = month === 12;
+    root.dataset.yearGreeting = before ? 'Guten Rutsch' : 'Frohes neues Jahr';
+    title.textContent = before ? 'Guten Rutsch!' : 'Frohes neues Jahr!';
+    document.getElementById('newyearWish').textContent = before
+      ? 'Wir wünschen euch einen guten Rutsch ins Jahr ' + (year + 1) + '!'
+      : 'Wir wünschen euch ein frohes neues Jahr ' + year + '!';
+    rollover = setTimeout(updateGreeting, 60000 - now.getSeconds()*1000 - now.getMilliseconds());
+  }
+  function fireworks(className, side) {
+    const group = document.createElement('div');
+    group.className = className + ' fireworks';
+    group.dataset.side = side;
+    for (let i=0; i<3; i++) {
+      const burst = document.createElement('span');
+      for (let j=0; j<18; j++) {
+        const ray = document.createElement('i');
+        ray.style.transform = 'rotate(' + j*20 + 'deg) scaleY(' + (j%2 ? 0.72 : 1) + ')';
+        burst.append(ray);
+      }
+      group.append(burst);
+    }
+    return group;
+  }
+  for (const side of ['left','right']) {
+    panel.querySelector('.christmas-ornaments').append(fireworks('christmas-corner', side));
+    for (const {layer} of decorations) layer.append(fireworks('lobby-christmas-branch', side));
+  }
   function sync() {
-    panel.hidden = !enabled || welcome.hidden;
-    if (panel.hidden && video.querySelector('iframe')) video.replaceChildren(consent);
-    document.documentElement.classList.toggle('christmas-mode', enabled);
+    const newYear = mode === 'newyear';
+    panel.hidden = mode === 'standard' || welcome.hidden;
+    if ((panel.hidden || newYear) && video.querySelector('iframe')) video.replaceChildren(consent);
+    columns.hidden = !newYear;
+    columns.nextElementSibling.hidden = newYear;
+    document.documentElement.classList.toggle('christmas-mode', mode === 'christmas');
+    document.documentElement.classList.toggle('newyear-mode', newYear);
+    updateGreeting();
     syncSnow();
     adminPanel.hidden = !isCurrentUserAdmin();
     toggle.disabled = !known || saving;
-    if (!saving) toggle.checked = enabled;
+    if (!saving) toggle.value = mode;
+  }
+  function accept(data, expected) {
+    const value = data.mode ?? (data.christmasEnabled ? 'christmas' : 'standard');
+    if (typeof data.christmasEnabled !== 'boolean' || ![...toggle.options].some(o => o.value === value)
+        || (expected && value !== expected)) throw new Error('Gestaltung konnte nicht bestätigt werden.');
+    mode = value;
+    known = true;
+    toggle.querySelector('[value="newyear"]').disabled = !data.mode;
+    status.textContent = data.mode ? 'Aktiv für alle – ' + [...toggle.options].find(o => o.value === mode).textContent
+      : 'Für Silvester bitte zuerst den aktualisierten Worker bereitstellen.';
   }
   async function refresh() {
     sync();
@@ -144,28 +202,24 @@
     try {
       const data = await authApi('/api/seasonal-design', {cache:'no-store'});
       if (current !== revision) return;
-      if (typeof data.christmasEnabled !== 'boolean') throw new Error('Weihnachtsmodus noch nicht verfügbar. Bitte zuerst den aktualisierten Worker bereitstellen.');
-      enabled = data.christmasEnabled; known = true;
-      status.textContent = enabled ? 'Weihnachtsmodus ist eingeschaltet.' : 'Weihnachtsmodus ist ausgeschaltet.';
+      accept(data);
     } catch (error) {
       if (current === revision) status.textContent = error.message;
     } finally { loading = false; sync(); }
   }
   toggle.addEventListener('change', async () => {
     if (!isCurrentUserAdmin() || saving || !known) return sync();
-    const requested = toggle.checked;
+    const requested = toggle.value;
     saving = true; revision++; sync();
     status.textContent = 'Wird gespeichert …';
     try {
-      const data = await authApi('/api/admin/seasonal-design', {method:'POST', body:JSON.stringify({christmasEnabled:requested})});
-      if (typeof data.christmasEnabled !== 'boolean') throw new Error('Speichern konnte nicht bestätigt werden.');
-      enabled = data.christmasEnabled;
-      status.textContent = enabled ? 'Weihnachtsmodus für alle eingeschaltet.' : 'Weihnachtsmodus für alle ausgeschaltet.';
+      const data = await authApi('/api/admin/seasonal-design', {method:'POST', body:JSON.stringify({mode:requested, christmasEnabled:requested === 'christmas'})});
+      accept(data, requested);
     } catch (error) { status.textContent = error.message; }
     finally { saving = false; sync(); }
   });
   document.getElementById('christmasVideoLoad').addEventListener('click', () => {
-    if (panel.hidden) return;
+    if (panel.hidden || mode !== 'christmas') return;
     const frame = document.createElement('iframe');
     frame.title = "Boney M. – Mary's Boy Child (YouTube)";
     frame.src = 'https://www.youtube-nocookie.com/embed/cmm1gt_2SkQ';

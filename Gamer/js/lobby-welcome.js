@@ -32,9 +32,10 @@ function lobbyWelcomeText(){
   }
   return formatLobbyWelcome(state.firstVisit);
 }
-function formatLobbyWelcome(firstVisit, christmas = document.documentElement.classList.contains('christmas-mode')){
+function formatLobbyWelcome(firstVisit, christmas = document.documentElement.dataset.yearGreeting || document.documentElement.classList.contains('christmas-mode')){
   const name = cleanDisplayName(onlineAuthUser && onlineAuthUser.username);
   const suffix = name ? ', ' + name + '!' : '!';
+  if(typeof christmas === 'string') return christmas + suffix;
   // While offline or loading, use a neutral welcome rather than guessing "zurück".
   return (firstVisit === false ? (christmas ? 'Frohe Weihnachtszeit' : 'Willkommen zurück') : 'Willkommen im Gamer') + suffix;
 }
@@ -47,7 +48,7 @@ function syncLobbyWelcomeDisplay(){
     onlineAuthUser && String(onlineAuthUser.id || '') === lobbyWelcomeState.userId &&
     isMemberLobbyView() && !embeddedToolActive() && !variationModeActive &&
     !document.documentElement.classList.contains('local-game-open') &&
-    [false, true].some(christmas => text === formatLobbyWelcome(lobbyWelcomeState.firstVisit, christmas));
+    [false, true, 'Guten Rutsch', 'Frohes neues Jahr'].some(christmas => text === formatLobbyWelcome(lobbyWelcomeState.firstVisit, christmas));
 
   if(!active){
     statusEl.classList.remove('lobby-welcome-rotating');
@@ -86,6 +87,6 @@ function syncLobbyWelcomeDisplay(){
 if(typeof MutationObserver !== 'undefined' && statusEl){
   const observer = new MutationObserver(syncLobbyWelcomeDisplay);
   observer.observe(statusEl, {childList:true});
-  observer.observe(document.documentElement, {attributes:true, attributeFilter:['class']});
+  observer.observe(document.documentElement, {attributes:true, attributeFilter:['class','data-year-greeting']});
   syncLobbyWelcomeDisplay();
 }
