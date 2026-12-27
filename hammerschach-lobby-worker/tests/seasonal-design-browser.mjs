@@ -10,7 +10,7 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));const local=`http://127.0.0
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE || undefined});
 try{
 for(const role of ['visitor','member','admin']){
- let enabled=true,failed=false,youtube=0;
+ let newYear=false,enabled=true,failed=false,youtube=0;
  const user=role==='visitor'?null:{id:role,username:role==='admin'?'Andili':'Mitglied',isAdmin:role==='admin'};
  const context=await browser.newContext({viewport:{width:1440,height:1000},locale:'de-DE'});
  if(user)await context.addInitScript(user=>{localStorage.setItem('hammerschachGamerAuthToken','test-token');localStorage.setItem('hammerschachGamerAuthUser',JSON.stringify(user));},user);
@@ -19,8 +19,8 @@ for(const role of ['visitor','member','admin']){
  if(url.hostname.includes('youtube')){youtube++;return route.abort()}
  if(!url.pathname.startsWith('/api/'))return route.abort();
  if(url.pathname.includes('seasonal-design')){
- if(req.method()==='POST'){if(failed)return route.fulfill({status:503,json:{ok:false,message:'Testfehler'}});enabled=req.postDataJSON().christmasEnabled;}
- return route.fulfill({json:{ok:true,christmasEnabled:enabled}});}
+ if(req.method()==='POST'){if(failed)return route.fulfill({status:503,json:{ok:false,message:'Testfehler'}});newYear=req.postDataJSON().mode==='newyear';enabled=req.postDataJSON().christmasEnabled;}
+ return route.fulfill({json:{ok:true,mode:newYear?'newyear':enabled?'christmas':'standard',christmasEnabled:enabled}});}
  return route.fulfill({json:{ok:true,user,allowed:true,firstVisit:false,stats:{},tournaments:[],games:[],members:[],offers:[],messages:[],items:[],entries:[],series:[],unread:0,unreadCount:0}});
  });
  await context.routeWebSocket(/.*/,socket=>{if(!socket.url().includes('/global-chat'))return socket.close();socket.onMessage(msg=>{if(JSON.parse(msg).type==='authenticate')socket.send(JSON.stringify({type:'global_chat_ready',messages:[]}));});});
@@ -134,10 +134,15 @@ for(const role of ['visitor','member','admin']){
  assert.equal(await page.locator('#gamerSettings').isVisible(),true);
  await page.locator('#settingsDone').click();
  if(role==='admin'){
- await page.evaluate(()=>openAdminOverview());await page.locator('#seasonalAdmin').waitFor({state:'visible'});await page.locator('#christmasModeToggle').click();await page.waitForFunction(()=>!document.documentElement.classList.contains('christmas-mode'));
+ await page.evaluate(()=>openAdminOverview());
+ await page.getByRole('tab',{name:'Redaktion'}).click();
+ await page.selectOption('#acEditor','season');
+ await page.selectOption('#seasonalMode','newyear');
+ await page.waitForSelector('html.newyear-mode');
+ await page.locator('#seasonalAdmin').waitFor({state:'visible'});await page.selectOption('#seasonalMode','standard');await page.waitForFunction(()=>!document.documentElement.classList.contains('christmas-mode'));
  assert.equal(await page.locator('#status .lobby-welcome-motto').getAttribute('data-text'),'Zeit für deinen nächsten Hammerzug.');
- failed=true;await page.locator('#christmasModeToggle').click();await page.waitForFunction(()=>document.getElementById('seasonalAdminStatus').textContent==='Testfehler');assert.equal(await page.locator('#christmasModeToggle').isChecked(),false);
- failed=false;await page.locator('#christmasModeToggle').click();await page.waitForFunction(()=>document.documentElement.classList.contains('christmas-mode'));
+ failed=true;await page.selectOption('#seasonalMode','christmas');await page.waitForFunction(()=>document.getElementById('seasonalAdminStatus').textContent==='Testfehler');assert.equal(await page.locator('#seasonalMode').inputValue(),'standard');
+ failed=false;await page.selectOption('#seasonalMode','christmas');await page.waitForFunction(()=>document.documentElement.classList.contains('christmas-mode'));
  } else assert.equal(await page.locator('#seasonalAdmin').isVisible(),false);
  }
  assert.deepEqual(errors,[]);console.log(role+': passed');await context.close();

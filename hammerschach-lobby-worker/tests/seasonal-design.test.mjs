@@ -34,3 +34,12 @@ test('Parallele Initialisierung überschreibt gespeichertes AUS nicht; Datenbank
  assert.equal((await(await call()).json()).christmasEnabled,false);
  deps.readAdminSetting=async()=>{throw Error('offline')};assert.equal((await call()).status,503);
 });
+test('Silvester bleibt gespeichert und lässt sich wieder durch Weihnachten ersetzen',async t=>{
+ const {call}=setup(t);
+ const save=mode=>call('/api/admin/seasonal-design','POST',{mode},'admin');
+ assert.equal((await save('newyear')).status,200);
+ assert.equal((await save('invalid')).status,400);
+ assert.deepEqual(await (await call()).json(),{ok:true,mode:'newyear',christmasEnabled:false});
+ await save('christmas');
+ assert.equal((await (await call()).json()).christmasEnabled,true);
+});
