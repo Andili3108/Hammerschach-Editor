@@ -130,7 +130,17 @@
   let mode = 'standard', known = false, saving = false, revision = 0, loading = false;
   const title = document.getElementById('christmasTitle');
   const christmasTitle = title.textContent;
-  const columns = panel.querySelector('.newyear-columns');
+  const christmasGreeting = document.getElementById('christmasGreeting');
+  const newyearGreeting = document.getElementById('newyearGreeting');
+  const videoLabel = consent.querySelector('strong');
+  const videoIcon = consent.querySelector('.christmas-music');
+  const fallback = panel.querySelector('.christmas-video-note a');
+  const christmasClip = {
+    id: new URL(fallback.href).searchParams.get('v'),
+    label: videoLabel.textContent, icon: videoIcon.textContent
+  };
+  const tokyoClip = {id:'5Ixj8XBLFrg', label:'Feuerwerksfinale in Tokio', icon:'🎆'};
+  let currentClip = christmasClip;
   const dateFormat = new Intl.DateTimeFormat('sv-SE', {timeZone:'Europe/Berlin', year:'numeric', month:'2-digit', day:'2-digit'});
   let rollover;
   function updateGreeting() {
@@ -173,9 +183,17 @@
   function sync() {
     const newYear = mode === 'newyear';
     panel.hidden = mode === 'standard' || welcome.hidden;
-    if ((panel.hidden || newYear) && video.querySelector('iframe')) video.replaceChildren(consent);
-    columns.hidden = !newYear;
-    columns.nextElementSibling.hidden = newYear;
+    const clip = newYear ? tokyoClip : christmasClip;
+    // Keep playback during routine refreshes. Changing clips requires a fresh click.
+    if ((panel.hidden || clip !== currentClip) && video.querySelector('iframe')) video.replaceChildren(consent);
+    if (clip !== currentClip) {
+      currentClip = clip;
+      videoLabel.textContent = clip.label;
+      videoIcon.textContent = clip.icon;
+      fallback.href = 'https://www.youtube.com/watch?v=' + clip.id;
+    }
+    christmasGreeting.hidden = newYear;
+    newyearGreeting.hidden = !newYear;
     document.documentElement.classList.toggle('christmas-mode', mode === 'christmas');
     document.documentElement.classList.toggle('newyear-mode', newYear);
     updateGreeting();
@@ -219,10 +237,10 @@
     finally { saving = false; sync(); }
   });
   document.getElementById('christmasVideoLoad').addEventListener('click', () => {
-    if (panel.hidden || mode !== 'christmas') return;
+    if (panel.hidden || welcome.hidden || !video.contains(consent)) return;
     const frame = document.createElement('iframe');
-    frame.title = "Boney M. – Mary's Boy Child (YouTube)";
-    frame.src = 'https://www.youtube-nocookie.com/embed/cmm1gt_2SkQ';
+    frame.title = currentClip.label + ' (YouTube)';
+    frame.src = 'https://www.youtube-nocookie.com/embed/' + currentClip.id;
     frame.allow = 'encrypted-media; picture-in-picture; fullscreen';
     frame.allowFullscreen = true;
     frame.referrerPolicy = 'strict-origin-when-cross-origin';
