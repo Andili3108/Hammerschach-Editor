@@ -121,31 +121,80 @@ html:not(.newyear-mode) .fireworks,
 .newyear-mode .christmas-ornaments svg { display:none !important; }
 .christmas-ornaments svg:nth-child(2) { left:auto; right:0; transform:scaleX(-1); }
 #seasonalMode { width:100%; min-height:44px; }
-.newyear-mode.member-lobby-view .lobby-christmas-ornaments { display:block; }
-.newyear-mode .christmas-welcome {
-  --card-top:#182946; --card-bottom:#091325; --card-ink:#f3f5ff;
-  --card-accent:#ffe0a2; --card-muted:#d4deed; --card-video:radial-gradient(ellipse at top,#2e4765,#0e192c);
+
+/* Silvester: Die helle Champagnerkarte bleibt erhalten. */
+html.newyear-mode.dark-mode .christmas-welcome {
+  --card-top:#281e23; --card-bottom:#100f14; --card-ink:#fff5e0;
+  --card-accent:#ffe0a2; --card-muted:#e8d7ba;
+}
+html.newyear-mode .christmas-welcome {
+  --card-video:radial-gradient(ellipse at top,#57302a,#171216 80%);
 }
 .newyear-mode .christmas-columns :is(.christmas-video,.christmas-music) { color:#ffe0a2; }
-.fireworks { aspect-ratio:240/88; pointer-events:none; }
+.newyear-mode .christmas-consent { gap:8px; padding:12px; }
+.newyear-mode .christmas-video:has(.christmas-consent) { min-height:224px; }
+.newyear-mode .christmas-welcome h2 {
+  position:relative; margin:14px auto 32px; width:39%; text-wrap:balance;
+}
+.newyear-mode .christmas-welcome h2::after {
+  content:""; position:absolute; width:55%; left:22.5%; bottom:-12px; height:2px;
+  background:linear-gradient(90deg,transparent,#a77218,#ffdb75,#a77218,transparent);
+}
+#newyearGreeting .christmas-signature {
+  position:relative; box-sizing:border-box; margin:0; padding:16px min(37%,148px) 8px 0;
+  min-height:clamp(92px,11vw,128px); align-content:center; overflow-wrap:anywhere;
+  background:linear-gradient(90deg,#ac7927a6,transparent 71%) left top / 100% 1px no-repeat;
+}
+#newyearGreeting .christmas-signature::after {
+  content:""; position:absolute; inset:-5px 0 0 auto; width:min(36%,144px);
+  background:url("../assets/silvester-sekt.webp") center right / contain no-repeat;
+  pointer-events:none;
+}
+
+/* Static ribbons and small confetti remain visible between the bursts. */
+.fireworks { pointer-events:none; }
+.christmas-ornaments .fireworks {
+  width:min(30%,320px); aspect-ratio:320/98;
+  background:url("../assets/silvester-band.webp") left top / contain no-repeat;
+}
 .fireworks span {
-  position:absolute; width:34%; aspect-ratio:1; top:3%; left:31%; color:#ffc253;
+  position:absolute; aspect-ratio:1; width:24%; top:20%; left:31%;
+  background:url("../assets/silvester-rot.webp") center / contain no-repeat;
   animation:season-burst 4.8s ease-out infinite;
 }
-.fireworks span:nth-child(2) { left:3%; top:28%; width:24%; color:#e4efff; animation-delay:-3.2s; }
-.fireworks span:nth-child(3) { left:68%; top:19%; width:20%; animation-delay:-1.6s; }
-.fireworks[data-side=right] span { animation-direction:normal; animation-duration:5.7s; }
-.fireworks i {
-  position:absolute; bottom:50%; left:49%; height:49%; width:2%; min-width:1px;
-  transform-origin:bottom; background:linear-gradient(currentColor 0 7%,transparent 8% 15%,currentColor 16%,transparent 83%);
-  border-radius:100%;
+.fireworks span:nth-child(2) {
+  width:26%; left:54%; top:1%; background-image:url("../assets/silvester-gold.webp");
+  animation-delay:-1.6s;
 }
-html:not(.dark-mode) .lobby-christmas-ornaments .fireworks span { color:#ab6611; }
-html:not(.dark-mode) .lobby-christmas-ornaments .fireworks span:nth-child(2) { color:#526788; }
+.fireworks span:nth-child(3) { width:13%; left:79%; top:34%; animation-delay:-3.2s; }
+.fireworks[data-side=right] span { animation-duration:5.7s; animation-delay:-2.1s; }
+.fireworks[data-side=right] span:nth-child(2) { animation-delay:-4s; }
+.fireworks[data-side=right] span:nth-child(3) { animation-delay:-.5s; }
 @keyframes season-burst {
-  0% { opacity:0; transform:translateY(25%) scale(.04); }
-  8% { opacity:1; }
-  32% { opacity:.95; transform:scale(.88); }
-  70%,100% { opacity:0; transform:translateY(9%) scale(1); }
+  0%,100% { opacity:.62; transform:scale(.74); }
+  9% { opacity:.12; transform:scale(.16); }
+  22% { opacity:1; transform:scale(.94); }
+  46% { opacity:1; transform:scale(1); }
+  80% { opacity:.82; transform:scale(.87); }
 }
+@media (max-width:700px) {
+  .christmas-ornaments .fireworks { width:min(46%,210px); }
+  .newyear-mode .christmas-welcome h2 { width:100%; margin:clamp(36px,12vw,62px) auto 26px; }
+  #newyearGreeting .christmas-signature { min-height:clamp(86px,26vw,124px); }
+}
+
+/* The measured ornament boxes are mirrored on the right by fitHeaderBranches. */
+.newyear-mode.member-lobby-view .lobby-christmas-ornaments {
+  display:block;
+  background:linear-gradient(#1b1617 0 33%,#bd1120 33% 66%,#e8ae26 66%) top center / 100% 4px no-repeat;
+}
+.lobby-christmas-ornaments .fireworks::before {
+  content:""; position:absolute; inset:0 auto 0 0; width:50%;
+  background:url("../assets/silvester-sekt.webp") center / contain no-repeat;
+}
+.lobby-christmas-ornaments .fireworks[data-side=right]::before {
+  background-image:url("../assets/silvester-rakete.webp"); transform:scaleX(-1);
+}
+.lobby-christmas-ornaments .fireworks span { top:3%; left:46%; width:39%; }
+.lobby-christmas-ornaments .fireworks span:nth-child(2) { top:31%; left:74%; width:26%; }
 @media(prefers-reduced-motion:reduce) { .fireworks span { animation:none; } }
