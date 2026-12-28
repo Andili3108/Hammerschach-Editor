@@ -116,7 +116,7 @@ html.christmas-mode.member-lobby-view .lobby-christmas-ornaments { display:block
 }
 html.member-lobby-view .christmas-snow { display:none !important; }
 
-.christmas-welcome .christmas-columns[hidden],
+.christmas-welcome .christmas-greeting[hidden],
 html:not(.newyear-mode) .fireworks,
 .newyear-mode .christmas-ornaments svg { display:none !important; }
 .christmas-ornaments svg:nth-child(2) { left:auto; right:0; transform:scaleX(-1); }
@@ -124,10 +124,9 @@ html:not(.newyear-mode) .fireworks,
 .newyear-mode.member-lobby-view .lobby-christmas-ornaments { display:block; }
 .newyear-mode .christmas-welcome {
   --card-top:#182946; --card-bottom:#091325; --card-ink:#f3f5ff;
-  --card-accent:#ffe0a2; --card-video:radial-gradient(ellipse at top,#2e4765,#0e192c);
+  --card-accent:#ffe0a2; --card-muted:#d4deed; --card-video:radial-gradient(ellipse at top,#2e4765,#0e192c);
 }
-.newyear-mode .newyear-columns :is(.christmas-video,.christmas-music) { color:#ffe0a2; }
-.newyear-columns a.button-flat { display:inline-flex; align-items:center; padding:8px 14px; border-radius:10px; }
+.newyear-mode .christmas-columns :is(.christmas-video,.christmas-music) { color:#ffe0a2; }
 .fireworks { aspect-ratio:240/88; pointer-events:none; }
 .fireworks span {
   position:absolute; width:34%; aspect-ratio:1; top:3%; left:31%; color:#ffc253;
