@@ -87,8 +87,10 @@
         if (branch.classList.contains('fireworks') !== (mode === 'newyear')) continue;
         if (!bounds.width || !document.documentElement.classList.contains('member-lobby-view')) continue;
         // Search inward from the corner, keeping clear of the logo, help and settings.
-        for (const width of [150, 120, 90, 60]) {
-          const height = width * 88 / 240;
+        const isNewYear = mode === 'newyear';
+        const widths = isNewYear ? [114, 104, 96, 88, 80, 72, 60] : [150, 120, 90, 60];
+        for (const width of widths) {
+          const height = isNewYear ? Math.min(48, width / 2) : width * 88 / 240;
           if (height + 8 > bounds.height) continue;
           let found = false;
           const controls=header.querySelector('.header-icon-actions') || header.querySelector('.color-mode-toggle');
@@ -165,15 +167,9 @@
     const group = document.createElement('div');
     group.className = className + ' fireworks';
     group.dataset.side = side;
-    for (let i=0; i<3; i++) {
-      const burst = document.createElement('span');
-      for (let j=0; j<18; j++) {
-        const ray = document.createElement('i');
-        ray.style.transform = 'rotate(' + j*20 + 'deg) scaleY(' + (j%2 ? 0.72 : 1) + ')';
-        burst.append(ray);
-      }
-      group.append(burst);
-    }
+    // Each burst is a single transparent sprite. The ribbon and motifs stay still.
+    group.append(document.createElement('span'), document.createElement('span'));
+    if (className === 'christmas-corner') group.append(document.createElement('span'));
     return group;
   }
   for (const side of ['left','right']) {
