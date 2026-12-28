@@ -69,7 +69,7 @@
   <link rel="stylesheet" href="css/visitor-lobby.css?v=20261123-visitor-1">
 <link rel="stylesheet" href="css/game-list-view.css?v=20261105-1">
   <link rel="stylesheet" href="css/notice-board.css?v=20261207-turnierportale">
-<link rel="stylesheet" href="css/christmas-mode.css?v=20261227-silvester">
+<link rel="stylesheet" href="css/christmas-mode.css?v=20261227-tokio">
 <link rel="stylesheet" href="css/screen-fit.css?v=20261129-board-footer-1">
 <script defer src="js/screen-fit.js?v=20261129-board-footer-1"></script>
 <link rel="stylesheet" href="css/tv-regie.css?v=20261201-1">
@@ -738,21 +738,6 @@
           <svg class="christmas-corner" viewBox="0 0 240 88" aria-hidden="true"><use href="#gamerFirCorner"/></svg>
         </div>
         <h2 id="christmasTitle">Frohe Weihnachten!</h2>
-        <div class="christmas-columns newyear-columns" hidden>
-          <div class="christmas-video">
-            <div class="christmas-consent">
-              <span class="christmas-music" aria-hidden="true">♫</span>
-              <strong>Musik zum Jahreswechsel</strong>
-              <a class="button-flat" href="https://youtu.be/e6KVo93aowo" target="_blank" rel="noopener noreferrer">Musikvideo auf YouTube öffnen ↗</a>
-            </div>
-          </div>
-          <div class="christmas-greeting">
-            <h3 id="newyearWish"></h3>
-            <p>Liebe Schachfreunde, danke für jede gemeinsame Partie und für die netten Gespräche am Brett!</p>
-            <p>Wir wünschen euch und euren Familien Gesundheit, Glück und viele schöne Stunden miteinander.</p>
-            <p class="christmas-signature">Herzliche Grüße<br>euer Hammerschach-Gamer</p>
-          </div>
-        </div>
         <div class="christmas-columns">
           <div>
             <div id="christmasVideo" class="christmas-video">
@@ -765,11 +750,17 @@
             </div>
             <p class="christmas-video-note">Externes YouTube-Video – möglicherweise mit Werbung des Anbieters. Kein automatischer Wiedergabestart. <a href="https://www.youtube.com/watch?v=cmm1gt_2SkQ" target="_blank" rel="noopener noreferrer">Bei Wiedergabeproblemen auf YouTube öffnen</a>.</p>
           </div>
-          <div class="christmas-greeting">
+          <div class="christmas-greeting" id="christmasGreeting">
             <h3>Weihnachten verbindet. Schach auch.</h3>
             <p>Liebe Schachfreunde, wir wünschen euch und euren Familien ein frohes Weihnachtsfest, besinnliche Stunden und viele schöne gemeinsame Momente.</p>
             <p>Genießt die Zeit miteinander – und vielleicht auch die eine oder andere Partie am Schachbrett.</p>
             <p class="christmas-signature">Herzliche Weihnachtsgrüße<br>euer Hammerschach-Gamer</p>
+          </div>
+          <div class="christmas-greeting" id="newyearGreeting" hidden>
+            <h3 id="newyearWish"></h3>
+            <p>Liebe Schachfreunde, danke für jede gemeinsame Partie und für die netten Gespräche am Brett!</p>
+            <p>Wir wünschen euch und euren Familien Gesundheit, Glück und viele schöne Stunden miteinander.</p>
+            <p class="christmas-signature">Herzliche Grüße<br>euer Hammerschach-Gamer</p>
           </div>
         </div>
       </section>
@@ -3255,7 +3246,7 @@
   <footer><button class="button-flat" type="button" data-close>Schließen</button></footer>
 </dialog>
 <script src="js/notice-board.js?v=20261207-turnierportale"></script>
-<script src="js/christmas-mode.js?v=20261227-silvester"></script>
+<script src="js/christmas-mode.js?v=20261227-tokio"></script>
 <dialog id="ratingRanks" class="invite-modal members-modal" aria-labelledby="rankTitle">
   <header class="list-dialog-title-row"><h3 id="rankTitle">Rating-Rangliste</h3><form method="dialog"><button class="button-flat list-dialog-close-icon" aria-label="Schließen">×</button></form></header>
   <div class="member-search-box members-search-box">
