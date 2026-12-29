@@ -33,12 +33,14 @@ function closeTournamentDialog(){
   hammerschachScheduleHeightReport(false);
 }
 function updateTournamentNotificationUi(){
-  tournamentUnreadCount = tournamentItems.filter(item => item.unread && item.status !== 'draft' && (!item.visibleAt || Date.parse(item.visibleAt)<=Date.now())).length;
+  const now = Date.now();
+  const recent = tournamentItems.filter(item => isNewTournament(item, now));
+  tournamentUnreadCount = recent.length;
   if(tournamentsNewBadge){
     tournamentsNewBadge.hidden = tournamentUnreadCount < 1;
     tournamentsNewBadge.textContent = tournamentUnreadCount > 1 ? ('NEU ' + tournamentUnreadCount) : 'NEU';
   }
-  const newest = tournamentItems.find(item => item.unread && ['open','full','running'].includes(item.status) && (!item.visibleAt || Date.parse(item.visibleAt)<=Date.now()));
+  const newest = recent[0];
   const showBanner = !!(onlineAuthToken && onlineAuthUser && newest && tournamentBannerDismissedId !== newest.id);
   if(tournamentLobbyBanner) tournamentLobbyBanner.hidden = !showBanner;
   if(tournamentLobbyBannerText && newest) tournamentLobbyBannerText.textContent = '„' + newest.name + '“ – ' + (newest.status === 'running' ? 'das Turnier läuft.' : newest.arena ? 'die Arena ist angekündigt.' : newest.registrationOpen ? 'die Anmeldung ist geöffnet.' : 'das Turnier ist angekündigt.');
@@ -88,7 +90,6 @@ async function loadTournaments(options){
   if(requestToken !== onlineAuthToken) return [];
   lobbyTournamentLoadState = 'loaded';
   tournamentItems = (Array.isArray(data.tournaments) ? data.tournaments : []).map((item,index) => normalizeLocalTournament(item,index)).filter(Boolean);
-  tournamentUnreadCount = Number(data.unreadCount || 0);
   updateTournamentNotificationUi();
   renderTournamentList();
   if(typeof renderLobbyTournaments === 'function') renderLobbyTournaments();

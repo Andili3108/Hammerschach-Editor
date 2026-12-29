@@ -37,6 +37,7 @@ function normalizeLocalTournament(value, index){
     timeKey:String(value.timeKey || ''),
     timeLabel:String(value.timeLabel || (live ? '' : (hours + ' Stunden pro Zug'))),
     scheduledStartAt:value.scheduledStartAt || null,
+    publishedAt:value.publishedAt || null,
     visibleAt:value.visibleAt || null,
     registrationOpensAt:value.registrationOpensAt || null,
     registrationOpen:value.registrationOpen !== false,
@@ -96,6 +97,14 @@ function tournamentBelongsToList(tournament, tabName){
   if(tabName === 'archive') return ['ended','cancelled'].includes(tournament.status);
   if(tabName === 'mine') return !!tournament.userState;
   return false;
+}
+function isNewTournament(item, now = Date.now()){
+  if(!item || !item.unread || !tournamentBelongsToList(item,'current')) return false;
+  // Geplante Veröffentlichungen zählen erst ab ihrer Sichtbarkeit für Mitglieder.
+  const published = Date.parse(item.publishedAt || '');
+  const visible = item.visibleAt ? Date.parse(item.visibleAt) : published;
+  const since = Math.max(published, visible);
+  return since <= now && now - since < 7 * 24 * 60 * 60 * 1000;
 }
 function tournamentsForList(tabName, tournaments){
   const timestamp = (...values) => {
@@ -171,7 +180,7 @@ function createTournamentListCard(tournament){
   head.className = 'tournament-list-card-head';
   const name = document.createElement('span');
   name.className = 'tournament-list-card-name';
-  name.textContent = (tournament.unread ? '🆕 ' : '') + tournament.name;
+  name.textContent = (isNewTournament(tournament) ? '🆕 ' : '') + tournament.name;
   const badge = document.createElement('span');
   badge.className = 'tournament-status-badge';
   setTournamentStatusBadge(badge, tournament.status, tournament);
