@@ -797,6 +797,32 @@ let myLiveCompletedGamesCache = [];
 let myLiveCompletedTotal = 0;
 let dailyGamesActiveTab = 'running';
 let dailyGamesMomentsOnly = false;
+let gamesOverviewRequest = 0;
+let dailyTurnRequest = 0;
+let dailyTurnToken = '';
+let dailyTurnCheckedAt = 0;
+function normalizeDailyTurns(games){
+  for(const game of games){
+    if(!game.started || game.ended) game.isMyTurn = false;
+    else if(['w','b'].includes(game.role) && ['w','b'].includes(game.turn)) game.isMyTurn = game.role === game.turn;
+  }
+  return games;
+}
+function updateMyGamesTurnCount(){
+  if(!dailyGamesTurnCount || !onlineAuthToken || dailyTurnToken !== onlineAuthToken) return;
+  const count = dailyGamesCache.filter(game => game.started && !game.ended && game.isMyTurn).length
+    + myLiveRunningGamesCache.filter(game => game.isMyTurn).length;
+  dailyGamesTurnCount.hidden = count === 0;
+  dailyGamesTurnCount.textContent = String(count);
+  dailyGamesTurnCount.setAttribute('aria-label', (count === 1 ? '1 Partie' : count + ' Partien') + ': Du bist am Zug');
+}
+function applyDailyTurnList(games, token, request){
+  if(!token || token !== onlineAuthToken || request !== dailyTurnRequest || !Array.isArray(games)) return;
+  dailyTurnToken = token;
+  dailyTurnCheckedAt = Date.now();
+  dailyGamesCache = normalizeDailyTurns(games);
+  updateMyGamesTurnCount();
+}
 function dailyGamesGroups(games){
   const sourceGames = Array.isArray(games) ? games : [];
   const allDailyGames = dailyGamesTournamentOnly ? sourceGames.filter(game => game.isTournamentGame) : sourceGames;
@@ -1072,10 +1098,13 @@ async function refreshNextDailyGameButton(options){
   nextDailyGameBtn.textContent = 'Weitere fällige Partie wird gesucht…';
   if(nextDailyGameHintEl) nextDailyGameHintEl.textContent = 'Deine Daily-Partien werden geprüft.';
   try{
-    const data = await authApi('/api/daily-games');
+    const token = onlineAuthToken;
+    const request = dailyTurnRequest;
+    const data = await authApi('/api/daily-games', {cache:'no-store'});
     if(context !== [String((onlineAuthUser && (onlineAuthUser.id || onlineAuthUser.userId || onlineAuthUser.username)) || 'user'), onlineRoomId, onlineGameStarted ? 'started' : 'waiting', onlineGameEnded ? 'ended' : 'active', masterHistory.length].join('|')) return;
+    if(dailyGamesBackdrop?.hidden && dailyTurnToken === token) applyDailyTurnList(data.games,token,request);
     const currentRoom = cleanRoomId(onlineRoomId);
-    const candidates = (Array.isArray(data.games) ? data.games : [])
+    const candidates = (Array.isArray(data.games) ? normalizeDailyTurns(data.games) : [])
       .filter(game => !game.ended && !!game.started && !!game.isMyTurn && cleanRoomId(game.roomId) && cleanRoomId(game.roomId) !== currentRoom)
       .sort((a,b) => {
         if(HammerschachPreferences.get('dailyOrder') === 'oldest'){
@@ -1129,7 +1158,17 @@ function openNextDailyGame(){
 }
 if(nextDailyGameBtn) nextDailyGameBtn.addEventListener('click', openNextDailyGame);
 window.setInterval(() => {
-  if(!document.hidden && nextDailyGameEligible()) refreshNextDailyGameButton({force:true});
+  if(document.hidden) return;
+  if(nextDailyGameEligible()) refreshNextDailyGameButton({force:true});
+  else if(dailyGamesBackdrop?.hidden && onlineAuthToken && dailyTurnToken === onlineAuthToken &&
+          Date.now() - dailyTurnCheckedAt >= 50000 && dailyGamesCache.some(game => !game.ended)){
+    // Only the Daily list is needed while waiting for acceptance or a move.
+    const token = onlineAuthToken;
+    const request = ++dailyTurnRequest;
+    authApi('/api/daily-games',{cache:'no-store'}).then(data => {
+      if(dailyGamesBackdrop.hidden) applyDailyTurnList(data.games,token,request);
+    }).catch(() => {});
+  }
 }, 60000);
 
 async function deleteDailyInvitation(game, button){
@@ -1196,13 +1235,15 @@ async function loadDailyGames(options){
     if(!silent) openAuthDialog('login');
     return;
   }
+  const overviewRequest = ++gamesOverviewRequest;
+  ++dailyTurnRequest;
   if(!silent && dailyGamesStatusEl) dailyGamesStatusEl.textContent = 'Partien werden geladen…';
   if(!silent && dailyGamesRefreshBtn) dailyGamesRefreshBtn.disabled = true;
   try{
-    const requests = [authApi('/api/daily-games'), authApi('/api/my-live-games'), authApi('/api/game-archive?scope=mine&mode=live&page=1&limit=50'), authApi('/api/rematches')];
+    const requests = [authApi('/api/daily-games',{cache:'no-store'}), authApi('/api/my-live-games'), authApi('/api/game-archive?scope=mine&mode=live&page=1&limit=50'), authApi('/api/rematches')];
     if(!dailyGamesTournamentOnly) requests.push(requestOpenOffers());
     const results = await Promise.allSettled(requests);
-    if(requestToken !== onlineAuthToken) return;
+    if(requestToken !== onlineAuthToken || overviewRequest !== gamesOverviewRequest) return;
     const dailyResult = results[0];
     const liveResult = results[1];
     const archiveResult = results[2];
@@ -1211,9 +1252,13 @@ async function loadDailyGames(options){
     if(dailyResult.status !== 'fulfilled' && liveResult.status !== 'fulfilled' && archiveResult.status !== 'fulfilled' && rematchResult.status !== 'fulfilled'){
       throw (dailyResult.reason || liveResult.reason || archiveResult.reason || new Error('Partien konnten nicht geladen werden.'));
     }
-    const games = dailyResult.status === 'fulfilled' && Array.isArray(dailyResult.value.games) ? dailyResult.value.games : [];
+    const sameAccount = dailyTurnToken === requestToken;
+    const games = dailyResult.status === 'fulfilled' && Array.isArray(dailyResult.value.games)
+      ? normalizeDailyTurns(dailyResult.value.games) : sameAccount ? dailyGamesCache : [];
+    dailyTurnToken = requestToken;
+    dailyTurnCheckedAt = Date.now();
     dailyGamesCache = games;
-    myLiveRunningGamesCache = liveResult.status === 'fulfilled' && Array.isArray(liveResult.value.games) ? liveResult.value.games : [];
+    myLiveRunningGamesCache = liveResult.status === 'fulfilled' && Array.isArray(liveResult.value.games) ? liveResult.value.games : sameAccount ? myLiveRunningGamesCache : [];
     myLiveInvitationsCache = liveResult.status === 'fulfilled' && Array.isArray(liveResult.value.openGames) ? liveResult.value.openGames : [];
     if(dailyResult.status === 'fulfilled' && liveResult.status === 'fulfilled')
       showIncomingInvitations(games, myLiveInvitationsCache);
@@ -1230,14 +1275,7 @@ async function loadDailyGames(options){
     });
     myLiveOpenOffersCache = offers.filter(offer => offer && offer.mine === true && offer.mode !== 'daily');
 
-    const dailyMyTurnCount = games.filter(game => !game.ended && !!game.started && !!game.isMyTurn).length;
-    const liveMyTurnCount = myLiveRunningGamesCache.filter(game => !!game.isMyTurn).length;
-    const myTurnCount = dailyMyTurnCount + liveMyTurnCount;
-    if(dailyGamesTurnCount){
-      dailyGamesTurnCount.hidden = myTurnCount < 1;
-      dailyGamesTurnCount.textContent = String(myTurnCount);
-      dailyGamesTurnCount.setAttribute('aria-label', myTurnCount === 1 ? '1 Partie: Du bist am Zug' : myTurnCount + ' Partien: Du bist am Zug');
-    }
+    updateMyGamesTurnCount();
     const runningTournamentCount = games.filter(game => game.isTournamentGame && !game.ended).length + myLiveRunningGamesCache.filter(game => game.isTournamentGame).length;
     if(tournamentGamesCount){
       tournamentGamesCount.hidden = runningTournamentCount < 1;
@@ -1265,8 +1303,10 @@ async function loadDailyGames(options){
       if(addressedCard) setTimeout(() => { try{ addressedCard.scrollIntoView({block:'center', behavior:'smooth'}); } catch(_){} }, 80);
     }
   } catch(err){
-    if(dailyGamesTurnCount){ dailyGamesTurnCount.hidden = true; dailyGamesTurnCount.textContent = '0'; }
-    if(!silent){
+    if(requestToken !== onlineAuthToken || overviewRequest !== gamesOverviewRequest) return;
+    if(!silent && dailyTurnToken === requestToken && dailyGamesCache.length){
+      if(dailyGamesStatusEl) dailyGamesStatusEl.textContent = 'Aktualisierung fehlgeschlagen. Letzter bekannter Stand.';
+    } else if(!silent){
       dailyGamesCache = [];
       myLiveRunningGamesCache = [];
       myLiveInvitationsCache = [];

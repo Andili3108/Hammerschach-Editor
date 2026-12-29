@@ -20,14 +20,22 @@ function pumpRunningGamePreviews(){
     const timeout = setTimeout(() => controller.abort(), 12000);
     authApi('/api/my-game-preview?room=' + encodeURIComponent(job.game.roomId), {signal:controller.signal})
       .then(data => {
-        if(job.generation !== runningPreviewGeneration || !job.board.isConnected) return;
+        if(job.generation !== runningPreviewGeneration || job.token !== onlineAuthToken || !job.board.isConnected) return;
         renderRunningGameBoard(job.board, data);
         // The room snapshot may already be newer than the list response.
-        job.card.classList.toggle('my-turn', !data.ended && data.turn === data.role);
+        if(!['w','b'].includes(data.role) || !['w','b'].includes(data.turn)) return;
+        const mine = !data.ended && data.turn === data.role;
+        job.card.classList.toggle('my-turn', mine);
+        if(job.game.isMyTurn !== mine){
+          job.game.isMyTurn = mine;
+          updateMyGamesTurnCount();
+        }
+        job.game.turn = data.turn;
+        job.game.role = data.role;
         job.turn.textContent = data.ended ? 'Partie inzwischen beendet' : data.turn === data.role ? 'Du bist am Zug' : 'Gegner ist am Zug';
       })
       .catch(() => {
-        if(job.generation !== runningPreviewGeneration || !job.board.isConnected) return;
+        if(job.generation !== runningPreviewGeneration || job.token !== onlineAuthToken || !job.board.isConnected) return;
         job.board.classList.add('preview-unavailable');
         job.board.textContent = 'Vorschau momentan nicht verfügbar';
       })
@@ -141,6 +149,6 @@ function createRunningGamePreviewCard(game, kind){
   caption.className = 'running-game-open';
   caption.textContent = isCurrent ? 'Hier geöffnet · Zurück zum Brett' : 'Partie öffnen →';
   card.append(board, content, caption);
-  observeRunningGamePreview({board,card,turn,game,generation:runningPreviewGeneration});
+  observeRunningGamePreview({board,card,turn,game,token:onlineAuthToken,generation:runningPreviewGeneration});
   return card;
 }
