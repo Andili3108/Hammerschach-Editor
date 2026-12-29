@@ -210,58 +210,86 @@ function getVariationSquareEl(x,y){
   if(!variationBoardEl) return null;
   return variationBoardEl.querySelector('.square[data-x="' + x + '"][data-y="' + y + '"]');
 }
-function renderVariationBoard(){
-  syncBoardPlayerStrips();
-  cancelActivePieceDrag(variationBoardEl);
-  if(!variationBoardEl || !variationGame) return;
-  variationBoardEl.innerHTML = '';
-  const legalFromSelection = variationSelected
-    ? variationGame.legalMoves().filter(move => move.from[0] === variationSelected[0] && move.from[1] === variationSelected[1])
-    : [];
-  const last = variationHistory.length ? variationHistory[variationHistory.length - 1] : null;
+function ensureVariationBoardSquares(){
+  if(variationBoardEl.children.length === 64 && Array.from(variationBoardEl.children).every(el => el.classList.contains('square'))) return;
+  const fragment = document.createDocumentFragment();
   for(let row=0; row<8; row++){
     for(let col=0; col<8; col++){
-      const x = variationOrientationWhite ? col : 7-col;
-      const y = variationOrientationWhite ? row : 7-row;
       const sq = document.createElement('div');
-      sq.className = 'square ' + (((x+y)%2===0) ? 'light' : 'dark');
-      sq.dataset.x = x;
-      sq.dataset.y = y;
-      if(variationSelected && variationSelected[0] === x && variationSelected[1] === y) sq.classList.add('selected');
-      if(legalFromSelection.some(move => {
-        const target = legalMoveSelectionTarget(move,legalFromSelection);
-        return target[0] === x && target[1] === y;
-      })) sq.classList.add('legal');
-      const lastVisualTo = last ? visualKingDestination(last) : null;
-      if(last && ((last.from[0] === x && last.from[1] === y) || (lastVisualTo[0] === x && lastVisualTo[1] === y))) sq.classList.add('last-move');
-      const piece = variationGame.at(x,y);
-      if(piece !== '.'){
-        const img = document.createElement('img');
-        img.className = 'piece-img';
-        img.src = pieceImg[piece];
-        img.alt = pieceChar[piece] || '';
-        sq.appendChild(img);
-      }
+      sq.className = 'square';
       if(row === 7){
         const fileLabel = document.createElement('span');
         fileLabel.className = 'coord-file';
-        fileLabel.textContent = files[x];
         sq.appendChild(fileLabel);
       }
       if(col === 0){
         const rankLabel = document.createElement('span');
         rankLabel.className = 'coord-rank';
-        rankLabel.textContent = 8 - y;
         sq.appendChild(rankLabel);
       }
-      sq.addEventListener('click', () => onVariationSquareClick(x,y));
-      variationBoardEl.appendChild(sq);
+      fragment.appendChild(sq);
     }
   }
+  variationBoardEl.replaceChildren(fragment);
+}
+function renderVariationSelection(){
+  if(!variationBoardEl || !variationGame) return;
+  // Selection changes only the markers, never the pieces or move list.
+  if(variationSelected){
+    highlightVariationDragSelection(variationSelected[0],variationSelected[1]);
+  } else {
+    variationBoardEl.querySelectorAll('.square.selected,.square.legal').forEach(square => square.classList.remove('selected','legal'));
+  }
+}
+function renderVariationBoard(){
+  syncBoardPlayerStrips();
+  cancelActivePieceDrag(variationBoardEl);
+  if(!variationBoardEl || !variationGame) return;
+  ensureVariationBoardSquares();
+  const last = variationHistory.length ? variationHistory[variationHistory.length - 1] : null;
+  const lastVisualTo = last ? visualKingDestination(last) : null;
+  for(let row=0; row<8; row++){
+    for(let col=0; col<8; col++){
+      const x = variationOrientationWhite ? col : 7-col;
+      const y = variationOrientationWhite ? row : 7-row;
+      const sq = variationBoardEl.children[row * 8 + col];
+      sq.className = 'square ' + (((x+y)%2===0) ? 'light' : 'dark');
+      sq.dataset.x = x;
+      sq.dataset.y = y;
+      if(last && ((last.from[0] === x && last.from[1] === y) || (lastVisualTo[0] === x && lastVisualTo[1] === y))) sq.classList.add('last-move');
+      const piece = variationGame.at(x,y);
+      let img = sq.querySelector('.piece-img');
+      if(piece !== '.'){
+        if(!img){
+          img = document.createElement('img');
+          img.className = 'piece-img';
+          img.draggable = false;
+          sq.insertBefore(img,sq.firstChild);
+        }
+        if(img.dataset.piece !== piece || img.getAttribute('src') !== pieceImg[piece]){
+          img.dataset.piece = piece;
+          img.src = pieceImg[piece];
+          img.alt = pieceChar[piece] || '';
+        }
+      } else if(img) img.remove();
+      const fileLabel = sq.querySelector('.coord-file');
+      if(fileLabel) fileLabel.textContent = files[x];
+      const rankLabel = sq.querySelector('.coord-rank');
+      if(rankLabel) rankLabel.textContent = 8 - y;
+    }
+  }
+  renderVariationSelection();
   updateVariationStatus();
   renderVariationMoveList();
   updateBoardNavControls();
 }
+if(variationBoardEl) variationBoardEl.addEventListener('click', event => {
+  const target = event.target instanceof Element ? event.target.closest('.square') : null;
+  if(!target || !variationBoardEl.contains(target)) return;
+  const x = Number(target.dataset.x);
+  const y = Number(target.dataset.y);
+  if(Number.isInteger(x) && Number.isInteger(y)) onVariationSquareClick(x,y);
+});
 function commitVariationMove(found, promotion){
   if(!variationGame) return;
   if(variationPurpose === 'conditional' && variationHistory.length >= CONDITIONAL_MOVE_MAX_PLIES) return;
@@ -300,25 +328,25 @@ function onVariationSquareClick(x,y,fromDrag=false){
     if(piece === '.' || pieceColor(piece) !== variationGame.turn) return;
     variationSelected = [x,y];
     playUiSound('pickup');
-    renderVariationBoard();
+    renderVariationSelection();
     return;
   }
   if(variationSelected[0] === x && variationSelected[1] === y){
     variationSelected = null;
-    renderVariationBoard();
+    renderVariationSelection();
     return;
   }
   const found = findMatchingLegalMove(variationGame.legalMoves(), {from:variationSelected, to:[x,y]});
   if(piece !== '.' && pieceColor(piece) === variationGame.turn && !found){
     variationSelected = [x,y];
     playUiSound('pickup');
-    renderVariationBoard();
+    renderVariationSelection();
     return;
   }
   if(!found){
     variationSelected = null;
     playUiSound('illegal');
-    renderVariationBoard();
+    renderVariationSelection();
     return;
   }
   const movingPiece = variationGame.at(found.from[0], found.from[1]);
@@ -326,7 +354,7 @@ function onVariationSquareClick(x,y,fromDrag=false){
   if(needsPromotion){
     showPromotionOverlay(variationGame.turn).then(choice => {
       if(choice && variationGame) commitVariationMove(found, choice);
-      else { variationSelected = null; renderVariationBoard(); }
+      else { variationSelected = null; renderVariationSelection(); }
     });
   } else {
     commitVariationMove(found, null);
