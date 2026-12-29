@@ -111,7 +111,7 @@
   .board-daily-confirm-btn{min-width:126px!important;padding-inline:14px!important;background:linear-gradient(135deg,var(--aktion-gold-dunkel),var(--aktion-gold-hell))!important;color:var(--ui-on-accent)!important;border-color:rgba(168,111,22,.58)!important;}
   .variation-launcher{width:auto;display:flex;justify-content:center;flex:0 0 auto;}
   .variation-launcher[hidden]{display:none!important;}
-  .variation-open-btn{min-height:40px!important;border-radius:13px!important;padding:7px 10px!important;font-size:13px!important;line-height:1.08!important;white-space:nowrap!important;}
+  .variation-open-btn{touch-action:manipulation;min-height:40px!important;border-radius:13px!important;padding:7px 10px!important;font-size:13px!important;line-height:1.08!important;white-space:nowrap!important;}
   .variation-open-btn.active,.variation-open-btn[aria-pressed="true"]{background:var(--variation-orange)!important;color:var(--ui-on-accent)!important;border-color:rgba(180,83,9,.65)!important;box-shadow:inset 0 2px 5px rgba(0,0,0,.12),0 3px 8px rgba(0,0,0,.12)!important;transform:translateY(1px);}
   .icon-btn .icon-label{display:inline-block;line-height:1;}
   .board-tools .board-color-wrap{position:relative;width:auto;display:flex;justify-content:center;}
@@ -3369,12 +3369,12 @@ body :is(
 }
 
 /* Der Variantenmodus bleibt als einziges kraeftiges Orange eindeutig erkennbar. */
-body .variation-open-btn.active,
-body .variation-open-btn[aria-pressed="true"]{
+body #variationOpenBtn:is(.active,[aria-pressed="true"]){
   background:linear-gradient(135deg,#b45309,#92400e)!important;
   color:var(--ui-on-accent)!important;
   border-color:#78350f!important;
   box-shadow:inset 0 2px 5px rgba(68,29,5,.18),0 4px 10px rgba(120,53,15,.20)!important;
+  transform:translateY(1px);
 }
 
 button:disabled,
@@ -3497,8 +3497,7 @@ html.dark-mode body :is(
   border-color:rgba(226,122,134,.30)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 4px 10px rgba(0,0,0,.25)!important;
 }
-html.dark-mode body .variation-open-btn.active,
-html.dark-mode body .variation-open-btn[aria-pressed="true"]{
+html.dark-mode body #variationOpenBtn:is(.active,[aria-pressed="true"]){
   background:linear-gradient(135deg,#a94d0b,#7d350c)!important;
   color:var(--ui-text)!important;
   border-color:#d18442!important;
