@@ -1,0 +1,33 @@
+#infoBackdrop [hidden]{display:none!important}
+#infoBackdrop .info-modal{height: min(86vh,850px);max-height:calc(100dvh - 24px);min-width:0}
+#infoBackdrop .guide-tools{display:grid;grid-template-columns:1.2fr 1fr;gap:8px;margin:4px 0 8px}
+#infoBackdrop .guide-tools>*{width:100%;min-width:0;box-sizing:border-box;font:inherit;font-size:16px;color:var(--ui-text);background:var(--ui-surface-alt);border:1px solid var(--ui-line);border-radius:10px;padding:8px 10px;min-height:42px}
+#infoBackdrop #guideResult{font-size:14px;color:var(--ui-muted);padding:3px 0 6px}
+#infoBackdrop .info-scroll{min-height:0;flex:1;overflow-wrap:anywhere;overscroll-behavior:contain}
+#infoBackdrop .info-scroll h4{margin:14px 0 8px;color:var(--ui-accent)}
+#infoBackdrop details{border:1px solid var(--ui-line);border-radius:11px;margin:0 0 6px;background:var(--ui-surface-alt)}
+#infoBackdrop summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;cursor:pointer;font-weight:700;line-height:1.4;list-style:none}
+#infoBackdrop summary::-webkit-details-marker{display:none}
+#infoBackdrop summary::after{content:'';flex:none;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 4px}
+#infoBackdrop details[open]>summary::after{transform:rotate(225deg);margin:4px 4px 0}
+#infoBackdrop details[open]{border-color:var(--ui-accent)}
+#infoBackdrop details>div{background:var(--ui-surface);border-radius:0 0 10px 10px;padding:12px 14px;line-height:1.52}
+#infoBackdrop :is(summary,input,select):focus-visible{outline:2px solid var(--ui-accent);outline-offset:-3px;border-radius:10px}
+#infoBackdrop #guideTop{margin-right:auto}
+#infoBackdrop .info-actions{margin-top:9px}
+@media(max-width:600px){
+  #infoBackdrop{padding:8px}
+  #infoBackdrop .info-modal{padding:12px;height:92dvh}
+  #infoBackdrop .info-modal h3{font-size:20px;margin-bottom:4px}
+  #infoBackdrop .guide-tools{grid-template-columns:1fr;gap:5px}
+  #infoBackdrop .info-actions{gap:4px}
+  #infoBackdrop .info-actions button{font-size:13px;padding:7px 8px;min-width:0}
+  #infoBackdrop .info-scroll{padding-right:2px}
+}
+@media(max-height:500px){
+  #infoBackdrop{padding:5px}
+  #infoBackdrop .info-modal{height:96dvh;padding:8px 12px}
+  #infoBackdrop .info-modal h3{font-size:18px;margin:0}
+  #infoBackdrop .guide-tools{grid-template-columns:1fr 1fr}
+  #infoBackdrop .info-actions{margin-top:4px}
+}
