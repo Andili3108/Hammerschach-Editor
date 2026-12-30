@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#153f37">
+<meta name="description" content="Nachschlagewerk für Vergünstigungen mit Schwerbehindertenausweis ab GdB 50 und Rentenausweis bei voller Erwerbsminderung.">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon.png">
+<meta name="apple-mobile-web-app-title" content="Vorteilspass">
+<title>Vorteilspass – Vergünstigungen unterwegs</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6f3;--surface:#fff;--ink:#172b25;--muted:#586963;--line:#dce4df;--primary:#153f37;--accent:#d9ece2;--gdb:#18614e;--gdb-bg:#dff2e7;--rente:#225d94;--rente-bg:#e5effb;--both:#83571c;--both-bg:#fff0d6;--shadow:0 2px 6px #193a2410;--radius:18px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px;line-height:1.55}
+button,input,select{font:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+button{cursor:pointer}
+a{color:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #e4a344;outline-offset:3px}
+.top{background:var(--primary);color:#fff;padding:max(20px,env(safe-area-inset-top)) 20px 30px}
+.wrap{max-width:1120px;margin:auto}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:750;display:flex;gap:10px;align-items:center;letter-spacing:-.03em;font-size:17px}
+.logo{width:34px;height:34px;border-radius:10px;background:#caecd8;color:#184d3d;display:grid;place-items:center;font-size:21px;font-weight:800}
+.updated{font-size:12px;color:#d0e7dc;white-space:nowrap}
+h1{font-size:clamp(29px,5vw,47px);letter-spacing:-.055em;line-height:1.08;margin:26px 0 7px;max-width:700px}
+.sub{margin:0;color:#d2e8de;max-width:600px;font-size:15px}
+main{padding:0 20px 30px}
+.filters{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-top:-10px;box-shadow:var(--shadow);position:relative}
+.search-wrap{position:relative;display:flex;gap:9px;align-items:center;border:1px solid #b9c9c1;border-radius:12px;background:#fafcfb;padding:0 12px}
+.search-icon{color:#60796c;font-size:23px;line-height:1}
+#search{flex:1;min-width:0;width:100%;border:0;outline:0;background:transparent;padding:13px 0;color:var(--ink);font-size:16px}
+#search:focus-visible{outline:0}
+.search-wrap:focus-within{box-shadow:0 0 0 3px #79b99d70;border-color:var(--gdb)}
+.clear-search{border:0;background:transparent;color:var(--muted);font-size:24px;padding:2px 4px;line-height:1;min-width:32px;min-height:36px;border-radius:8px}
+.filter-label{font-size:12px;font-weight:750;color:var(--muted);margin:16px 0 7px;text-transform:uppercase;letter-spacing:.065em}
+.segment{display:flex;flex-wrap:wrap;gap:7px}
+.chip{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;background:var(--surface);border:1px solid var(--line);padding:8px 13px;border-radius:10px;color:var(--ink);font-weight:650;font-size:14px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--primary);border-color:var(--primary);color:#fff}
+.chip b{font-size:10px;line-height:1;border:1px solid currentColor;padding:3px 4px;border-radius:4px;letter-spacing:.02em}
+.select-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.select-group{flex:1;min-width:120px}
+.select-group label{display:block;color:var(--muted);font-size:12px;font-weight:700;margin-bottom:4px}
+select{appearance:none;display:block;width:100%;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;min-height:45px;padding:9px 28px 9px 11px;background-image:linear-gradient(45deg,transparent 50%,#70827b 50%),linear-gradient(135deg,#70827b 50%,transparent 50%);background-position:calc(100% - 15px) center,calc(100% - 10px) center;background-size:5px 5px;background-repeat:no-repeat}
+.toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:22px 0 12px}
+#count{font-weight:750;font-size:16px}
+.sort{display:flex;gap:7px;align-items:center}
+.chip.small{flex:none;min-height:36px;font-size:13px;padding:5px 9px}.sort label{font-size:12px;color:var(--muted)}
+.sort select{width:auto;min-height:36px;font-size:13px}
+#results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.offer{display:flex;flex-direction:column;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.offer-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.badge{font-size:12px;line-height:1.3;font-weight:750;padding:6px 9px;border-radius:7px;align-self:start;display:inline-flex;gap:5px;align-items:center}
+.badge.gdb{background:var(--gdb-bg);color:var(--gdb)}
+.badge.rente{background:var(--rente-bg);color:var(--rente)}
+.badge.both{background:var(--both-bg);color:var(--both)}
+.fav{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--muted);font-size:24px;line-height:1;flex-shrink:0}
+.fav[aria-pressed=true]{background:#fff3d4;color:#93610f;border-color:#e9d39f}
+.meta{display:flex;flex-wrap:wrap;gap:5px;color:var(--muted);font-size:12px;font-weight:600;line-height:1.35}
+.meta .dot::before{content:"·";margin-right:5px}
+.offer h2{font-size:19px;line-height:1.22;letter-spacing:-.025em;margin:8px 0 10px}
+.price{font-size:23px;font-weight:800;letter-spacing:-.035em;color:var(--primary);margin:0;line-height:1.2}
+.old{font-size:13px;color:var(--muted);margin-top:4px}
+.saving{color:var(--gdb);font-weight:700}
+.note{font-size:13px;color:#50645b;margin:11px 0 14px;flex:1}
+.card-bottom{border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto}
+.source-link{color:var(--gdb);font-size:13px;font-weight:750;text-decoration:none;min-height:32px;display:flex;align-items:center;gap:5px}
+.source-link:hover{text-decoration:underline}
+.kind{font-size:11px;color:var(--muted)}
+.empty{border:1px dashed #b6c8bd;background:var(--surface);grid-column:1/-1;border-radius:var(--radius);padding:30px;text-align:center}
+.empty h2{margin:0 0 8px;font-size:20px}
+.empty p{margin:0 0 16px;color:var(--muted)}
+.reset{border:0;border-radius:10px;background:var(--primary);color:#fff;padding:11px 16px;font-weight:700}
+.guide{margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.panel{padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+.panel h2{font-size:19px;letter-spacing:-.025em;margin:0 0 12px}
+.panel p{font-size:14px;color:var(--muted);margin:0 0 13px}
+.panel p:last-child{margin-bottom:0}
+.legal-list{padding:0;margin:0;list-style:none}
+.legal-list li{padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.legal-list li:first-child{padding-top:0;border:0}
+.legal-list li:last-child{padding-bottom:0}
+.legal-list a{text-decoration:none;font-weight:700;color:var(--gdb)}
+.legal-list a:hover{text-decoration:underline}
+.legal-list span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+footer{padding:18px 0 8px;color:var(--muted);font-size:12px;line-height:1.5;text-align:center}
+footer a{text-decoration:underline}
+[hidden]{display:none!important}
+@media(min-width:950px){.filters{padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:10px 28px}.search-wrap{grid-column:1/-1}.filter-label{margin-top:0}.select-row{margin-top:0;align-items:end}}
+@media(max-width:850px){#results{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){main{padding:0 12px 26px}.top{padding-left:16px;padding-right:16px;padding-bottom:24px}.brand{font-size:16px}.updated{font-size:10px}.filters{padding:13px}.chip{padding:8px 10px;font-size:13px;flex:1}.segment{gap:6px}.select-row{gap:8px}.select-group{min-width:0}.toolbar{margin-top:18px}.sort label{display:none}#results{grid-template-columns:1fr;gap:10px}.offer{padding:15px}.offer-top{margin-bottom:9px}.note{margin-top:9px}.guide{grid-template-columns:1fr}.source-link{min-height:40px}.card-bottom{padding-top:3px}.panel{padding:16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#121c18;--surface:#1c2923;--ink:#e7f2eb;--muted:#a9bdb2;--line:#3a4b41;--primary:#b6e4cc;--accent:#2d4d3e;--gdb:#a6e2c0;--gdb-bg:#254d38;--rente:#acd3f9;--rente-bg:#253e56;--both:#f4d18c;--both-bg:#4a3922;--shadow:0 2px 6px #0002}.top{background:#163b30}.search-wrap{background:#17231d;border-color:#4b6556}.chip[aria-pressed=true],.reset{color:#173b2b}.note{color:#b7c8bd}.fav[aria-pressed=true]{background:#4a3922;color:#f4d18c;border-color:#786040}.logo{background:#caecd8;color:#184d3d}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="topline">
+      <div class="brand"><span class="logo" aria-hidden="true">✓</span> Vorteilspass</div>
+      <span class="updated">Stand: 30.12.2026</span>
+    </div>
+    <h1>Vergünstigungen unterwegs.</h1>
+    <p class="sub">Für Menschen mit GdB 50 und Bezug einer vollen Erwerbsminderungsrente. Einfach den passenden Tarif finden und den richtigen Nachweis vorzeigen.</p>
+  </div>
+</header>
+<main class="wrap">
+  <section class="filters" aria-label="Vergünstigungen suchen und filtern">
+    <div class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Anbieter, Ort oder Leistung suchen …" aria-label="Anbieter, Ort oder Leistung suchen" autocomplete="off"><button type="button" class="clear-search" id="clearSearch" aria-label="Suche löschen" hidden>×</button></div>
+    <div>
+      <div class="filter-label">Welcher Ausweis?</div>
+      <div class="segment" id="passFilters" role="group" aria-label="Nachweis auswählen">
+        <button class="chip" data-pass="all" aria-pressed="true" type="button">Alle</button>
+        <button class="chip" data-pass="gdb" aria-pressed="false" type="button"><b>GdB</b> 50</button>
+        <button class="chip" data-pass="rente" aria-pressed="false" type="button">Rentenausweis</button>
+        <button class="chip" data-pass="both" aria-pressed="false" type="button">Beide möglich</button>
+      </div>
+    </div>
+    <div class="select-row">
+      <div class="select-group"><label for="region">Ort (+ bundesweit)</label><select id="region"><option value="all">Alle Orte</option></select></div>
+      <div class="select-group"><label for="category">Kategorie</label><select id="category"><option value="all">Alle Kategorien</option></select></div>
+    </div>
+  </section>
+  <div class="toolbar">
+    <span id="count" aria-live="polite"></span>
+    <div class="sort"><button class="chip small" type="button" id="favFilter" aria-pressed="false" aria-label="Nur Merkliste anzeigen"><span aria-hidden="true">☆</span> <span>Merkliste</span></button><label for="sort">Sortieren</label><select id="sort"><option value="default">Standard</option><option value="name">Name A–Z</option><option value="city">Ort A–Z</option></select></div>
+  </div>
+  <section id="results" aria-label="Gefundene Vergünstigungen"></section>
+  <noscript><div class="panel">Bitte aktiviere JavaScript in deinem Browser, um die Liste zu durchsuchen.</div></noscript>
+  <section class="guide" aria-label="Gesetzliche Vorteile und Hinweise">
+    <div class="panel">
+      <h2>Weitere Rechte mit GdB 50</h2>
+      <p>Gesetzliche Ansprüche sind keine Rabatte an der Kasse. Je nach Situation ist ein Antrag oder ein anderer Nachweis erforderlich.</p>
+      <ul class="legal-list">
+        <li><a href="https://www.gesetze-im-internet.de/estg/__33b.html" target="_blank" rel="noopener noreferrer">Behinderten-Pauschbetrag: 1.140 € jährlich ↗</a><span>Mindert das zu versteuernde Einkommen, keine direkte Auszahlung.</span></li>
+        <li><a href="https://www.gesetze-im-internet.de/sgb_9_2018/__208.html" target="_blank" rel="noopener noreferrer">Zusatzurlaub: grundsätzlich 5 Tage ↗</a><span>Bei einer Fünftagewoche; anteilig bei unterjähriger Anerkennung. Ruhendes Arbeitsverhältnis gesondert beurteilen.</span></li>
+        <li><a href="https://www.gesetze-im-internet.de/sgb_9_2018/__168.html" target="_blank" rel="noopener noreferrer">Besonderer Kündigungsschutz ↗</a><span>Vorherige Zustimmung des Integrationsamtes grundsätzlich erforderlich.</span></li>
+        <li><a href="https://www.gesetze-im-internet.de/sgb_9_2018/__207.html" target="_blank" rel="noopener noreferrer">Befreiung von Mehrarbeit ↗</a><span>Auf Verlangen.</span></li>
+        <li><a href="https://www.gesetze-im-internet.de/sgb_6/__37.html" target="_blank" rel="noopener noreferrer">Altersrente für schwerbehinderte Menschen ↗</a><span>Ab Geburtsjahr 1964: ab 62 mit Abschlägen, ab 65 ohne zusätzliche vorzeitige Altersrentenabschläge; 35 Jahre Wartezeit und GdB 50 bei Rentenbeginn. Bestehende EM-Abschläge individuell prüfen.</span></li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h2>Was du vor Ort beachten solltest</h2>
+      <p><strong>Beide möglich</strong> bedeutet: Ein einziger der beiden Ausweise genügt nach den veröffentlichten Tarifbedingungen. Rabatte werden normalerweise nicht addiert.</p>
+      <p><strong>Rentenausweis:</strong> Nicht alle Seniorentarife gelten für Erwerbsminderungsrentner; manche sind an ein Mindestalter geknüpft. Bei Bedarf Personalausweis bereithalten.</p>
+      <p><strong>Ohne Merkzeichen:</strong> GdB 50 allein berechtigt nicht automatisch zu <a href="https://www.gesetze-im-internet.de/sgb_9_2018/__228.html" target="_blank" rel="noopener noreferrer">unentgeltlichem Nahverkehr</a>, <a href="https://www.gesetze-im-internet.de/kraftstg/__3a.html" target="_blank" rel="noopener noreferrer">Kfz-Steuervergünstigung</a>, Behindertenparkplätzen oder Rundfunkbeitragsermäßigung.</p>
+      <p><strong>Ungeprüfte Angebote:</strong> In Fitnessstudios, Thermen, Geschäften, Restaurants und bei Freizeitveranstaltungen nachfragen. Die Konditionen im jeweiligen Betrieb können abweichen.</p>
+      <p>Diese Übersicht erhebt keinen Anspruch auf Vollständigkeit. Preise und Bedingungen können sich ändern – vor einer Buchung bitte die jeweils verlinkte Originalquelle prüfen.</p>
+    </div>
+  </section>
+  <footer>Die Merkliste wird nur lokal in deinem Browser gespeichert. Keine Anmeldung, keine Analyse- oder Tracking-Dienste. <br><a href="https://www.deutsche-rentenversicherung.de/DRV/DE/Rente/In-der-Rente/Rentenausweis/rentenausweis_node.html" target="_blank" rel="noopener noreferrer">Informationen zum Rentenausweis (DRV)</a></footer>
+</main>
+<script>
+"use strict";
+// Datenpflege: Neue Angebote als Objekt in OFFERS ergänzen.
+// pass: "gdb" = GdB 50 | "rente" = Rentenstatus | "both" = einer der beiden Nachweise.
+// city: "Bundesweit" für nicht ortsgebundene Angebote. Keine externen Datenabrufe.
+const OFFERS = [
+ {id:"bahn25",name:"Deutsche Bahn · BahnCard 25",city:"Bundesweit",category:"Mobilität",pass:"rente",price:"ab 40,90 € / Jahr",extra:"25 % auf Flex- und (Super-)Sparpreise",note:"Volle Erwerbsminderung, Alter 27 bis 64 Jahre. Kopie des Rentenausweises beim Kauf; GdB 50 allein reicht nicht (mindestens 70). Abonnement.",url:"https://www.bahn.de/angebot/bahncard/ermaessigte-bahncard",keywords:"Zug ICE IC Bahn Ticket reisen Fernverkehr"},
+ {id:"bahn50",name:"Deutsche Bahn · BahnCard 50",city:"Bundesweit",category:"Mobilität",pass:"rente",price:"ab 122 € / Jahr",extra:"50 % auf Flexpreise; 25 % auf Sparpreise",note:"Volle Erwerbsminderung, Alter 27 bis 64 Jahre. Rentenausweis beim Kauf vorlegen; GdB 50 allein reicht nicht. Abonnement.",url:"https://www.bahn.de/angebot/bahncard/ermaessigte-bahncard",keywords:"Zug ICE IC Bahn Ticket reisen Fernverkehr"},
+ {id:"igmetall",name:"IG Metall",city:"Bundesweit",category:"Mitgliedschaften",pass:"rente",price:"0,5 % der Bruttorente",extra:"Mitgliedsbeitrag für Rentner im Ruhestand",note:"Umstellung mit der Geschäftsstelle klären, insbesondere bei befristeter EM-Rente und ruhendem Arbeitsverhältnis. Gegebenenfalls Rentenbescheid nötig.",url:"https://www.igmetall.de/mitmachen/mitglied-werden/wer-zahlt-wie-viel-mitgliedsbeitrag",keywords:"Gewerkschaft Beitrag Ruhestand Rente"},
+ {id:"vhs",name:"VHS Ahlen",city:"Ahlen",category:"Bildung & Kultur",pass:"gdb",price:"50 % Ermäßigung",extra:"Auf viele Kursgebühren",note:"Auf Antrag ab GdB 50. Kinder- und Online-Angebote sowie weitere Ausnahmen sind in der Gebührenordnung geregelt.",url:"https://www.vhs-ahlen.de/fileadmin/user_upload/Gebuehrenordnung_der_VHS.pdf",keywords:"Volkshochschule Kurs Lernen Drensteinfurt Weiterbildung"},
+ {id:"sg",name:"Ahlener SG · Handball",city:"Ahlen",category:"Sport & Freizeit",pass:"both",price:"11 €",extra:"statt 15 €",saving:"4 € weniger",note:"Tageskarte; Rentner und Schwerbehinderte sind mit Nachweis ermäßigungsberechtigt.",url:"https://hlz-ahlen.de/tickets/",keywords:"Handball Sport Spiel Eintritt HLZ Tageskarte"},
+ {id:"sgdauer",name:"Ahlener SG · Dauerkarte",city:"Ahlen",category:"Sport & Freizeit",pass:"both",price:"143 €",extra:"statt 195 €",saving:"52 € weniger",note:"Dauerkarte; Rentner und Schwerbehinderte sind mit Nachweis ermäßigungsberechtigt.",url:"https://hlz-ahlen.de/tickets/",keywords:"Handball Sport Eintritt Saison HLZ"},
+ {id:"rwahlen",name:"Rot Weiss Ahlen",city:"Ahlen",category:"Sport & Freizeit",pass:"both",price:"Ermäßigtes Ticket",extra:"Heimspiele im Wersestadion",note:"Ermäßigte Tageskarten für Rentner und Schwerbehinderte. Konkreten Preis für den Spieltag prüfen.",url:"https://www.rwahlen.de/stadion/tickets/tageskarten",keywords:"Fußball Wersestadion Sport Eintritt Rot-Weiss"},
+ {id:"gml",name:"Gustav-Lübcke-Museum",city:"Hamm",category:"Bildung & Kultur",pass:"gdb",price:"2,50 €",extra:"statt 5 € (Dauerausstellung)",saving:"50 % weniger",note:"Sonderausstellung 4 € statt 8 €. Ermäßigung ab GdB 50.",url:"https://museum-hamm.de/besuch/",keywords:"Museum Kunst Ausstellung Kultur"},
+ {id:"msbad",name:"Städtische Schwimmbäder",city:"Münster",category:"Sport & Freizeit",pass:"gdb",price:"2,50 €",extra:"statt 4,50 €",saving:"2 € weniger",note:"Einzeleintritt in den städtischen Bädern, mit GdB 50. Nicht automatisch bei privaten Bädern und Thermen.",url:"https://www.stadt-muenster.de/sportamt/baeder/eintrittspreise",keywords:"Schwimmen Hallenbad Freibad Schwimmbad Wellness"},
+ {id:"msbadseason",name:"Städtische Freibäder · Saisonkarte",city:"Münster",category:"Sport & Freizeit",pass:"gdb",price:"50 €",extra:"statt 100 €",saving:"50 € weniger",note:"Saisonkarte für die städtischen Freibäder. Nachweis bei Kauf beziehungsweise Freischaltung vorlegen.",url:"https://www.stadt-muenster.de/sportamt/baeder/eintrittspreise",keywords:"Schwimmen Freibad Schwimmbad Sommer Saison"},
+ {id:"lwlmuseum",name:"LWL-Museum für Kunst und Kultur",city:"Münster",category:"Bildung & Kultur",pass:"gdb",price:"5 €",extra:"statt 10 € (Sammlung)",saving:"50 % weniger",note:"Ab GdB 50. Sonderausstellungen können andere Eintrittspreise haben.",url:"https://www.lwl-museum-kunst-kultur.de/de/besuch/offnungszeiten-eintritt/",keywords:"Museum Kunst Kultur Ausstellung Sammlung"},
+ {id:"cineplex",name:"Cineplex Münster",city:"Münster",category:"Bildung & Kultur",pass:"gdb",price:"10,50 €",extra:"statt 12 € (Parkett)",saving:"1,50 € weniger",note:"Reguläre Vorstellung; gültigen Schwerbehindertenausweis bereithalten. Zuschläge und Sonderpreise möglich.",url:"https://www.cineplex.de/muenster/cineplex-muenster/infos-und-preise/deine-tickets/eintrittspreise-39dQVgSV36oPnJUdCHJnJ",keywords:"Kino Film Kinokarte Eintritt"},
+ {id:"theaterms",name:"Theater Münster",city:"Münster",category:"Bildung & Kultur",pass:"gdb",price:"Ermäßigte Eintrittskarte",extra:"Veranstaltungsabhängig",note:"Ab GdB 50. Preis und mögliche Ausnahmen bei der jeweiligen Vorstellung prüfen.",url:"https://www.theater-muenster.com/kontakt/agb",keywords:"Theater Oper Konzert Bühne Kultur"},
+ {id:"adac",name:"ADAC · Basis-Mitgliedschaft",city:"Bundesweit",category:"Mobilität",pass:"gdb",price:"41 € / Jahr",extra:"statt 54 €",saving:"13 € pro Jahr",note:"Ab GdB 50 für das Hauptmitglied. Mitgliedschaftsvarianten und Leistungsumfang beachten.",url:"https://www.adac.de/mitgliedschaft/mitglied-werden/details/adac-mitgliedschaft/",keywords:"Auto Automobilclub Pannenhilfe Versicherung"},
+ {id:"avd",name:"AvD HELP",city:"Bundesweit",category:"Mobilität",pass:"gdb",price:"31 € / Jahr",extra:"statt 49 €",saving:"18 € pro Jahr",note:"Ab GdB 50 laut Beitragsordnung. Gegebenenfalls Aufnahmegebühr; Leistungsumfang beachten.",url:"https://tarife.avd.de/pdf/avd_beitragsordnung.pdf",keywords:"Auto Automobilclub Pannenhilfe Versicherung"},
+ {id:"avdeuropa",name:"AvD HELP EUROPA",city:"Bundesweit",category:"Mobilität",pass:"gdb",price:"51 € / Jahr",extra:"statt 69 €",saving:"18 € pro Jahr",note:"Ab GdB 50 laut Beitragsordnung. Gegebenenfalls Aufnahmegebühr.",url:"https://tarife.avd.de/pdf/avd_beitragsordnung.pdf",keywords:"Auto Automobilclub Pannenhilfe Europareisen Versicherung"},
+ {id:"avdplus",name:"AvD HELP PLUS",city:"Bundesweit",category:"Mobilität",pass:"gdb",price:"69 € / Jahr",extra:"statt 92 €",saving:"23 € pro Jahr",note:"Ab GdB 50 laut Beitragsordnung. Gegebenenfalls Aufnahmegebühr.",url:"https://tarife.avd.de/pdf/avd_beitragsordnung.pdf",keywords:"Auto Automobilclub Pannenhilfe Versicherung"},
+ {id:"vw",name:"Volkswagen · Neuwagen",city:"Bundesweit",category:"Mobilität",pass:"gdb",price:"bis zu 15 % Nachlass",extra:"Modell- und konditionsabhängig",note:"Ab GdB 50 gemäß ADAC-Übersicht. Kein garantierter Rabatt; aktuelles Angebot beim Händler einholen.",url:"https://www.adac.de/rund-ums-fahrzeug/mobil-behinderung/neuwagenkauf-behindertenrabatt/",keywords:"VW Auto Autokauf Fahrzeug Händler"},
+ {id:"volvo",name:"Volvo · Neuwagen",city:"Bundesweit",category:"Mobilität",pass:"gdb",price:"1.000 € Einmalzahlung",extra:"Bei erfüllten Bedingungen",note:"Ab GdB 50 laut ADAC-Übersicht; unter anderem Zulassungs- und Kaufbedingungen beachten. Händler bestätigen lassen.",url:"https://www.adac.de/rund-ums-fahrzeug/mobil-behinderung/neuwagenkauf-behindertenrabatt/",keywords:"Auto Autokauf Fahrzeug Händler"},
+ {id:"depot",name:"Theater im Depot",city:"Dortmund",category:"Bildung & Kultur",pass:"rente",price:"12 €",extra:"statt 18 €",saving:"6 € weniger",note:"Für Rentner im regulären Theaterprogramm (Eigenveranstaltungen). Andere Veranstaltungen können abweichen.",url:"https://theaterimdepot.de/de/tickets",keywords:"Theater Konzert Bühne Kultur Eintritt"},
+ {id:"rio",name:"Rio Filmtheater",city:"Mülheim an der Ruhr",category:"Bildung & Kultur",pass:"rente",price:"9 €",extra:"statt 10 €",saving:"1 € weniger",note:"Rentner mit gültigem Ausweis; GdB 50 allein reicht nicht (Schwerbehindertentarif erst ab GdB 80). Montags ggf. Kinotag.",url:"https://filmspiegel-essen.de/kinos/rio/",keywords:"Kino Film Kinokarte Eintritt"},
+ {id:"jmw",name:"Jüdisches Museum Westfalen",city:"Dorsten",category:"Bildung & Kultur",pass:"both",price:"5 €",extra:"statt 7,50 €",saving:"2,50 € weniger",note:"Ermäßigung für Rentner und Schwerbehinderte.",url:"https://www.jmw-dorsten.de/kontakt/",keywords:"Museum Geschichte Kultur Ausstellung"}
+];
+const labels={gdb:"GdB 50",rente:"Rentenausweis",both:"Beide möglich"};
+const $=id=>document.getElementById(id);
+const search=$("search"),region=$("region"),category=$("category"),sort=$("sort"),favFilter=$("favFilter"),results=$("results"),count=$("count");
+let pass="all",onlyFav=false;
+const storageKey="vorteilspass-favorites-v1";
+let favorites=new Set();
+try{const stored=JSON.parse(localStorage.getItem(storageKey)||"[]");if(Array.isArray(stored))favorites=new Set(stored.filter(id=>OFFERS.some(x=>x.id===id)));}catch(e){/* Local storage may be blocked. */}
+const persist=()=>{try{localStorage.setItem(storageKey,JSON.stringify([...favorites]));}catch(e){/* Merkliste bleibt in dieser Sitzung nutzbar. */}};
+function fill(select,values){values.forEach(v=>{const opt=document.createElement("option");opt.value=v;opt.textContent=v;select.append(opt)});}
+fill(region,[...new Set(OFFERS.map(o=>o.city))].sort((a,b)=>a.localeCompare(b,"de")));
+fill(category,[...new Set(OFFERS.map(o=>o.category))].sort((a,b)=>a.localeCompare(b,"de")));
+function norm(s){return String(s).toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
+function el(tag,cls,val){const node=document.createElement(tag);if(cls)node.className=cls;if(val!==undefined)node.textContent=val;return node;}
+function makeCard(o){
+ const card=el("article","offer");card.dataset.id=o.id;
+ const top=el("div","offer-top");
+ const badge=el("span","badge "+o.pass,labels[o.pass]);badge.title=o.pass==="both"?"Ein Nachweis genügt":o.pass==="gdb"?"Schwerbehindertenausweis mit GdB 50":"Rentenausweis oder erforderlicher Rentennachweis";
+ top.append(badge);
+ const favorite=el("button","fav",favorites.has(o.id)?"★":"☆");favorite.type="button";favorite.setAttribute("aria-label",o.name+" merken");favorite.setAttribute("aria-pressed",String(favorites.has(o.id)));
+ favorite.addEventListener("click",()=>{const was=favorites.has(o.id);if(was)favorites.delete(o.id);else favorites.add(o.id);persist();if(onlyFav){render();const next=results.querySelector(".fav")||favFilter;next.focus();}else{favorite.textContent=was?"☆":"★";favorite.setAttribute("aria-pressed",String(!was));}});top.append(favorite);card.append(top);
+ const meta=el("div","meta");meta.append(el("span","",o.city),el("span","dot",o.category));card.append(meta,el("h2","",o.name),el("div","price",o.price));
+ if(o.extra||o.saving){const old=el("div","old");if(o.extra)old.append(document.createTextNode(o.extra));if(o.saving){if(o.extra)old.append(document.createTextNode(" · "));old.append(el("span","saving",o.saving));}card.append(old);}
+ card.append(el("p","note",o.note));
+ const bottom=el("div","card-bottom");const link=el("a","source-link","Originalquelle ↗");link.href=o.url;link.target="_blank";link.rel="noopener noreferrer";link.setAttribute("aria-label","Originalquelle: "+o.name+" (öffnet neuen Tab)");bottom.append(link,el("span","kind",o.pass==="both"?"Ein Ausweis reicht":"Nachweis nötig"));card.append(bottom);
+ return card;
+}
+function reset(){search.value="";region.value="all";category.value="all";sort.value="default";onlyFav=false;pass="all";updateButtons();render();}
+function updateButtons(){document.querySelectorAll("[data-pass]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.pass===pass)));favFilter.setAttribute("aria-pressed",String(onlyFav));favFilter.querySelector("span").textContent=onlyFav?"★":"☆";}
+function render(){
+ const terms=norm(search.value.trim()).split(/\s+/).filter(Boolean);
+ let list=OFFERS.filter(o=>{
+  if(pass!=="all" && !(o.pass===pass || (pass!=="both" && o.pass==="both")))return false;
+  if(region.value!=="all" && o.city!==region.value && o.city!=="Bundesweit")return false;
+  if(category.value!=="all" && o.category!==category.value)return false;
+  if(onlyFav && !favorites.has(o.id))return false;
+  const hay=norm([o.name,o.city,o.category,o.price,o.extra,o.note,o.keywords,labels[o.pass]].join(" "));
+  return terms.every(t=>hay.includes(t));
+ });
+ if(sort.value==="name")list.sort((a,b)=>a.name.localeCompare(b.name,"de"));
+ if(sort.value==="city")list.sort((a,b)=>a.city.localeCompare(b.city,"de")||a.name.localeCompare(b.name,"de"));
+ count.textContent=list.length===1?"1 Vergünstigung":list.length+" Vergünstigungen";
+ $("clearSearch").hidden=!search.value;
+ results.replaceChildren();
+ if(!list.length){const empty=el("div","empty");empty.append(el("h2","","Keine passenden Angebote"),el("p","",onlyFav?"Merke Angebote mit dem Stern oder ändere deine Filter.":"Versuche einen anderen Suchbegriff oder ändere die Filter."));const button=el("button","reset","Alle Angebote anzeigen");button.type="button";button.addEventListener("click",reset);empty.append(button);results.append(empty);return;}
+ const frag=document.createDocumentFragment();list.forEach(o=>frag.append(makeCard(o)));results.append(frag);
+}
+document.querySelectorAll("[data-pass]").forEach(b=>b.addEventListener("click",()=>{pass=b.dataset.pass;updateButtons();render();}));
+favFilter.addEventListener("click",()=>{onlyFav=!onlyFav;updateButtons();render();});
+search.addEventListener("input",render);
+$("clearSearch").addEventListener("click",()=>{search.value="";render();search.focus();});
+[region,category,sort].forEach(e=>e.addEventListener("change",render));
+updateButtons();render();
+</script>
+</body>
+</html>
