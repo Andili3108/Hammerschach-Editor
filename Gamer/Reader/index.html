@@ -1058,13 +1058,32 @@ html,body{margin:0;min-height:100%;background:transparent;color:var(--ui-text);f
 .reader-shell{width:100%;max-width:1100px;margin:0 auto;padding:0 0 4px;display:block}
 .page{width:100%;max-width:none;margin:0;padding:0;display:flex;align-items:flex-start;justify-content:center;gap:var(--reader-gap)!important;flex-wrap:nowrap}
 .board-column{width:var(--board-size);max-width:100%;display:flex;flex:0 0 var(--board-size);flex-direction:column;align-items:center;gap:12px;position:relative}
+/* Balken und Seitenleiste teilen sich die bisherige Breite neben dem Brett.
+   So bleibt auch die höhenabhängige Brettgröße der Legenden erhalten. */
+:root{--eval-space:30px;--eval-gap:6px}
+html.reader-before-engine{--eval-space:0px}
+.reader-before-engine .eval-bar{display:none}
+.eval-bar{position:absolute;inset:0 auto 0 calc(-1 * var(--eval-space));width:calc(var(--eval-space) - var(--eval-gap));border:1px solid #948678;border-radius:8px;overflow:hidden;background:#272526;pointer-events:none}
+.eval-bar::before{content:"";position:absolute;inset:auto 0 0;height:var(--white,50%);background:#fffdf8;transition:height .3s ease-out}
+.eval-bar.flipped::before{inset:0 0 auto}
+.eval-bar span{position:absolute;bottom:7px;left:50%;transform:translateX(-50%) rotate(180deg);writing-mode:vertical-rl;white-space:nowrap;font:bold 13px/1 system-ui;color:#222}
+.eval-bar.black span{color:white}
+.eval-bar.flipped:not(.black) span,.eval-bar.black:not(.flipped) span{top:7px;bottom:auto}
+.eval-bar.empty{background:#928b8166}
+.eval-bar.empty::before,.eval-bar.empty span{display:none}
+@media(prefers-reduced-motion:reduce){.eval-bar::before{transition:none}}
+@media(min-width:981px){
+  .board-column{margin-left:var(--eval-space)}
+  .engine-kpi{padding:9px 6px}
+  #engineWdl{font-size:16px;line-height:23px}
+}
 .reader-board-wrapper{position:relative;width:var(--board-size);max-width:100%;aspect-ratio:1/1}
 #board{width:100%;height:100%;box-sizing:border-box;border:4px solid var(--dark-square);border-radius:10px;box-shadow:0 14px 36px rgba(0,0,0,.16);background:#eee}
 .board-illegal-flash{inset:0}
 .board-tools{margin:0}
 .status{width:100%;box-sizing:border-box;min-height:44px;padding:9px 16px!important;border-radius:999px!important;background:linear-gradient(135deg,rgb(var(--ui-surface-rgb) / 0.98),rgb(var(--ui-surface-rgb) / 0.98))!important;border:1px solid rgba(132,63,70,.18)!important;box-shadow:0 8px 20px rgba(0,0,0,.10)!important;color:var(--ui-text);font-size:18px;font-weight:900;line-height:1.2;text-align:center}
 
-.sidebar{width:var(--reader-sidebar-width);max-width:100%;min-width:0;flex:0 0 var(--reader-sidebar-width);display:block}
+.sidebar{width:calc(var(--reader-sidebar-width) - var(--eval-space));max-width:100%;min-width:0;flex:0 0 auto;display:block}
 .reader-side-panel{width:100%;height:var(--board-size);min-height:var(--board-size);padding:12px 14px!important;display:flex;flex-direction:column;overflow:hidden;background:rgb(var(--ui-surface-rgb) / 0.98)!important;border:1px solid rgba(132,63,70,.16)!important;border-radius:18px!important;box-shadow:0 14px 32px rgba(0,0,0,.12)!important}
 .reader-side-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px;flex:0 0 auto}
 .reader-side-tab{min-width:0!important;min-height:40px!important;padding:8px 5px!important;border-radius:12px!important;background:var(--ui-surface)!important;color:var(--ui-text)!important;border:1px solid rgb(var(--ui-line-rgb) / 0.18)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 2px 6px rgba(0,0,0,.08)!important;font-size:13px!important;font-weight:900!important}
@@ -1138,6 +1157,9 @@ html.dark-mode #gameSearch,html.dark-mode #gameListBody button{background:var(--
   .reader-shell{width:calc(100vw - 24px);display:flex;flex-direction:column;align-items:center}
   .page{flex-direction:column;align-items:center;gap:12px!important}
   .board-column,.sidebar{width:var(--board-size);flex:0 1 auto}
+  :root{--eval-space:23px;--eval-gap:5px}
+  .reader-board-wrapper{margin-left:var(--eval-space);width:calc(100% - var(--eval-space))}
+  .eval-bar span{font-size:11px}
   .reader-side-panel{height:auto;min-height:0;max-height:none}
   .reader-side-content{max-height:none;overflow:visible}
   #movesPre{max-height:480px;overflow:auto}
@@ -1165,6 +1187,7 @@ html.dark-mode #gameSearch,html.dark-mode #gameListBody button{background:var(--
     <div class="page">
       <div class="board-column">
         <div class="reader-board-wrapper">
+          <div id="evalBar" class="eval-bar empty" role="img" aria-label="Noch keine Bewertung"><span></span></div>
           <div id="board" aria-label="Schachbrett"></div>
           <div id="illegalFlash" class="board-illegal-flash" aria-hidden="true"></div>
         </div>
@@ -1270,11 +1293,11 @@ html.dark-mode #gameSearch,html.dark-mode #gameListBody button{background:var(--
 
           <div class="engine-kpis compact">
             <div class="engine-kpi">
-              <div class="k">Bewertung (am Zug)</div>
+              <div class="k">Wertung (Weiß)</div>
               <div class="v" id="engineEval">–</div>
             </div>
             <div class="engine-kpi">
-              <div class="k">WDL</div>
+              <div class="k" title="Sieg Weiß / Remis / Sieg Schwarz je 1.000">WDL (Weiß)</div>
               <div class="v" id="engineWdl">–</div>
             </div>
           </div>
@@ -1795,6 +1818,7 @@ function getEngineHighlightSquares(currentFen){
 function renderBoardFromView(){
   const g = buildGameFromHistory(viewIndex);
   const currentFen = gameToFEN(g);
+  boardEl.dataset.fen = currentFen;
   const engineHighlight = getEngineHighlightSquares(currentFen);
   boardEl.innerHTML = '';
 
@@ -3211,6 +3235,9 @@ function parseEngineInfo(line) {
 
   const mpv = info.multipv || 1;
   const prev = engineState.infoByPv.get(mpv) || {};
+  // Nur der zuletzt gemeldete Bewertungstyp gilt.
+  if(Number.isFinite(info.scoreCp)) delete prev.scoreMate;
+  if(Number.isFinite(info.scoreMate)) delete prev.scoreCp;
   engineState.infoByPv.set(mpv, Object.assign({}, prev, info));
   renderEngineInfo();
 }
@@ -3319,14 +3346,31 @@ function pvToSanString(pvMoves, game, maxMoves) {
   return out.join(' ');
 }
 
-function formatScore(info) {
-  if (!info) return '–';
-  if (typeof info.scoreMate === 'number') return '#' + info.scoreMate;
-  if (typeof info.scoreCp === 'number') {
-    const cp = info.scoreCp / 100;
-    return (cp > 0 ? '+' : '') + cp.toFixed(2);
+const evalBar = document.getElementById('evalBar');
+function showEvaluation(info){
+  // Stockfish meldet die Werte relativ zur Zugfarbe der analysierten Stellung.
+  const blackTurn = engineState.analysisGame?.turn === 'b';
+  const sign = blackTurn ? -1 : 1;
+  const wdl = info?.wdl;
+  engineWdlEl.textContent = wdl ? (blackTurn ? [...wdl].reverse() : wdl).join(' / ') : '–';
+  let label = '–', white = null;
+  if(Number.isFinite(info?.scoreMate)){
+    const mate = info.scoreMate;
+    const whiteWins = (mate > 0) !== blackTurn;
+    white = whiteWins ? 100 : 0;
+    label = (whiteWins ? '+' : '−') + 'M' + Math.abs(mate);
+  } else if(Number.isFinite(info?.scoreCp)){
+    const cp = sign * info.scoreCp;
+    label = (cp > 0 ? '+' : '') + (cp / 100).toFixed(2).replace('.', ',');
+    // Nichtlineare Skala, die vollen Ausschlag für Matt reserviert.
+    white = 50 + 48 * Math.tanh(cp / 500);
   }
-  return '–';
+  engineEvalEl.textContent = evalBar.firstElementChild.textContent = label;
+  evalBar.classList.toggle('empty', white === null);
+  evalBar.classList.toggle('black', white !== null && white < 50);
+  evalBar.classList.toggle('flipped', !orientationWhite);
+  if(white !== null) evalBar.style.setProperty('--white', white + '%');
+  evalBar.setAttribute('aria-label', white === null ? 'Noch keine Bewertung' : 'Bewertung aus Sicht von Weiß ' + label);
 }
 
 function formatBestMoveForDisplay() {
@@ -3336,14 +3380,15 @@ function formatBestMoveForDisplay() {
 }
 
 function renderEngineInfo() {
-  const main = engineState.infoByPv.get(1) || null;
-  if (engineEvalEl) engineEvalEl.textContent = formatScore(main);
+  const current = engineState.analysisFen === boardEl.dataset.fen;
+  const main = current ? engineState.infoByPv.get(1) : null;
+  showEvaluation(main);
   if (engineDepthOutEl) engineDepthOutEl.textContent = main && typeof main.depth === 'number' ? String(main.depth) : '–';
   if (engineNpsEl) engineNpsEl.textContent = main && typeof main.nps === 'number' ? formatNumberDE(main.nps) : '–';
-  if (engineWdlEl) engineWdlEl.textContent = main && main.wdl ? main.wdl.join(' / ') : '–';
-  if (engineBestMoveEl) engineBestMoveEl.textContent = formatBestMoveForDisplay();
+  if (engineBestMoveEl) engineBestMoveEl.textContent = current ? formatBestMoveForDisplay() : '–';
 
   if (!enginePvListEl) return;
+  if (!current) { enginePvListEl.textContent = 'Noch keine Analyse.'; return; }
   const entries = Array.from(engineState.infoByPv.entries()).sort((a,b)=>a[0]-b[0]);
   if (!entries.length) {
     enginePvListEl.innerHTML = engineState.analyzing ? 'Analyse läuft…' : 'Noch keine Analyse.';
@@ -3417,7 +3462,11 @@ function setupEngineControls() {
 /* Engine beim Laden initialisieren */
 setupEngineControls();
 if (isLegendReader) {
-  document.getElementById('showReaderEngineBtn').addEventListener('click', initEngine, {once:true});
+  document.documentElement.classList.add('reader-before-engine');
+  document.getElementById('showReaderEngineBtn').addEventListener('click', () => {
+    document.documentElement.classList.remove('reader-before-engine');
+    initEngine();
+  }, {once:true});
 } else if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initEngine);
 } else {
