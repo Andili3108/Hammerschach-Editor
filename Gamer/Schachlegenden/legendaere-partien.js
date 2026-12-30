@@ -251,7 +251,7 @@ function legendGamesArticle(){
       <h2>Am Brett</h2>
       <div class="lp-actions"><a data-wm-jump data-return href="#lp-game-0">↑ Zum Bericht · Kasparov – Topalov</a>${jump('lp-overview','Übersicht')}</div>
       <div class="board-tool-surface">
-        <iframe title="Gamer-Reader · 15 legendäre Partien" loading="lazy" data-src="./Reader/index.html?collection=legenden&amp;v=20261216-kommentar"></iframe>
+        <iframe title="Gamer-Reader · 15 legendäre Partien" loading="lazy" data-src="./Reader/index.html?collection=legenden&amp;v=20261230-eval-1"></iframe>
       </div>
     </section>
   </article>`;
