@@ -1,0 +1,38 @@
+[Event "FIDE World Rapid Championship 2026"]
+[Site "Istanbul"]
+[Date "2026.12.28"]
+[Round "13"]
+[White "Magnus Carlsen"]
+[Black "Nodirbek Abdusattorov"]
+[Result "1/2-1/2"]
+[PlyCount "136"]
+[StartPly "92"]
+[Short "Carlsen – Abdusattorov"]
+
+1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. cxd5 Nxd5 5. e3 c5 6. Bd3 Nc6 7. Nf3 Nxc3 8. bxc3 Be7 9. O-O O-O 10. Qe2 b6 11. Rd1 Bb7 12. dxc5 Qc7 13. cxb6 axb6 14. Bb2 Rfd8 15. h3 Bf6 16. c4 Nb4 17. Bxf6 gxf6 {Schwarz muss mit dem g-Bauern zurücknehmen. Auf der g-Linie fehlt dem König jetzt ein Stück Deckung.} 18. Ne1 f5 19. Qb2 Na6 20. Be2 Nc5 21. Nd3 Nxd3 22. Bxd3 Ba6 23. a3 Rd6 24. Be2 Rad8 25. Rxd6 Rxd6 26. a4 Bxc4 27. Bxc4 Qxc4 28. a5 Qa6 29. axb6 Rxb6 30. Qd4 Qb5 31. Qd8+ Kg7 32. Ra8 e5 33. Qg8+ Kf6 34. Qh8+ Ke7 35. Ra7+ Ke6 36. Qxh7 Rb7 37. Qh6+ f6 38. Ra1 Qb2 39. Ra6+ Rb6 40. Rxb6+ Qxb6 {Das letzte Turmpaar ist verschwunden. Zähle die Bauern und achte darauf, wie viele Schachs die schwarze Dame geben kann.} 41. Qg6 Qb1+ 42. Kh2 Qc2 43. Qe8+ Kd6 44. f3 Qc3 45. Qd8+ Ke6 46. Qg8+ Ke7 {Was hättest du an Magnus’ Stelle gespielt? Vergleiche einen Bauernvorstoß im Zentrum mit einem Schach der Dame.} 47. e4 {Nach dem Abtausch wird die schwarze Dame auf e3 aktiv. Die Nebenvariante zeigt eine Idee von Stockfish 17.1 Lite bei Tiefe 26.} (Qg7+ Ke6 Qf8 Qxe3 Qc8+ Kf7 Qxf5) fxe4 48. fxe4 Qe3 49. Qg7+ Ke6 50. Qg4+ Kf7 51. h4 Qh6 52. h5 Ke7 53. Kh3 Kf7 54. Qd7+ Kf8 55. Qf5 Kf7 56. g3 Kf8 57. Kg4 Kf7 58. Qd7+ Kf8 59. Qd8+ Kf7 60. Qd5+ Kg7 61. Qb7+ Kf8 62. Qc8+ Kf7 63. Qd7+ Kf8 64. Qf5 Kf7 65. Kf3 Ke7 66. Ke2 Qc1 67. Qh7+ Kf8 {Was würdest du mit Weiß spielen? Prüfe nach 68. h6 zuerst alle Schachs des Gegners.} 68. h6 Qc2+ {Hier endet die Aufzeichnung. Der weiße König kommt aus den Schachs nicht mehr heraus. Remis und Silber für Magnus.} 1/2-1/2
+
+[Event "FIDE World Rapid Championship 2026"]
+[Site "Istanbul"]
+[Date "2026.12.28"]
+[Round "13"]
+[White "Pranav Venkatesh"]
+[Black "Praggnanandhaa R"]
+[Result "1-0"]
+[PlyCount "95"]
+[StartPly "76"]
+[Short "Pranav – Praggnanandhaa"]
+
+1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Nge7 6. Bd3 Bd7 7. O-O cxd4 8. cxd4 Qb6 9. Bc2 Nb4 10. Nc3 Nxc2 11. Qxc2 Rc8 12. Rd1 Qa6 13. h4 Nc6 14. Qd2 Be7 15. Qf4 O-O 16. Qg4 Kh8 17. Nxd5 exd5 18. Qxd7 Rcd8 19. Qg4 Qe2 20. Re1 Qc2 21. Bd2 f6 22. exf6 Bxf6 23. Bc3 Be7 24. Rac1 Qf5 25. Qxf5 Rxf5 26. Ba5 Rd7 27. Ne5 Nxe5 28. Rxe5 Rxe5 29. dxe5 b6 30. Bb4 h5 31. Bxe7 Rxe7 32. f4 Kh7 33. Rc6 d4 34. Kf2 Rd7 35. Ke2 d3+ 36. Kd2 Rd4 37. g3 Re4 38. Kxd3 Re1 {Wo gehört der weiße König hin? Beobachte seinen Weg bis zum 46. Zug.} 39. Kd4 Re2 40. Kd5 Rxb2 41. Ke6 Kg6 42. f5+ Kh7 43. Rc7 Kg8 44. Rxa7 Rg2 45. Ra8+ Kh7 46. Kf7 {Von f7 deckt der König die Felder e8, f8 und g8. Gleich rückt der f-Bauer nach.} Rf2 47. f6 Rf3 48. Rg8 {Der Turm auf g8 steht unter dem Schutz des Königs. Schwarz gibt auf.} 1-0
+
+[Event "FIDE World Rapid Championship 2026"]
+[Site "Istanbul"]
+[Date "2026.12.28"]
+[Round "13"]
+[White "Alexey Sarana"]
+[Black "Daniil Dubov"]
+[Result "1-0"]
+[PlyCount "73"]
+[StartPly "62"]
+[Short "Sarana – Dubov"]
+
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Bd3 O-O 6. Nge2 Nc6 7. f3 Nd7 8. Be3 e5 9. d5 Nd4 10. Nb5 Nxe2 11. Qxe2 Nc5 12. Bc2 a5 13. O-O-O Bd7 14. h4 f5 15. exf5 gxf5 16. g4 e4 17. gxf5 Bxb5 18. Rhg1 Be8 19. Bd4 Bg6 20. fxg6 h6 21. Bxc5 dxc5 22. Bxe4 Qf6 23. h5 Ra6 24. Rd2 Rb6 25. Kb1 a4 26. a3 Qc3 27. d6 cxd6 28. Rg2 Qxa3 29. Rxd6 Rb3 30. Rd7 Kh8 31. Qd2 Qb4 {Weiß am Zug. Der Turm auf d7 steht bereit. Wie lockst du den Läufer von g7 weg?} 32. Qxh6+ {Die Dame bietet sich mit Schach an. Nach dem Schlagen ist die siebte Reihe frei für den Turm.} Bxh6 33. Rh7+ Kg8 34. Bd5+ Rf7 35. gxf7+ {Der Bauer schlägt mit Schach und räumt die g-Linie für den zweiten Turm.} Kxh7 36. Be4+ Kh8 37. Rg8# {Matt. Der Turm auf g8 ist durch den Bauern f7 gedeckt.} 1-0

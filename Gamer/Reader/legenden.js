@@ -1,6 +1,7 @@
 'use strict';
 // Nur die mitgelieferte Sammlung. Archiv-Import, Schachregeln und Engine bleiben im Reader.
 (async function(){
+  const istanbul = new URLSearchParams(location.search).get('collection')==='istanbul-2026';
   const select = document.getElementById('archiveSelect');
   const field = select.closest('.archive-field');
   field.querySelector('span').textContent = 'Partie wählen';
@@ -10,7 +11,7 @@
   const tools = shell.querySelector('.board-tools');
   document.querySelector('.archive-toolbar').remove();
   document.querySelector('.reader-game-actions').remove();
-  document.querySelector('#readerGamePanel .reader-panel-title').textContent = 'Legendäre Partien';
+  document.querySelector('#readerGamePanel .reader-panel-title').textContent = istanbul ? 'Istanbul 2026' : 'Legendäre Partien';
   const notes = document.createElement('section');
   notes.className = 'legends-notes';
   notes.setAttribute('aria-label','Partiekommentar');
@@ -51,6 +52,7 @@
       else if(!/^\d+\.+$/.test(token) && !pgnResultTokens.includes(token)) ply++;
     }
     if(original.length !== +game.headers.PlyCount || ply !== original.length) throw Error('Unvollständige Partie');
+    if(istanbul) viewIndex = Number(game.headers.StartPly);
     select.value = String(currentGameIndex);
     notify({type:'legenden-selected',index:currentGameIndex});
   }
@@ -155,10 +157,10 @@
   }
   try{
     select.replaceChildren(new Option('Partien werden geladen …',''));
-    const response = await fetch('Reader/Legenden.txt?v=20261215-lp');
+    const response = await fetch(istanbul ? 'Reader/Istanbul2026.txt' : 'Reader/Legenden.txt?v=20261215-lp');
     if(!response.ok) throw Error(response.status);
     importedGames = parsePGNFile(await response.text());
-    if(importedGames.length !== 15) throw Error('Unvollständige Sammlung');
+    if(importedGames.length !== (istanbul ? 3 : 15)) throw Error('Unvollständige Sammlung');
     legendReader = {loaded,render,mainLine,discardStaleResult};
     select.replaceChildren(...importedGames.map((g,i)=>new Option(g.headers.Short,String(i))));
     select.addEventListener('change',()=>choose(Number(select.value)));

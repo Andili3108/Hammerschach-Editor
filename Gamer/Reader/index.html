@@ -1715,7 +1715,7 @@ let orientationWhite = true;
 let selected = null;
 
 /* === PGN-Verwaltung === */
-const isLegendReader = new URLSearchParams(location.search).get('collection') === 'legenden';
+const isLegendReader = ['legenden','istanbul-2026'].includes(new URLSearchParams(location.search).get('collection'));
 let legendReader = null;
 let importedGames = [];   // aus PGN.txt geladene Partien
 let currentGameIndex = -1;
@@ -3776,7 +3776,7 @@ renderBoardFromView();
   reportHeight();
   if(isLegendReader){
     const script=document.createElement('script');
-    script.src='Reader/legenden.js?v=20261216-kommentar';
+    script.src='Reader/legenden.js?v=20261230-wm';
     script.onerror=()=>{statusEl.textContent='Die Partiensammlung konnte nicht geladen werden. Bitte lade die Seite neu.';};
     document.head.append(script);
     return;
