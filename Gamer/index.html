@@ -39,7 +39,7 @@
   } catch(_){ }
 </script>
 <!-- Design v11: produktive Hammerschach-Turnierzentrale -->
-  <link rel="stylesheet" href="css/gamer.css?v=20261229-variation-touch" />
+  <link rel="stylesheet" href="css/gamer.css?v=20261230-wm" />
   <link rel="stylesheet" href="css/gamer-editor.css?v=20261224-2" />
   <style>
     #adminInfoTarget [hidden]{display:none!important}
@@ -478,12 +478,28 @@
         <div class="tournament-report-switcher-content">
           <div id="tournamentReportsMenu" class="header-menu tournament-reports-menu">
             <button id="tournamentReportsCategoryBtn" class="button-flat name-action-btn header-menu-button" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="tournamentReportsMenuPopup">
-              <span><span aria-hidden="true">🏆</span> Turnierberichte</span><span class="header-menu-chevron" aria-hidden="true">▾</span>
+              <span><span aria-hidden="true">🏠</span> Schach regional</span><span class="header-menu-chevron" aria-hidden="true">▾</span>
             </button>
             <div id="tournamentReportsMenuPopup" class="header-menu-popup" role="menu" aria-label="Turnierbericht auswählen" hidden>
-              <button id="tournamentReportUnnaBtn" class="header-menu-item" type="button" role="menuitem">Unna Open 2025</button>
-              <button id="tournamentReportQuickBtn" class="header-menu-item" type="button" role="menuitem">Quick-Round-Robin 2026</button>
               <button id="tournamentReportBbmmBtn" class="header-menu-item" type="button" role="menuitem">BBMM 2026</button>
+              <button id="tournamentReportQuickBtn" class="header-menu-item" type="button" role="menuitem">Quick-Round-Robin 2026</button>
+              <button id="tournamentReportUnnaBtn" class="header-menu-item" type="button" role="menuitem">Unna Open 2025</button>
+            </div>
+          </div>
+          <div id="nationalMenu" hidden class="header-menu schach-news-menu">
+            <button id="nationalCategoryBtn" class="button-flat name-action-btn header-menu-button" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="nationalMenuPopup">
+              <span><span aria-hidden="true">🇩🇪</span> Schach national</span><span class="header-menu-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div id="nationalMenuPopup" class="header-menu-popup" role="menu" aria-label="Schach national auswählen" hidden>
+            </div>
+          </div>
+          <div id="internationalMenu" class="header-menu schach-news-menu">
+            <button id="internationalCategoryBtn" class="button-flat name-action-btn header-menu-button" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="internationalMenuPopup">
+              <span><span aria-hidden="true">🌍</span> Schach international</span><span class="header-menu-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div id="internationalMenuPopup" class="header-menu-popup" role="menu" aria-label="Schach international auswählen" hidden>
+              <button class="header-menu-item" type="button" role="menuitem" data-schach-news-id="istanbul-2026" aria-current="page">Rapid- &amp; Blitz-WM 2026 · Der König wackelte leicht, aber er fiel nicht</button>
+              <button class="header-menu-item" type="button" role="menuitem" data-schach-news-id="schacholympiade-2026">Schacholympiade 2026: Bronze in Samarkand</button>
             </div>
           </div>
           <div id="schachNewsMenu" class="header-menu schach-news-menu">
@@ -491,8 +507,7 @@
               <span><span aria-hidden="true">📰</span> Schach-News</span><span class="header-menu-chevron" aria-hidden="true">▾</span>
             </button>
             <div id="schachNewsMenuPopup" class="header-menu-popup" role="menu" aria-label="Schach-News auswählen" hidden>
-              <button class="header-menu-item" type="button" role="menuitem" data-schach-news-id="blitz-finals-2027" aria-current="page">Blitzschach bei den Finals 2027: ARD &amp; ZDF</button>
-              <button class="header-menu-item" type="button" role="menuitem" data-schach-news-id="schacholympiade-2026">Schacholympiade 2026: Bronze in Samarkand</button>
+              <button class="header-menu-item" type="button" role="menuitem" data-schach-news-id="blitz-finals-2027">Blitzschach bei den Finals 2027: ARD &amp; ZDF</button>
               <button class="header-menu-item" type="button" role="menuitem" data-schach-news-id="schulbrett-weltspitze">Vom Schulbrett zur Weltspitze</button>
               <button class="header-menu-item" type="button" role="menuitem" data-schach-news-id="freestyle-neu-denken">Freestyle: Schach neu denken</button>
               <button class="header-menu-item" type="button" role="menuitem" data-schach-news-id="stroebeck-gemeinschaft">Ein Dorf lebt Schach</button>
@@ -502,7 +517,7 @@
           </div>
         </div>
       </nav>
-      <iframe id="tournamentReportToolFrame" class="tournament-report-tool-frame" title="Schach-News · Blitzschach bei den Finals 2027" data-src="./SchachNews/blitz-finals-2027.html" loading="lazy"></iframe>
+      <iframe id="tournamentReportToolFrame" class="tournament-report-tool-frame" title="Schach international · Rapid- &amp; Blitz-WM 2026" data-src="./SchachNews/istanbul-2026.html" loading="lazy"></iframe>
     </section>
 
     <section id="generalKnowledgeView" hidden aria-labelledby="whyChessTitle"></section>
@@ -1051,7 +1066,7 @@
           <p>Die aktuelle Desktop-Navigation hält häufig genutzte Ziele direkt bereit: <strong>„🔎 Angebote“</strong>, <strong>„♟️ Spielen“</strong> und <strong>„♟️ Partien“</strong>. Dieses Menü bündelt <strong>„📋 Meine Partien“</strong>, <strong>„👁️ Laufende Partien“</strong> und <strong>„📖 Partiechronik“</strong>. Besucher finden am Ende dieses Menüs die Rangliste. Unter <strong>„♜ Schachwelt“</strong> liegen Ergebnisdienst, Partienarchiv und <strong>„📰 Schach aktuell“</strong>; der redaktionelle Bereich unterscheidet zwischen Turnierberichten und den Schach-News. Das Menü <strong>„🎯 Training“</strong> enthält ausschließlich Lern-, Trainings- und Analysefunktionen. <strong>„📺 Gamer-TV“</strong> folgt als eigener Zugang direkt rechts neben „Training“. Mitglieder, Mein Profil und Nachrichten bilden eine separate Personenreihe; Erste Schritte, Handbuch, Leitbild und die WebApp-Anleitung liegen unter <strong>„❓ Hilfe &amp; Infos“</strong>. Das Zahnrad rechts neben der Hilfe öffnet die Einstellungen. In der Desktop-Lobby ist der doppelte Turnierzugang im Header ausgeblendet; in einem Spielraum oder integrierten Bereich bleibt <strong>„🏆 Turniere“</strong> an seiner bisherigen Position. Dort ersetzt <strong>„↩️ Zur Lobby“</strong> außerdem die Schaltfläche für eine neue Partie.</p>
           <p>Unter <strong>Schachwelt → Rund ums Schach</strong> findest du die frei zugänglichen Beiträge <strong>Warum Schach?</strong>, <strong>Die Geschichte des Schachs</strong>, <strong>Schach und Gesundheit</strong> und <strong>Schach für Jung und Alt</strong>. Auf kleinen Bildschirmen öffnest du Schachwelt über das Menü.</p>
           <p>Unter <strong>Schachwelt → Schachlegenden</strong> findest du als Besucher oder Mitglied die Berichte „Die Schachweltmeister“, „Die Schachweltmeisterinnen“, „Schachgiganten“ und „Legendäre Partien“. Wähle in den WM-Berichten einen Namen aus der Zeitleiste. Bei den Schachgiganten führen Fotos und Namen direkt zu den Porträts. An vier Brettstellungen kannst du selbst nach dem nächsten Zug suchen und die Lösung aufklappen. Unter „Legendäre Partien“ bringt dich „Partie nachspielen“ zum Reader mit allen 15 Begegnungen. Springe von Kommentar zu Kommentar, teste Varianten oder öffne die Engine. Der Rücksprung führt zum gewählten Bericht. Am Desktop kannst du oben zwischen den Berichten wechseln.</p>
-          <p>Die Schach-News sind für Besucher vollständig und ohne Registrierung lesbar. Im mittig angeordneten Dropdown „Schach-News“ wählst du den gewünschten Artikel aus.</p>
+          <p>Die Schach-News sind für Besucher vollständig und ohne Registrierung lesbar. Unter „Schach aktuell“ findest du die Turnierberichte aus der Region, internationale Wettbewerbe und die Schach-News. Die Auswahl öffnet direkt den jeweiligen Beitrag.</p>
           <p>Auf dem Spielbrett kannst du eine Figur entweder wie bisher antippen und anschließend das Zielfeld wählen oder sie direkt mit Maus beziehungsweise Finger dorthin ziehen. Beim Ziehen dient das gesamte Feld der Figur als großzügige Grifffläche. Ein ungültiger Ablageversuch verändert die Stellung nicht; die Figur bleibt ausgewählt und die erlaubten Zielfelder werden weiterhin angezeigt.</p></div>
             </details>
           </section>
@@ -3175,14 +3190,14 @@
 <script src="js/game-chat.js?v=20260919-playercard-1"></script>
 <script src="js/game-setup-ui.js?v=20260917-theme-3"></script>
 <script src="js/online-ui-elements.js?v=20261025-bbmm-1"></script>
-<script src="js/header-ui.js?v=20261211-generationen"></script>
+<script src="js/header-ui.js?v=20261230-wm"></script>
 <script src="js/dialog-ui-state.js?v=20261027-daily-reminder-1"></script>
 <script src="js/hammerschach-tv.js?v=20261223-playlist"></script>
 <script src="js/league-standings.js?v=20260917-theme-3"></script>
 <script src="Mediathek/catalog.js?v=20260917-theme-3"></script>
 <script src="js/mediathek.js?v=20261021-auto-night-1"></script>
 <script src="js/training-impulses.js?v=20261130-frame-size-1"></script>
-<script src="js/schach-aktuell-katalog.js"></script>
+<script src="js/schach-aktuell-katalog.js?v=20261230-wm"></script>
 <script src="Allgemeines/schachgeschichte.js?v=20261211-rund-ums-schach"></script>
 <script src="Allgemeines/schach-und-gesundheit.js?v=20261211-rund-ums-schach"></script>
 <script src="Allgemeines/jung-und-alt.js?v=20261211-generationen"></script>
@@ -3191,7 +3206,7 @@
 <script src="Schachlegenden/schachgiganten.js?v=20261214-sg"></script>
 <script src="Schachlegenden/legendaere-partien.js?v=20261230-eval-1"></script>
 <script src="Allgemeines/warum-schach.js?v=20261215-lp"></script>
-<script src="js/embedded-tools.js?v=20261215-lp"></script>
+<script src="js/embedded-tools.js?v=20261230-wm"></script>
 <script src="js/member-avatars.js?v=20260917-theme-3"></script>
 <script src="js/lobby-welcome.js?v=20261227-silvester"></script>
 <script src="js/lobby-chat-unread.js?v=20261011-2"></script>
@@ -3261,7 +3276,7 @@
 <script src="js/sound-system.js?v=20260917-theme-3"></script>
 <script src="js/time-controls.js?v=20260917-theme-3"></script>
 <script src="js/article-read-state.js?v=20260918-unread-1"></script>
-<script src="js/article-read-ui.js?v=20261025-bbmm-1"></script>
+<script src="js/article-read-ui.js?v=20261230-wm"></script>
 <script src="js/live-board-position.js?v=20261011-corner-1"></script>
 <script src="js/weekly-puzzles.js?v=20261011-1"></script>
 <script src="js/lobby-tv.js?v=20261225-1"></script>
