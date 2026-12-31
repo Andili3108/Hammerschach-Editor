@@ -11,3 +11,9 @@ html.dark-mode .article-unread-badge{background:#e8b879;color:#2b1c19}
 /* Hauptnavigation: Platz für Gamer-TV erhalten, auch mit ungelesenen Berichten. */
 #clubChessMenuBtn{padding-inline:6px;gap:3px}
 #clubChessMenuBtn>.article-unread-badge{margin-left:0;min-width:1.35em;height:1.35em;padding-inline:.25em}
+
+/* Lange Rubrik bei Bedarf umbrechen, Zahl und Pfeil rechts sichtbar halten. */
+.world-category-toggle[data-article-count]{white-space:normal!important;min-width:0;align-items:center;column-gap:4px}
+.world-category-toggle[data-article-count]::after{flex:none;margin-inline-start:2px}
+.world-category-toggle[data-article-count]>.article-unread-badge,
+.tournament-report-link[data-article-count]>.article-unread-badge{margin-inline-start:auto;float:none;margin-top:0}
