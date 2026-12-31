@@ -17,3 +17,26 @@ html.dark-mode .article-unread-badge{background:#e8b879;color:#2b1c19}
 .world-category-toggle[data-article-count]::after{flex:none;margin-inline-start:2px}
 .world-category-toggle[data-article-count]>.article-unread-badge,
 .tournament-report-link[data-article-count]>.article-unread-badge{margin-inline-start:auto;float:none;margin-top:0}
+
+/* Berichte im sechsten Headerfeld, bei kompakter Navigation über dem Artikel. */
+.match-actions>#tournamentReportSwitcher{grid-column:6}
+#tournamentReportToolView>#tournamentReportSwitcher{width:100%;margin-bottom:8px}
+#tournamentReportSwitcher>#articleMenuBtn{
+  width:100%;min-height:42px;padding:7px 4px;gap:3px;white-space:normal;
+  background:linear-gradient(#883f48,#692b34)!important;color:#fffaf0!important;
+  border:1px solid #62252d!important;text-shadow:none!important;font-size:13px;
+}
+#articleMenuBtn>.header-menu-chevron{order:1}
+#articleMenuBtn>.article-unread-badge{margin:0 1px;box-shadow:0 0 0 1px #fff3da}
+#articleMenuBtn:focus-visible{outline:2px solid var(--ui-text);outline-offset:2px}
+#tournamentReportSwitcher>#articleMenuPopup{
+  left:auto;right:0;transform:none;width:min(355px,100vw - 36px);
+  max-height:var(--schachwelt-menu-height,60dvh);overflow-y:auto;overscroll-behavior:contain;
+}
+#tournamentReportToolView #tournamentReportSwitcher>#articleMenuPopup{width:100%}
+#articleMenuPopup>.world-category{flex:none}
+#articleMenuPopup .header-menu-item{white-space:normal!important;line-height:1.3!important;overflow-wrap:anywhere}
+#articleMenuPopup .article-unread-badge{float:none;margin:0 0 0 auto}
+#articleMenuPopup .world-category-items button{gap:7px}
+#articleMenuPopup [aria-current="page"]{box-shadow:inset 4px 0 #ac5964!important;font-weight:700}
+#articleMenuPopup [aria-current="page"]::after{content:"✓";margin-left:auto;font-weight:700}
