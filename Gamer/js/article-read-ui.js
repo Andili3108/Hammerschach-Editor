@@ -18,13 +18,12 @@
   function render(read){
     const seen=new Set(read),unread=catalog().filter(a=>a.item.notify!==false&&!seen.has(a.key));
     const news=unread.filter(a=>a.category==='news').length,reports=unread.length-news;
-    ['clubChessMenuBtn','tournamentReportToolBtn'].forEach(id=>badge(document.getElementById(id),unread.length));
+    // Alle drei Menüebenen zeigen denselben Lesestand auf Desktop und Mobilgeräten.
+    document.querySelectorAll('[data-article-count]').forEach(button=>badge(button,unread.length));
     for(const section of ['schachNews','international','national']){
       badge(document.getElementById(section+'CategoryBtn'),unread.filter(a=>a.category==='news' && (a.item.section||'schachNews')===section).length);
     }
     badge(document.getElementById('tournamentReportsCategoryBtn'),reports);
-    // Mobile Navigation verwendet eigene Knöpfe für Mitglieder und Besucher.
-    document.querySelectorAll('[data-mobile-nav-target="tournamentReportToolBtn"], [data-mobile-nav-accordion-source="clubChessMenu"] > .mobile-nav-accordion-toggle').forEach(el=>badge(el,unread.length));
     document.querySelectorAll('[data-schach-news-id]').forEach(el=>badge(el,unread.some(a=>a.key==='news:'+el.dataset.schachNewsId)?1:0,true));
     [['tournamentReportUnnaBtn','unna-open-2025'],['tournamentReportQuickBtn','quick-round-robin-2026'],['tournamentReportBbmmBtn','bbmm-2026']].forEach(([id,key])=>badge(document.getElementById(id),unread.some(a=>a.key==='report:'+key)?1:0,true));
   }
