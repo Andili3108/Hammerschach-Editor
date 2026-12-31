@@ -93,7 +93,7 @@ function setWorldCategory(container, selected){
     document.getElementById(toggle.getAttribute('aria-controls')).hidden = !open;
   }
 }
-for(const id of ['clubChessMenuPopup', 'mobileNavClubChessPanel']){
+for(const id of ['clubChessMenuPopup', 'mobileNavClubChessPanel', 'articleMenuPopup']){
   const container = document.getElementById(id);
   container.addEventListener('click', event => {
     const toggle = event.target.closest('.world-category-toggle');
@@ -122,10 +122,12 @@ function registerHeaderMenu(menuEl, menuBtn, menuPopup, title){
       menuPopup.hidden = !shouldOpen;
       menuBtn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
       menuBtn.title = shouldOpen ? label + ' schließen' : label + ' öffnen';
-      if(menuPopup === clubChessMenuPopup && shouldOpen){
-        setWorldCategory(menuPopup, null);
+      if(shouldOpen && (menuPopup === clubChessMenuPopup || menuPopup.id === 'articleMenuPopup')){
+        const current = menuPopup.id === 'articleMenuPopup'
+          ? menuPopup.querySelector('[aria-current="page"]')?.closest('.world-category') : null;
+        setWorldCategory(menuPopup, current?.querySelector('.world-category-toggle'));
         menuPopup.scrollTop = 0;
-        sizeClubChessMenu();
+        sizeCategoryMenu();
       }
       if(shouldOpen && focusFirst){
         const firstItem = Array.from(menuPopup.querySelectorAll('[role="menuitem"]')).find(item => !item.hidden && !item.disabled && item.getClientRects().length > 0);
@@ -172,10 +174,11 @@ const trainerBeginnerMenuController = registerHeaderMenu(trainerBeginnerMenuEl, 
 const gamesMenuController = registerHeaderMenu(gamesMenuEl, gamesMenuBtn, gamesMenuPopup, 'Partien-Menü');
 const playerMenuController = registerHeaderMenu(playerMenuEl, playerMenuBtn, playerMenuPopup, 'Spieler-Menü');
 const clubChessMenuController = registerHeaderMenu(clubChessMenuEl, clubChessMenuBtn, clubChessMenuPopup, 'Schachwelt-Menü');
-function sizeClubChessMenu(){
-  if(!clubChessMenuPopup || clubChessMenuPopup.hidden) return;
+function sizeCategoryMenu(){
+  const popup = [clubChessMenuPopup, document.getElementById('articleMenuPopup')].find(el => el && !el.hidden);
+  if(!popup) return;
   const scale = window.HammerschachScreenFit?.scale || 1;
-  const top = clubChessMenuPopup.getBoundingClientRect().top;
+  const top = popup.getBoundingClientRect().top;
   let visibleBottom = window.innerHeight;
   try{
     if(window.parent !== window){
@@ -183,37 +186,43 @@ function sizeClubChessMenu(){
     }
   }catch(_){}
   const availableHeight = Math.floor((visibleBottom - top - 12) / scale);
-  clubChessMenuPopup.style.setProperty('--schachwelt-menu-height', Math.max(100, availableHeight) + 'px');
+  popup.style.setProperty('--schachwelt-menu-height', Math.max(100, availableHeight) + 'px');
 }
-window.addEventListener('resize', sizeClubChessMenu);
-window.addEventListener('scroll', sizeClubChessMenu, {passive:true});
-window.addEventListener('hammerschach:screen-scale', sizeClubChessMenu);
+window.addEventListener('resize', sizeCategoryMenu);
+window.addEventListener('scroll', sizeCategoryMenu, {passive:true});
+window.addEventListener('hammerschach:screen-scale', sizeCategoryMenu);
 const toolsMenuController = registerHeaderMenu(toolsMenuEl, toolsMenuBtn, toolsMenuPopup, 'Training-Menü');
 const infoMenuController = registerHeaderMenu(infoMenuEl, infoMenuBtn, infoMenuPopup, 'Hilfe & Infos');
-const tournamentReportsMenuController = registerHeaderMenu(
-  document.getElementById('tournamentReportsMenu'),
-  document.getElementById('tournamentReportsCategoryBtn'),
-  document.getElementById('tournamentReportsMenuPopup'),
-  'Schach regional'
-);
-const schachNewsMenuController = registerHeaderMenu(
-  document.getElementById('schachNewsMenu'),
-  document.getElementById('schachNewsCategoryBtn'),
-  document.getElementById('schachNewsMenuPopup'),
-  'Schach-News'
-);
-const additionalArticleMenus = ['international','national'].map(key=>{
-  const menu = document.getElementById(key+'Menu');
-  const popup = document.getElementById(key+'MenuPopup');
-  if(!menu || !popup?.querySelector('[role="menuitem"]'))return null;
-  menu.hidden=false;
-  return registerHeaderMenu(menu,document.getElementById(key+'CategoryBtn'),popup,'Schach '+key);
+// Ein gemeinsames Menü behält Lesestand und Auswahl beim Layoutwechsel.
+const articleMenuPopup = document.getElementById('articleMenuPopup');
+const articleMenuBtn = document.getElementById('articleMenuBtn');
+const articleMenuController = registerHeaderMenu(tournamentReportSwitcher, articleMenuBtn, articleMenuPopup, 'Schach aktuell');
+for(const group of articleMenuPopup.querySelectorAll('.world-category')){
+  group.hidden = !group.querySelector('.world-category-items [role="menuitem"]');
+}
+articleMenuPopup.addEventListener('click', event => {
+  if(event.target.closest('.world-category-items button')) articleMenuBtn.focus();
 });
-[tournamentReportsMenuController, schachNewsMenuController, ...additionalArticleMenus].filter(Boolean).forEach(controller => {
-  controller.menuPopup.addEventListener('click', event => {
-    if(event.target.closest('[role="menuitem"]')) controller.menuBtn.focus();
-  });
+function placeArticleMenu(){
+  const root = document.documentElement;
+  const inHeader = root.classList.contains('tournament-report-tool-active')
+    && !root.matches('.mobile-nav-test-active, .desktop-board-header-active')
+    && getComputedStyle(matchActionsEl).display === 'contents';
+  const host = inHeader ? matchActionsEl : tournamentReportToolView;
+  if(tournamentReportSwitcher.parentElement !== host){
+    articleMenuController.close();
+    if(inHeader) host.append(tournamentReportSwitcher);
+    else host.prepend(tournamentReportSwitcher);
+  }else if(!articleMenuPopup.hidden && tournamentReportToolView.hidden){
+    articleMenuController.close();
+  }
+}
+new MutationObserver(placeArticleMenu).observe(document.documentElement, {attributes:true, attributeFilter:['class']});
+window.addEventListener('resize', placeArticleMenu);
+window.addEventListener('blur', () => {
+  if(!articleMenuPopup.hidden && document.activeElement === tournamentReportToolFrame) articleMenuController.close();
 });
+placeArticleMenu();
 function closeNewGameMenu(){ if(newGameMenuController) newGameMenuController.close(); }
 function closeTrainerBeginnerMenu(){ if(trainerBeginnerMenuController) trainerBeginnerMenuController.close(); }
 function closeGamesMenu(){ if(gamesMenuController) gamesMenuController.close(); }

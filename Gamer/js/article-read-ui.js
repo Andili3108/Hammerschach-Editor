@@ -1,8 +1,10 @@
 'use strict';
 (() => {
+  // Eine neue Lesekennung kann einen einzelnen Bericht erneut ankündigen.
+  const newsKey=id=>SCHACH_NEWS[id]?.readKey||'news:'+id;
   const catalog=()=>[
     ...Object.entries(TOURNAMENT_REPORTS).map(([id,item])=>({key:'report:'+id,category:'reports',item})),
-    ...Object.entries(SCHACH_NEWS).map(([id,item])=>({key:'news:'+id,category:'news',item}))
+    ...Object.entries(SCHACH_NEWS).map(([id,item])=>({key:newsKey(id),category:'news',item}))
   ];
   let store;
   function badge(button,count,leaf=false){
@@ -24,7 +26,7 @@
       badge(document.getElementById(section+'CategoryBtn'),unread.filter(a=>a.category==='news' && (a.item.section||'schachNews')===section).length);
     }
     badge(document.getElementById('tournamentReportsCategoryBtn'),reports);
-    document.querySelectorAll('[data-schach-news-id]').forEach(el=>badge(el,unread.some(a=>a.key==='news:'+el.dataset.schachNewsId)?1:0,true));
+    document.querySelectorAll('[data-schach-news-id]').forEach(el=>badge(el,unread.some(a=>a.key===newsKey(el.dataset.schachNewsId))?1:0,true));
     [['tournamentReportUnnaBtn','unna-open-2025'],['tournamentReportQuickBtn','quick-round-robin-2026'],['tournamentReportBbmmBtn','bbmm-2026']].forEach(([id,key])=>badge(document.getElementById(id),unread.some(a=>a.key==='report:'+key)?1:0,true));
   }
   store=HammerschachArticleReadStore.create({
@@ -44,7 +46,7 @@
       const actual=new URL(doc.URL);
       const articlePath=path=>path.replace(/\/index\.html$/,'/').replace(/\.html$/,'').replace(/\/+$/,'')||'/';
       if(actual.origin!==expected.origin||articlePath(actual.pathname)!==articlePath(expected.pathname))return;
-      const key=(schachCurrentCategory==='news'?'news:':'report:')+(schachCurrentCategory==='news'?schachNewsCurrentId:tournamentReportCurrentId);
+      const key=schachCurrentCategory==='news'?newsKey(schachNewsCurrentId):'report:'+tournamentReportCurrentId;
       const loadedKey=doc.body?.dataset.articleReadKey||(doc.body?.dataset.newsId?'news:'+doc.body.dataset.newsId:'');
       if(loadedKey!==key)return;
       store.mark(key);
