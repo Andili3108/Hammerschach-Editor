@@ -105,6 +105,16 @@ dialog::backdrop{background:#041e19aa}dialog header{position:sticky;top:0;backgr
       <div class="brand"><span class="logo" aria-hidden="true">✓</span> Vorteilspass</div>
       <span class="updated">Stand: 30.12.2026</span>
     </div>
+    <details id="manualUpdate" hidden style="margin-top:16px">
+      <summary style="cursor:pointer;padding:10px 0;font-weight:700">↻ Manuell aktualisieren</summary>
+      <div class="panel" style="color:var(--ink)">
+        <p>Öffne ChatGPT mit deinem Konto und sende diesen Auftrag ab. Der Monatsplan bleibt bestehen.</p>
+        <p><strong id="manualText">Bitte führe meine geplante Aufgabe „Vorteilspass aktualisieren“ jetzt einmal aus.</strong></p>
+        <button class="chip" type="button" id="copyRequest">Auftrag kopieren</button>
+        <a class="chip" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT öffnen ↗</a>
+        <p role="status" id="copyStatus"></p>
+      </div>
+    </details>
     <h1>Vergünstigungen unterwegs.</h1>
     <p class="sub">Für Menschen mit GdB 50 und Bezug einer vollen Erwerbsminderungsrente. Einfach den passenden Tarif finden und den richtigen Nachweis vorzeigen.</p>
   </div>
@@ -273,6 +283,17 @@ $("clearSearch").addEventListener("click",()=>{search.value="";render();search.f
 updateButtons();render();
 </script>
 <script>
+const manualUpdate=document.getElementById('manualUpdate');
+function showManual(){manualUpdate.hidden=location.hash!=='#verwaltung';}
+window.addEventListener('hashchange',showManual);
+showManual();
+document.getElementById('copyRequest').addEventListener('click',async()=>{
+ const status=document.getElementById('copyStatus');
+ try{
+  await navigator.clipboard.writeText(document.getElementById('manualText').textContent);
+  status.textContent='Kopiert. Jetzt in ChatGPT einfügen und absenden.';
+ }catch{status.textContent='Bitte den Auftrag oben markieren und von Hand kopieren.';}
+});
 const legalDialogs = [...document.querySelectorAll('dialog')];
 function displayLegal(){
  const active=legalDialogs.find(d=>'#'+d.id===location.hash);
@@ -287,3 +308,4 @@ displayLegal();
 </script>
 </body>
 </html>
+
