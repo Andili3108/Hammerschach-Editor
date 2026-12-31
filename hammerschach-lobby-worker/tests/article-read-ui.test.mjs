@@ -48,3 +48,17 @@ test('Altes Dokument, Fehlerseiten und falsche Artikelkennung bleiben ungelesen'
     const f=fixture();f.select(ids[0],'https://gamer.example/SchachNews/'+ids[0]+'.html');modify(f);f.load();assert.equal(f.count(),3);
   }
 });
+test('WM und Olympiade zählen getrennt von Schach-News mit bisherigen Leseschlüsseln',()=>{
+  const f=fixture();
+  const catalog=vm.runInNewContext(read('schach-aktuell-katalog.js')+';HammerschachArticleCatalog');
+  f.context.SCHACH_NEWS=catalog.SCHACH_NEWS;
+  f.select('istanbul-2026');f.load();
+  const international=f.button('internationalCategoryBtn').children[0];
+  assert.equal(international.hidden,false);
+  assert.equal(international.textContent,'1');
+  const news=f.count();
+  f.select('schacholympiade-2026');f.load();
+  assert.equal(international.hidden,true);
+  assert.equal(f.count(),news);
+  assert.deepEqual(JSON.parse([...f.disk.values()][0]).read.sort(),['news:istanbul-2026','news:schacholympiade-2026']);
+});

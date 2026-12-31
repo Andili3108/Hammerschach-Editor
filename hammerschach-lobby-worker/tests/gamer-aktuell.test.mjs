@@ -96,7 +96,9 @@ test('Reale Artikel und PGN-Dateien, automatische Katalogaktualisierung und fehl
     if(added && path.endsWith('katalog.js'))text=text.replace('"SCHACH_NEWS": {','"SCHACH_NEWS": {"testneu":{"title":"Neu","src":"./SchachNews/neu.html"},');
     return new Response(text,{headers});
   });
-  assert.equal((await x.admin({area:'news'})).items.length,10);
+  const articles=(await x.admin({area:'news'})).items;
+  assert.equal(articles.length,11);
+  assert.ok(articles.some(n=>n.id==='news/istanbul-2026'));
   added=true;assert.ok((await x.admin({area:'news'})).items.some(n=>n.id==='news/testneu'));
   await x.save({area:'news',content:'news/blitz-finals-2027'});await x.write({action:'settings',enabled:true,interval:8});assert.equal((await x.call()).items.length,1);
   missing=true;assert.equal((await x.call()).items.length,0);
@@ -105,6 +107,9 @@ test('Reale Artikel und PGN-Dateien, automatische Katalogaktualisierung und fehl
   assert.ok(g.total>0);const game=g.items[0].id;
   assert.ok((await x.save({area:'archive',content:'archive_2',game})).ok);
   assert.equal((await x.call()).items[0].action.game,game);
+  await x.save({area:'news',content:'news/istanbul-2026'});
+  await x.write({action:'settings',enabled:true,interval:8});
+  assert.ok((await x.call()).items.some(n=>n.action.id==='news/istanbul-2026'));
 });
 test('Worker-Einstieg mit echtem Sitzungslookup, CORS und D1-Schreibpfad',async t=>{
   const {registerHooks}=await import('node:module');
@@ -129,4 +134,25 @@ test('Worker-Einstieg mit echtem Sitzungslookup, CORS und D1-Schreibpfad',async 
   assert.equal(saved.status,200);
   assert.equal((await (await request('surface=start')).json()).interval,14);
   sql.exec("UPDATE users SET disabled=1 WHERE id='a'");assert.equal((await request('mode=preview','test-a')).status,401);
+});
+
+test('TV-Meldung: Freigabe und Andili-Vorschau sind unabhängig, 5 Sekunden bleiben gespeichert',async t=>{
+  const x=setup(t);
+  await x.save({area:'tv',content:'tv1',end:new Date(Date.now()+25*86400000).toISOString()});
+  for(const enabled of [false,true]) {
+    assert.ok((await x.write({action:'settings',enabled,interval:5})).ok);
+    assert.equal((await x.admin()).enabled,enabled);
+    for(const [surface,id] of [['start',''],['lobby','Mitglied'],['lobby','Andili']]) {
+      const feed=await x.call({surface},id);
+      assert.equal(feed.items.length,enabled?1:0);assert.equal(feed.interval,5);
+      if(enabled)assert.deepEqual(feed.items[0].action,{type:'tv',id:'tv1'});
+    }
+    for(const surface of ['start','lobby']) {
+      assert.equal((await x.call({surface,mode:'preview'},'Andili')).items.length,1);
+      for(const id of ['','Mitglied','andererAdmin'])assert.ok([401,403].includes((await x.call({surface,mode:'preview'},id)).status));
+    }
+  }
+  const entry=(await x.admin()).entries[0];await x.write({action:'delete',id:entry.id});
+  assert.deepEqual((await x.call()).items,[]);
+  assert.deepEqual((await x.call({surface:'lobby',mode:'preview'},'Andili')).items,[]);
 });
