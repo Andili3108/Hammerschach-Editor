@@ -59,7 +59,7 @@
 <link rel="stylesheet" href="Schachlegenden/legendaere-partien.css?v=20261216-kommentar">
 <link rel="stylesheet" href="Allgemeines/allgemeines.css?v=20261213-wm">
 <link rel="stylesheet" href="css/member-hovercard.css?v=20260919-playercard-1">
-<link rel="stylesheet" href="css/article-unread.css?v=20260919-compact-3">
+<link rel="stylesheet" href="css/article-unread.css?v=20261231-medien">
 <link rel="stylesheet" href="css/profile-extras.css?v=20261202-profil-acht">
 <link rel="stylesheet" href="css/training-impulses.css?v=20260925-1">
 <link rel="stylesheet" href="css/live-board.css?v=20261012-tv-boards-1">
@@ -181,7 +181,7 @@
           </div>
           <button id="tournamentsOpenBtn" class="button-flat name-action-btn tournaments-open-btn" type="button" aria-disabled="true">🏆 Turniere <span id="tournamentsNewBadge" class="tournaments-new-badge" hidden>NEU</span></button>
           <div id="clubChessMenu" class="header-menu club-chess-menu" hidden>
-            <button id="clubChessMenuBtn" class="button-flat name-action-btn header-menu-button" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="clubChessMenuPopup">
+            <button id="clubChessMenuBtn" data-article-count class="button-flat name-action-btn header-menu-button" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="clubChessMenuPopup">
               <span>♜ Schachwelt</span><span class="header-menu-chevron" aria-hidden="true">▾</span>
             </button>
             <div id="clubChessMenuPopup" class="header-menu-popup" role="menu" aria-label="Schachwelt" hidden>
@@ -218,9 +218,9 @@
                 </div>
               </div>
               <div class="world-category">
-                <button type="button" class="header-menu-item world-category-toggle" role="menuitem" aria-expanded="false" aria-controls="clubChessMenuPopup-news">Schach aktuell</button>
+                <button type="button" class="header-menu-item world-category-toggle" role="menuitem" aria-expanded="false" aria-controls="clubChessMenuPopup-news" data-article-count>Nachrichten &amp; Medien</button>
                 <div id="clubChessMenuPopup-news" class="world-category-items" hidden>
-                  <button id="tournamentReportToolBtn" class="header-menu-item tournament-report-link" type="button" role="menuitem" aria-controls="tournamentReportToolView" hidden>📰 Schach aktuell</button>
+                  <button id="tournamentReportToolBtn" class="header-menu-item tournament-report-link" data-article-count type="button" role="menuitem" aria-controls="tournamentReportToolView" hidden>📰 Schach aktuell</button>
                   <button id="mediathekToolBtn" class="header-menu-item" type="button" role="menuitem" aria-controls="mediathekToolView" hidden>🎬 Mediathek</button>
                 </div>
               </div>
@@ -345,7 +345,7 @@
             <button class="mobile-nav-test-item" type="button" data-mobile-nav-target="tournamentsOpenBtn"><span>🏆</span><strong>Turniere</strong><b id="mobileNavTournamentsNewBadge" class="mobile-nav-tournaments-new" hidden>NEU</b></button>
             <button class="mobile-nav-test-item" type="button" data-mobile-nav-target="authOpenBtn"><span>👤</span><strong>Registrierung / Login</strong></button>
             <div class="mobile-nav-accordion" data-mobile-nav-accordion-source="clubChessMenu" hidden>
-              <button class="mobile-nav-test-item mobile-nav-accordion-toggle" type="button" aria-expanded="false" aria-controls="mobileNavClubChessPanel"><span>♜</span><strong>Schachwelt</strong><i aria-hidden="true">▾</i></button>
+              <button class="mobile-nav-test-item mobile-nav-accordion-toggle" type="button" aria-expanded="false" aria-controls="mobileNavClubChessPanel" data-article-count><span>♜</span><strong>Schachwelt</strong><i aria-hidden="true">▾</i></button>
               <div id="mobileNavClubChessPanel" class="mobile-nav-accordion-panel" hidden>
                 <div class="world-category">
                   <button type="button" class="mobile-nav-test-item world-category-toggle" aria-expanded="false" aria-controls="mobileNavClubChessPanel-general">Rund ums Schach</button>
@@ -380,9 +380,9 @@
                   </div>
                 </div>
                 <div class="world-category">
-                  <button type="button" class="mobile-nav-test-item world-category-toggle" aria-expanded="false" aria-controls="mobileNavClubChessPanel-news">Schach aktuell</button>
+                  <button type="button" class="mobile-nav-test-item world-category-toggle" aria-expanded="false" aria-controls="mobileNavClubChessPanel-news" data-article-count>Nachrichten &amp; Medien</button>
                   <div id="mobileNavClubChessPanel-news" class="world-category-items" hidden>
-                    <button class="mobile-nav-test-item mobile-nav-accordion-item mobile-nav-report-link tournament-report-link" type="button" data-mobile-nav-target="tournamentReportToolBtn"><span>📰</span><strong>Schach aktuell</strong></button>
+                    <button class="mobile-nav-test-item mobile-nav-accordion-item mobile-nav-report-link tournament-report-link" type="button" data-article-count data-mobile-nav-target="tournamentReportToolBtn"><span>📰</span><strong>Schach aktuell</strong></button>
                     <button class="mobile-nav-test-item mobile-nav-accordion-item" type="button" data-mobile-nav-target="mediathekToolBtn"><span>🎬</span><strong>Mediathek</strong></button>
                   </div>
                 </div>
@@ -1066,7 +1066,7 @@
           <p>Die aktuelle Desktop-Navigation hält häufig genutzte Ziele direkt bereit: <strong>„🔎 Angebote“</strong>, <strong>„♟️ Spielen“</strong> und <strong>„♟️ Partien“</strong>. Dieses Menü bündelt <strong>„📋 Meine Partien“</strong>, <strong>„👁️ Laufende Partien“</strong> und <strong>„📖 Partiechronik“</strong>. Besucher finden am Ende dieses Menüs die Rangliste. Unter <strong>„♜ Schachwelt“</strong> liegen Ergebnisdienst, Partienarchiv und <strong>„📰 Schach aktuell“</strong>; der redaktionelle Bereich unterscheidet zwischen Turnierberichten und den Schach-News. Das Menü <strong>„🎯 Training“</strong> enthält ausschließlich Lern-, Trainings- und Analysefunktionen. <strong>„📺 Gamer-TV“</strong> folgt als eigener Zugang direkt rechts neben „Training“. Mitglieder, Mein Profil und Nachrichten bilden eine separate Personenreihe; Erste Schritte, Handbuch, Leitbild und die WebApp-Anleitung liegen unter <strong>„❓ Hilfe &amp; Infos“</strong>. Das Zahnrad rechts neben der Hilfe öffnet die Einstellungen. In der Desktop-Lobby ist der doppelte Turnierzugang im Header ausgeblendet; in einem Spielraum oder integrierten Bereich bleibt <strong>„🏆 Turniere“</strong> an seiner bisherigen Position. Dort ersetzt <strong>„↩️ Zur Lobby“</strong> außerdem die Schaltfläche für eine neue Partie.</p>
           <p>Unter <strong>Schachwelt → Rund ums Schach</strong> findest du die frei zugänglichen Beiträge <strong>Warum Schach?</strong>, <strong>Die Geschichte des Schachs</strong>, <strong>Schach und Gesundheit</strong> und <strong>Schach für Jung und Alt</strong>. Auf kleinen Bildschirmen öffnest du Schachwelt über das Menü.</p>
           <p>Unter <strong>Schachwelt → Schachlegenden</strong> findest du als Besucher oder Mitglied die Berichte „Die Schachweltmeister“, „Die Schachweltmeisterinnen“, „Schachgiganten“ und „Legendäre Partien“. Wähle in den WM-Berichten einen Namen aus der Zeitleiste. Bei den Schachgiganten führen Fotos und Namen direkt zu den Porträts. An vier Brettstellungen kannst du selbst nach dem nächsten Zug suchen und die Lösung aufklappen. Unter „Legendäre Partien“ bringt dich „Partie nachspielen“ zum Reader mit allen 15 Begegnungen. Springe von Kommentar zu Kommentar, teste Varianten oder öffne die Engine. Der Rücksprung führt zum gewählten Bericht. Am Desktop kannst du oben zwischen den Berichten wechseln.</p>
-          <p>Die Schach-News sind für Besucher vollständig und ohne Registrierung lesbar. Unter „Schach aktuell“ findest du die Turnierberichte aus der Region, internationale Wettbewerbe und die Schach-News. Die Auswahl öffnet direkt den jeweiligen Beitrag.</p>
+          <p>Die Schach-News sind für Besucher vollständig und ohne Registrierung lesbar. Unter „Schachwelt → Nachrichten &amp; Medien → Schach aktuell“ findest du die Turnierberichte aus der Region, internationale Wettbewerbe und die Schach-News. Die Auswahl öffnet direkt den jeweiligen Beitrag.</p>
           <p>Auf dem Spielbrett kannst du eine Figur entweder wie bisher antippen und anschließend das Zielfeld wählen oder sie direkt mit Maus beziehungsweise Finger dorthin ziehen. Beim Ziehen dient das gesamte Feld der Figur als großzügige Grifffläche. Ein ungültiger Ablageversuch verändert die Stellung nicht; die Figur bleibt ausgewählt und die erlaubten Zielfelder werden weiterhin angezeigt.</p></div>
             </details>
           </section>
@@ -3276,7 +3276,7 @@
 <script src="js/sound-system.js?v=20260917-theme-3"></script>
 <script src="js/time-controls.js?v=20260917-theme-3"></script>
 <script src="js/article-read-state.js?v=20260918-unread-1"></script>
-<script src="js/article-read-ui.js?v=20261230-wm"></script>
+<script src="js/article-read-ui.js?v=20261231-medien"></script>
 <script src="js/live-board-position.js?v=20261011-corner-1"></script>
 <script src="js/weekly-puzzles.js?v=20261011-1"></script>
 <script src="js/lobby-tv.js?v=20261225-1"></script>
