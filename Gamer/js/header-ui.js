@@ -194,7 +194,7 @@ const tournamentReportsMenuController = registerHeaderMenu(
   document.getElementById('tournamentReportsMenu'),
   document.getElementById('tournamentReportsCategoryBtn'),
   document.getElementById('tournamentReportsMenuPopup'),
-  'Turnierberichte'
+  'Schach regional'
 );
 const schachNewsMenuController = registerHeaderMenu(
   document.getElementById('schachNewsMenu'),
@@ -202,7 +202,14 @@ const schachNewsMenuController = registerHeaderMenu(
   document.getElementById('schachNewsMenuPopup'),
   'Schach-News'
 );
-[tournamentReportsMenuController, schachNewsMenuController].filter(Boolean).forEach(controller => {
+const additionalArticleMenus = ['international','national'].map(key=>{
+  const menu = document.getElementById(key+'Menu');
+  const popup = document.getElementById(key+'MenuPopup');
+  if(!menu || !popup?.querySelector('[role="menuitem"]'))return null;
+  menu.hidden=false;
+  return registerHeaderMenu(menu,document.getElementById(key+'CategoryBtn'),popup,'Schach '+key);
+});
+[tournamentReportsMenuController, schachNewsMenuController, ...additionalArticleMenus].filter(Boolean).forEach(controller => {
   controller.menuPopup.addEventListener('click', event => {
     if(event.target.closest('[role="menuitem"]')) controller.menuBtn.focus();
   });

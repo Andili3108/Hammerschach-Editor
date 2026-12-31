@@ -19,7 +19,9 @@
     const seen=new Set(read),unread=catalog().filter(a=>a.item.notify!==false&&!seen.has(a.key));
     const news=unread.filter(a=>a.category==='news').length,reports=unread.length-news;
     ['clubChessMenuBtn','tournamentReportToolBtn'].forEach(id=>badge(document.getElementById(id),unread.length));
-    badge(document.getElementById('schachNewsCategoryBtn'),news);
+    for(const section of ['schachNews','international','national']){
+      badge(document.getElementById(section+'CategoryBtn'),unread.filter(a=>a.category==='news' && (a.item.section||'schachNews')===section).length);
+    }
     badge(document.getElementById('tournamentReportsCategoryBtn'),reports);
     // Mobile Navigation verwendet eigene Knöpfe für Mitglieder und Besucher.
     document.querySelectorAll('[data-mobile-nav-target="tournamentReportToolBtn"], [data-mobile-nav-accordion-source="clubChessMenu"] > .mobile-nav-accordion-toggle').forEach(el=>badge(el,unread.length));

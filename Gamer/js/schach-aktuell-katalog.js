@@ -16,11 +16,17 @@ const HammerschachArticleCatalog = {
     }
   },
   "SCHACH_NEWS": {
+    "istanbul-2026": {
+      "title": "Rapid- & Blitz-WM 2026 · Der König wackelte leicht, aber er fiel nicht",
+      "section": "international",
+      "src": "./SchachNews/istanbul-2026.html"
+    },
     "blitz-finals-2027": {
       "title": "Blitzschach bei den Finals 2027",
       "src": "./SchachNews/blitz-finals-2027.html"
     },
     "schacholympiade-2026": {
+      "section": "international",
       "title": "Bronze in Samarkand",
       "src": "./SchachNews/schacholympiade-2026.html"
     },
