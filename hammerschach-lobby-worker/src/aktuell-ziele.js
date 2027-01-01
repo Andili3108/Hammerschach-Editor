@@ -150,6 +150,7 @@ export const areas = {
   player:{label:'Training · Gegen Stockfish',button:'playerToolBtn',members:true,path:'Player/'},
   analyzer:{label:'Training · Analyzer',button:'analyzerToolBtn',members:true,path:'Analyzer/'},
   lab:{label:'Training · Schachlabor',button:'schachlaborToolBtn',members:true,path:'schachlabor/'},
+  knobeln:{label:'Training · Schach-Knobelecke',button:'knobelToolBtn'},
   club:{label:'Verein',action:'club'},
   webapp:{label:'Gamer als WebApp',button:'webAppOpenBtn'},
   manualbook:{label:'Handbuch',button:'infoGuideOpenBtn'}

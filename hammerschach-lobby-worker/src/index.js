@@ -15,6 +15,7 @@ import {getProgress, saveProgress, deleteProgress} from './videocourse-progress.
 import { handleRatingHistoryApi } from './rating-history.js';
 import { ensureLobbyWelcome, newLobbyWelcomeStatement, handleLobbyWelcomeApi } from './lobby-welcome.js';
 import { handleArticleReadsApi, deleteArticleReads } from './article-reads.js';
+import {knobelProgress} from './knobel-progress.js';
 import {getGamerPreferences, saveGamerPreferences, validPreferencePatch} from './gamer-preferences.js';
 // BUILD: GAMER-SCHACHLABOR-20260823-4
 import { connect } from 'cloudflare:sockets';
@@ -8535,6 +8536,7 @@ async function deleteUserAccount(env, target, options = {}) {
   try { await deleteUserAvatar(env, target.id, {bestEffort:true}); } catch (_) {}
   try { if (await ensureUserPublicProfilesTable(env)) await env.DB.prepare(`DELETE FROM user_public_profiles WHERE user_id = ?`).bind(target.id).run(); } catch (_) {}
   try { await env.DB.prepare(`DELETE FROM user_email_preferences WHERE user_id = ?`).bind(target.id).run(); } catch (_) {}
+  try { await env.DB.prepare(`DELETE FROM knobel_progress WHERE user_id = ?`).bind(target.id).run(); } catch (_) {}
   try { await env.DB.prepare(`DELETE FROM gamer_preferences WHERE user_id = ?`).bind(target.id).run(); } catch (_) {}
   await deleteProgress(env,target.id);
   try { await env.DB.prepare(`DELETE FROM user_onboarding WHERE user_id = ?`).bind(target.id).run(); } catch (_) {}
@@ -11233,6 +11235,17 @@ async function handleAuthApi(request, env, url) {
     if (!removed.ok) return json(removed, { status:removed.status || 400 });
     const user = await loadPrivateUser(env, session.user.id);
     return json({ ok:true, user:await publicUserWithRatings(env, user || session.user), message:'Dein Profilbild wurde entfernt.' });
+  }
+
+  if (url.pathname === '/api/account/knobeln' && ['GET','POST'].includes(request.method)) {
+    const session = await lookupAuthSession(env, bearerTokenFromRequest(request));
+    if (!session) return json({ok:false,message:'Bitte erneut anmelden.'},{status:401});
+    try {
+      const patch=request.method==='POST'?await readJsonBody(request):undefined;
+      const progress=await knobelProgress(env.DB,String(session.user.id),patch);
+      if(!progress)return json({ok:false,message:'Ungültiger Rätselstand.'},{status:400});
+      return json({ok:true,progress},{headers:{'Cache-Control':'no-store'}});
+    } catch { return json({ok:false,message:'Rätselstand momentan nicht verfügbar.'},{status:503}); }
   }
 
   if (url.pathname === '/api/account/preferences' && ['GET','POST'].includes(request.method)) {
