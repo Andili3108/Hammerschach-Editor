@@ -331,9 +331,14 @@ function updateAuthUi(){
   const accountName = loggedIn ? (onlineAuthUser.username || 'aktiv') : '';
   if(authOpenBtn){
     authOpenBtn.hidden = loggedIn;
-    authOpenBtn.textContent = '👤 Registrierung / Login';
-    authOpenBtn.title = 'Registrierung oder Login öffnen';
+    authOpenBtn.title = 'Anmelden';
   }
+  document.getElementById('visitorRegisterBtn').hidden = loggedIn;
+  document.querySelectorAll('.session-toggle').forEach(button => {
+    button.title = loggedIn ? 'Abmelden' : 'Anmelden';
+    button.setAttribute('aria-label', button.title);
+    button.classList.toggle('is-logout', loggedIn);
+  });
   if(playerMenuEl){
     playerMenuEl.hidden = !loggedIn;
     document.getElementById('visitorRankBtn').hidden = loggedIn;
@@ -372,19 +377,16 @@ function updateAuthUi(){
   }
   if(!loggedIn && dailyGamesTurnCount){ dailyGamesTurnCount.hidden = true; dailyGamesTurnCount.textContent = '0'; }
   if(!loggedIn && tournamentGamesCount) tournamentGamesCount.hidden = true;
-  if(authIntro){
-    authIntro.textContent = loggedIn ? 'Hier kannst du deine Accountdaten verwalten oder dich ausloggen.' : 'Melde dich an, damit dein Accountname automatisch in Online-Partien angezeigt wird.';
-  }
+  if(authIntro) authIntro.hidden = !loggedIn;
+  if(authCancelBtn) authCancelBtn.textContent = loggedIn ? 'Schließen' : 'Abbrechen';
   if(authBackdrop) authBackdrop.classList.toggle('account-settings-open', loggedIn);
   const accountHeading = document.getElementById('authTitle');
-  if(accountHeading) accountHeading.textContent = loggedIn ? 'Mein Profil & Einstellungen' : 'Registrierung / Login';
+  if(accountHeading) accountHeading.textContent = loggedIn ? 'Mein Profil & Einstellungen' : (authMode === 'register' ? 'Registrierung' : 'Anmeldung');
   if(authLoggedOut) authLoggedOut.hidden = loggedIn;
   if(authLoggedIn) authLoggedIn.hidden = !loggedIn;
   if(authLogoutBtn) authLogoutBtn.hidden = !loggedIn;
   if(authSubmitBtn) authSubmitBtn.hidden = loggedIn;
-  if(authSubmitBtn) authSubmitBtn.textContent = authMode === 'register' ? 'Registrieren' : 'Einloggen';
-  if(authLoginTab) authLoginTab.classList.toggle('active', authMode === 'login');
-  if(authRegisterTab) authRegisterTab.classList.toggle('active', authMode === 'register');
+  if(authSubmitBtn) authSubmitBtn.textContent = authMode === 'register' ? 'Registrieren' : 'Anmelden';
   if(authLoginForm) authLoginForm.hidden = loggedIn || authMode !== 'login';
   if(authRegisterForm) authRegisterForm.hidden = loggedIn || authMode !== 'register';
   renderAuthVerificationNotice();
@@ -476,7 +478,7 @@ async function refreshAuthSession(){
   }
 }
 async function submitAuthDialog(){
-  if(!authError || !authSubmitBtn) return;
+  if(!authError || !authSubmitBtn || authSubmitBtn.disabled) return;
   authError.textContent = '';
   authError.style.color = '#9A2D33';
   authSubmitBtn.disabled = true;
@@ -495,6 +497,7 @@ async function submitAuthDialog(){
       payload = {username, email, password};
       const data = await authApi('/api/register', {method:'POST', body:JSON.stringify(payload)});
       saveAuthState('', null);
+      registerPasswordInput.value = registerPasswordRepeatInput.value = '';
       setAuthMode('login');
       if(authError){
         authError.style.color = '#226b36';
@@ -514,6 +517,7 @@ async function submitAuthDialog(){
       payload = {identifier, password};
       const data = await authApi('/api/login', {method:'POST', body:JSON.stringify(payload)});
       clearAuthVerificationNotice();
+      loginPasswordInput.value = '';
       saveAuthState(data.sessionToken, data.user);
     }
     applyLoggedInUserToOnlineRoom();

@@ -86,17 +86,17 @@
         branch.setAttribute('hidden', '');
         if (branch.classList.contains('fireworks') !== (mode === 'newyear')) continue;
         if (!bounds.width || !document.documentElement.classList.contains('member-lobby-view')) continue;
-        // Search inward from the corner, keeping clear of the logo, help and settings.
+        // Search inward from the corner, keeping clear of the logo and the entire row of controls.
         const isNewYear = mode === 'newyear';
         const widths = isNewYear ? [114, 104, 96, 88, 80, 72, 60] : [150, 120, 90, 60];
         for (const width of widths) {
           const height = isNewYear ? Math.min(48, width / 2) : width * 88 / 240;
           if (height + 8 > bounds.height) continue;
           let found = false;
-          const controls=header.querySelector('.header-icon-actions') || header.querySelector('.color-mode-toggle');
+          const controls=header.querySelector('.header-icon-actions') || header.querySelector('.session-toggle') || header.querySelector('.color-mode-toggle');
           const controlBounds=controls && layoutRect(controls);
           const firstInset=branch.dataset.side==='right' && controlBounds?.width ? Math.max(8,Math.ceil(bounds.right-controlBounds.left+8)) : 8;
-          for (let inset = firstInset; inset <= Math.min(240, bounds.width / 3); inset += 8) {
+          for (let inset = firstInset; inset <= Math.min(firstInset + 180, bounds.width - width - 4); inset += 8) {
             const left = branch.dataset.side === 'left' ? bounds.left + inset : bounds.right - inset - width;
             const top = bounds.top + 4;
             if (left < bounds.left + 4 || left + width > bounds.right - 4) continue;

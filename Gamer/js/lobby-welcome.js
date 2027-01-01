@@ -1,11 +1,12 @@
 'use strict';
 
 // One greeting per account and page visit, stable through polling and profile refreshes.
+const visitorGreeting = 'Willkommen im Hammerschach-Gamer!';
 let lobbyWelcomeState = null;
 function lobbyWelcomeText(){
   if(!onlineAuthToken || !onlineAuthUser){
     lobbyWelcomeState = null;
-    return 'Willkommen im Hammerschach-Gamer!';
+    return visitorGreeting;
   }
   const userId = String(onlineAuthUser.id || '');
   const token = onlineAuthToken;
@@ -44,21 +45,24 @@ function formatLobbyWelcome(firstVisit, christmas = document.documentElement.dat
 // Visual copies share one grid cell so both messages reserve enough height.
 function syncLobbyWelcomeDisplay(){
   const text = statusEl.textContent;
+  const visitor = text === visitorGreeting && document.documentElement.classList.contains('visitor-start-view') &&
+    !(onlineAuthToken && onlineAuthUser) && !embeddedToolActive() && !variationModeActive &&
+    !document.documentElement.classList.contains('local-game-open');
   const active = lobbyWelcomeState && onlineAuthToken === lobbyWelcomeState.token &&
     onlineAuthUser && String(onlineAuthUser.id || '') === lobbyWelcomeState.userId &&
     isMemberLobbyView() && !embeddedToolActive() && !variationModeActive &&
     !document.documentElement.classList.contains('local-game-open') &&
     [false, true, 'Guten Rutsch', 'Frohes neues Jahr'].some(christmas => text === formatLobbyWelcome(lobbyWelcomeState.firstVisit, christmas));
 
-  if(!active){
+  if(!active && !visitor){
     statusEl.classList.remove('lobby-welcome-rotating');
     if(statusEl.firstElementChild?.classList.contains('lobby-welcome-source'))
       statusEl.textContent = text;
     return;
   }
-  const greetingText = formatLobbyWelcome(lobbyWelcomeState.firstVisit);
-  const reserveText = formatLobbyWelcome(lobbyWelcomeState.firstVisit, true);
-  const mottoText = 'Zeit für deinen nächsten Hammerzug.';
+  const greetingText = visitor ? visitorGreeting : formatLobbyWelcome(lobbyWelcomeState.firstVisit);
+  const reserveText = visitor ? visitorGreeting : formatLobbyWelcome(lobbyWelcomeState.firstVisit, true);
+  const mottoText = visitor ? document.querySelector('.site-motto').textContent : 'Zeit für deinen nächsten Hammerzug.';
   if(statusEl.firstElementChild?.classList.contains('lobby-welcome-source')){
     if(statusEl.firstElementChild.textContent !== greetingText)
       statusEl.firstElementChild.textContent = greetingText;

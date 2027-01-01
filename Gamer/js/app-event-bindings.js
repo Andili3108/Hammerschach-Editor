@@ -103,10 +103,37 @@ document.addEventListener('keydown', event => {
 });
 if(visitorBoardLoginBtn) visitorBoardLoginBtn.addEventListener('click', () => openAuthDialog('login'));
 if(authCancelBtn) authCancelBtn.addEventListener('click', closeAuthDialog);
-if(authLoginTab) authLoginTab.addEventListener('click', () => setAuthMode('login'));
-if(authRegisterTab) authRegisterTab.addEventListener('click', () => setAuthMode('register'));
+document.getElementById('visitorRegisterBtn').addEventListener('click', () => openAuthDialog('register'));
+const logoutDialog = document.getElementById('logoutDialog');
+const logoutConfirm = document.getElementById('logoutConfirm');
+const logoutCancel = document.getElementById('logoutCancel');
+function requestLogout(){
+  if(onlineAuthToken && onlineAuthUser && !logoutDialog.open) logoutDialog.showModal();
+}
+document.querySelectorAll('.session-toggle').forEach(button => {
+  button.addEventListener('click', () => {
+    if(onlineAuthToken && onlineAuthUser) requestLogout();
+    else openAuthDialog('login');
+  });
+});
+logoutCancel.addEventListener('click', () => logoutDialog.close());
+logoutDialog.addEventListener('cancel', event => {
+  if(logoutConfirm.disabled) event.preventDefault();
+});
+logoutConfirm.addEventListener('click', async () => {
+  if(!logoutDialog.open || logoutConfirm.disabled) return;
+  logoutConfirm.disabled = true;
+  logoutCancel.disabled = true;
+  try {
+    if(onlineAuthToken && onlineAuthUser) await logoutAuth();
+  } finally {
+    logoutDialog.close();
+    logoutConfirm.disabled = false;
+    logoutCancel.disabled = false;
+  }
+});
 if(authSubmitBtn) authSubmitBtn.addEventListener('click', submitAuthDialog);
-if(authLogoutBtn) authLogoutBtn.addEventListener('click', logoutAuth);
+if(authLogoutBtn) authLogoutBtn.addEventListener('click', requestLogout);
 if(accountProfileOpenBtn) accountProfileOpenBtn.addEventListener('click', () => openAccountEditDialog('profile'));
 if(accountProfilePreviewBtn) accountProfilePreviewBtn.addEventListener('click', () => {
   if(!onlineAuthUser){ openAuthDialog('login'); return; }
@@ -128,8 +155,8 @@ if(accountEditCancelBtn) accountEditCancelBtn.addEventListener('click', () => cl
 if(accountEditSubmitBtn) accountEditSubmitBtn.addEventListener('click', submitAccountEdit);
 if(authBackdrop) authBackdrop.addEventListener('click', ev => { if(ev.target === authBackdrop) closeAuthDialog(); });
 if(accountEditBackdrop) accountEditBackdrop.addEventListener('click', ev => { if(ev.target === accountEditBackdrop) closeAccountEditDialog(true); });
-[loginPasswordInput, registerPasswordRepeatInput].forEach(input => {
-  if(input) input.addEventListener('keydown', ev => { if(ev.key === 'Enter') submitAuthDialog(); });
+[loginIdentifierInput, loginPasswordInput, registerPasswordRepeatInput].forEach(input => {
+  if(input) input.addEventListener('keydown', ev => { if(ev.key === 'Enter' && !ev.isComposing && !ev.repeat) submitAuthDialog(); });
 });
 [accountUsernamePasswordInput, accountEmailPasswordInput, accountNewPasswordRepeatInput, accountDeleteConfirmationInput].forEach(input => {
   if(input) input.addEventListener('keydown', ev => { if(ev.key === 'Enter') submitAccountEdit(); });
