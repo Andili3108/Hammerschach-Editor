@@ -12,6 +12,10 @@ function updateSiteFootnotePlacement(){
     if(siteFootnoteEl.parentNode!==liveBoardView)liveBoardView.appendChild(siteFootnoteEl);
     return;
   }
+  if(knobelToolActive){
+    if(siteFootnoteEl.parentNode!==knobelToolView)knobelToolView.appendChild(siteFootnoteEl);
+    return;
+  }
   if(impulsesToolActive&&impulsesToolView){
     if(siteFootnoteEl.parentNode!==impulsesToolView)impulsesToolView.appendChild(siteFootnoteEl);
     return;

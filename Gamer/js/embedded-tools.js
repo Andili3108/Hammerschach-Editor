@@ -64,7 +64,7 @@ try{
 function currentSchachArticle(){
   return schachCurrentCategory==='news' ? SCHACH_NEWS[schachNewsCurrentId] : TOURNAMENT_REPORTS[tournamentReportCurrentId];
 }
-const NAVIGABLE_EMBEDDED_TOOLS = new Set(['impulses','learning','analyzer','player','trainer','mate-school','schachlabor','openings','reader','tournament-report','mediathek',...Object.keys(knowledgeTitles),'tv','league-standings','live-board-club','live-board-tournament']);
+const NAVIGABLE_EMBEDDED_TOOLS = new Set(['impulses','knobeln','learning','analyzer','player','trainer','mate-school','schachlabor','openings','reader','tournament-report','mediathek',...Object.keys(knowledgeTitles),'tv','league-standings','live-board-club','live-board-tournament']);
 const RESTORABLE_EMBEDDED_TOOLS = new Set([...NAVIGABLE_EMBEDDED_TOOLS,'fairplay']);
 function embeddedToolsAvailable(){
   return !!(onlineAuthToken && onlineAuthUser && !onlineRoomId && !hasOnlineTargetInAddress());
@@ -115,12 +115,13 @@ function memberEmbeddedToolActive(){
   return analyzerToolActive || playerToolActive || trainerToolActive || mateSchoolToolActive || schachlaborToolActive || openingsToolActive || fairplayToolActive || readerToolActive || tournamentReportToolActive || tvToolActive || leagueStandingsToolActive || !!liveBoardToolActive;
 }
 function embeddedToolActive(){
-  return generalKnowledgeActive || impulsesToolActive || learningToolActive || mediathekToolActive || memberEmbeddedToolActive();
+  return knobelToolActive || generalKnowledgeActive || impulsesToolActive || learningToolActive || mediathekToolActive || memberEmbeddedToolActive();
 }
 function embeddedToolStatusText(){
   if(liveBoardToolActive) return 'LIVE-BOARD · '+(liveBoardToolActive==='club'?'Vereinsschach':'Turnierschach');
   if(mediathekToolActive) return 'Mediathek';
   if(generalKnowledgeActive) return knowledgeTitles[activeKnowledgeArticle];
+  if(knobelToolActive) return 'Schach-Knobelecke';
   if(impulsesToolActive) return 'Trainingsimpulse';
   if(learningToolActive) return 'Gamer-Videokurse';
   if(leagueStandingsToolActive) return 'Ergebnisdienst';
@@ -140,7 +141,7 @@ function embeddedToolStatusText(){
 function updateEmbeddedToolNavigation(){
   document.documentElement.classList.toggle('embedded-area-active',embeddedToolActive());
   const entries=[
-    [impulsesToolBtn,impulsesToolActive],[learningToolBtn,learningToolActive],
+    [knobelToolBtn,knobelToolActive],[impulsesToolBtn,impulsesToolActive],[learningToolBtn,learningToolActive],
     [visitorLearningOpenBtn,learningToolActive],[visitorTrainerOpenBtn,trainerToolActive],
     [analyzerToolBtn,analyzerToolActive],[playerToolBtn,playerToolActive],
     [trainerToolBtn,trainerToolActive],[mateSchoolToolBtn,mateSchoolToolActive],
@@ -186,9 +187,10 @@ function updateAnalyzerToolAvailability(){
   const tournamentReportNavigable = tournamentReportToolNavigable();
   const fairplayAvailable = available && !!(onlineAuthUser && onlineAuthUser.isAdmin === true);
   document.documentElement.classList.toggle('hammerschach-room-view', !available);
-  if((!available && protectedEmbeddedToolActive()) || (!learningAvailable && (learningToolActive || impulsesToolActive || generalKnowledgeActive)) || (!trainerAvailable && trainerToolActive) || (!mateSchoolAvailable && mateSchoolToolActive) || (!leagueStandingsAvailable && leagueStandingsToolActive) || (!readerAvailable && readerToolActive) || (!tournamentReportAvailable && tournamentReportToolActive) || (!mediathekAvailable && mediathekToolActive)) setEmbeddedToolActive('');
+  if((!available && protectedEmbeddedToolActive()) || (!learningAvailable && (knobelToolActive || learningToolActive || impulsesToolActive || generalKnowledgeActive)) || (!trainerAvailable && trainerToolActive) || (!mateSchoolAvailable && mateSchoolToolActive) || (!leagueStandingsAvailable && leagueStandingsToolActive) || (!readerAvailable && readerToolActive) || (!tournamentReportAvailable && tournamentReportToolActive) || (!mediathekAvailable && mediathekToolActive)) setEmbeddedToolActive('');
   if(!fairplayAvailable && fairplayToolActive) setEmbeddedToolActive('');
   const titleFor = name => available ? `${name} öffnen` : `Spielraum verlassen und ${name} öffnen`;
+  knobelToolBtn.hidden=!learningNavigable;
   if(impulsesToolBtn){impulsesToolBtn.hidden=!learningNavigable;}
   if(learningToolBtn){learningToolBtn.hidden=!learningNavigable;learningToolBtn.title=learningAvailable?'Gamer-Videokurse öffnen':'Spielraum verlassen und die Gamer-Videokurse öffnen';}
   if(analyzerToolBtn){analyzerToolBtn.hidden=!navigable&&!!(onlineAuthToken&&onlineAuthUser);analyzerToolBtn.title=onlineAuthToken&&onlineAuthUser?titleFor('Analyzer'):'Nur für Mitglieder';}
@@ -226,7 +228,7 @@ function updateAnalyzerToolAvailability(){
       remembered=String(sessionStorage.getItem(ACTIVE_EMBEDDED_TOOL_STORAGE_KEY)||'');
       sessionStorage.removeItem(PENDING_EMBEDDED_TOOL_STORAGE_KEY);
     }catch(_){}
-    const canRestore=tool=>tool==='mediathek'?mediathekAvailable:(['learning','impulses',...Object.keys(knowledgeTitles),'tv','live-board-club','live-board-tournament'].includes(tool))?learningAvailable:(tool==='trainer'?trainerAvailable:(tool==='mate-school'?mateSchoolAvailable:(tool==='league-standings'?leagueStandingsAvailable:(tool==='reader'?readerAvailable:(tool==='tournament-report'?tournamentReportAvailable:(available&&RESTORABLE_EMBEDDED_TOOLS.has(tool)))))));
+    const canRestore=tool=>tool==='mediathek'?mediathekAvailable:(['learning','impulses','knobeln',...Object.keys(knowledgeTitles),'tv','live-board-club','live-board-tournament'].includes(tool))?learningAvailable:(tool==='trainer'?trainerAvailable:(tool==='mate-school'?mateSchoolAvailable:(tool==='league-standings'?leagueStandingsAvailable:(tool==='reader'?readerAvailable:(tool==='tournament-report'?tournamentReportAvailable:(available&&RESTORABLE_EMBEDDED_TOOLS.has(tool)))))));
     const restorePending=NAVIGABLE_EMBEDDED_TOOLS.has(pending)&&canRestore(pending)?pending:'';
     const restoreRemembered=!embeddedToolActive()&&RESTORABLE_EMBEDDED_TOOLS.has(remembered)&&
       canRestore(remembered)&&(remembered!=='fairplay'||fairplayAvailable)?remembered:'';
@@ -476,6 +478,7 @@ function setEmbeddedToolActive(toolName){
   const fairplayAllowed=!!(onlineAuthUser && onlineAuthUser.isAdmin === true);
   let requested='';
   if(toolName==='mediathek'&&mediathekToolAvailable())requested='mediathek';
+  else if(toolName==='knobeln'&&learningToolAvailable())requested='knobeln';
   else if(toolName==='impulses'&&learningToolAvailable())requested='impulses';
   else if(toolName==='learning'&&learningToolAvailable())requested='learning';
   else if(toolName==='trainer'&&trainerToolAvailable())requested='trainer';
@@ -499,6 +502,7 @@ function setEmbeddedToolActive(toolName){
   }catch(_){}
   const mediathekWasActive=mediathekToolActive;
   mediathekToolActive=requested==='mediathek';
+  setKnobelView(requested==='knobeln');
   setImpulsesView(requested==='impulses');
   setGeneralKnowledgeView(requested);
   learningToolActive=requested==='learning';
@@ -671,7 +675,7 @@ function setLeagueStandingsToolActive(active){setEmbeddedToolActive(active?'leag
 function closeEmbeddedTools(){setEmbeddedToolActive('');}
 function openEmbeddedToolFromCurrentContext(toolName){
   const requested=NAVIGABLE_EMBEDDED_TOOLS.has(toolName)?toolName:'';
-  const isLearning=['learning','impulses',...Object.keys(knowledgeTitles),'tv','live-board-club','live-board-tournament'].includes(requested);
+  const isLearning=['learning','impulses','knobeln',...Object.keys(knowledgeTitles),'tv','live-board-club','live-board-tournament'].includes(requested);
   const isTrainer=requested==='trainer';
   const isMateSchool=requested==='mate-school';
   const isLeagueStandings=requested==='league-standings';
