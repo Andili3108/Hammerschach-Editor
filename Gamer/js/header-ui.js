@@ -247,12 +247,21 @@ document.addEventListener('keydown', event => {
 
 const COLOR_SCHEME_STORAGE_KEY = 'hammerschachGamerColorScheme';
 let darkModeEnabled = document.documentElement.classList.contains('dark-mode');
+const colorModePicker = document.getElementById('colorModePicker');
+const colorModeTriggers = document.querySelectorAll('.color-mode-toggle');
+const colorModeChoices = [...colorModePicker.querySelectorAll('button[data-mode]')];
 function updateThemeToggleUi(){
-  for(const button of document.querySelectorAll('.color-mode-toggle')){
-    const dark=HammerschachAppearance.current()==='dark';
-    const label=dark?'Dunkelmodus ausschalten':'Dunkelmodus einschalten';
-    button.title=label;button.setAttribute('aria-label',label);
+  const scheme = HammerschachAppearance.current();
+  const active = colorModeChoices.find(choice => choice.dataset.mode === scheme);
+  for(const choice of colorModeChoices) choice.setAttribute('aria-pressed',String(choice === active));
+  for(const button of colorModeTriggers){
+    button.querySelector('use').setAttribute('href','#scheme-' + scheme);
+    button.title = 'Farbmodus wählen · ' + active.textContent;
+    button.setAttribute('aria-label',button.title);
   }
+  const mobileChoice = document.querySelector('[data-mobile-nav-target="mobileColorMode"]');
+  mobileChoice.querySelector('use').setAttribute('href','#scheme-' + scheme);
+  mobileChoice.querySelector('strong').textContent = 'Farbmodus · ' + active.textContent;
   if(!themeToggleBtn) return;
   themeToggleBtn.textContent = '⚙';
   themeToggleBtn.removeAttribute('aria-pressed');
@@ -286,7 +295,65 @@ function refreshColorSchemeContext(){
 }
 window.addEventListener('hammerschach:appearance',refreshColorSchemeContext);
 if(themeToggleBtn) themeToggleBtn.addEventListener('click', () => window.HammerschachSettings?.open());
-document.querySelectorAll('.color-mode-toggle').forEach(button=>button.addEventListener('click',()=>HammerschachAppearance.toggle()));
+(function bindColorPicker(){
+  let trigger = null;
+  function close(restoreFocus = false){
+    if(!trigger) return;
+    const previous = trigger;
+    trigger = null;
+    colorModePicker.hidden = true;
+    previous.setAttribute('aria-expanded','false');
+    if(restoreFocus) previous.focus({preventScroll:true});
+  }
+  function position(){
+    const anchor = trigger.getBoundingClientRect();
+    const box = colorModePicker.getBoundingClientRect();
+    // Fixed offsets use layout units, rectangles include the Gamer's body zoom.
+    const scale = box.width / colorModePicker.offsetWidth;
+    const left = Math.max(8,Math.min(anchor.left + anchor.width/2 - box.width/2,
+      document.documentElement.clientWidth - box.width - 8));
+    const top = anchor.bottom + 8 + box.height <= innerHeight ? anchor.bottom + 8 : Math.max(8,anchor.top - box.height - 8);
+    colorModePicker.style.left = left / scale + 'px';
+    colorModePicker.style.top = top / scale + 'px';
+  }
+  for(const button of colorModeTriggers){
+    button.addEventListener('click', () => {
+      if(trigger === button) return close(true);
+      close();
+      trigger = button;
+      button.setAttribute('aria-expanded','true');
+      colorModePicker.hidden = false;
+      position();
+      colorModePicker.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+    });
+  }
+  for(const choice of colorModeChoices){
+    choice.addEventListener('click', () => {
+      HammerschachAppearance.select(choice.dataset.mode);
+      close(true);
+    });
+  }
+  colorModePicker.addEventListener('keydown', event => {
+    if(event.key === 'Escape'){
+      event.preventDefault();
+      event.stopPropagation();
+      close(true);
+    } else if(event.key === 'ArrowLeft' || event.key === 'ArrowRight'){
+      event.preventDefault();
+      const direction = event.key === 'ArrowLeft' ? -1 : 1;
+      const count = colorModeChoices.length;
+      colorModeChoices[(colorModeChoices.indexOf(event.target)+direction+count)%count].focus();
+    }
+  });
+  function dismiss(event){
+    if(trigger && !trigger.contains(event.target) && !colorModePicker.contains(event.target)) close();
+  }
+  document.addEventListener('pointerdown',dismiss,true);
+  document.addEventListener('focusin',dismiss);
+  window.addEventListener('blur',()=>close());
+  window.addEventListener('resize',()=>close());
+  window.addEventListener('scroll',()=>close(),{passive:true});
+})();
 updateThemeToggleUi();
 
 function setDarkMode(enabled){ setColorScheme(enabled ? 'dark' : 'light'); }
