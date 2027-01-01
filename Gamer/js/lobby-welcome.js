@@ -63,13 +63,25 @@ function syncLobbyWelcomeDisplay(){
   const greetingText = visitor ? visitorGreeting : formatLobbyWelcome(lobbyWelcomeState.firstVisit);
   const reserveText = visitor ? visitorGreeting : formatLobbyWelcome(lobbyWelcomeState.firstVisit, true);
   const mottoText = visitor ? document.querySelector('.site-motto').textContent : 'Zeit für deinen nächsten Hammerzug.';
+  // Keep the text used by the game unchanged. The compact header mirrors these attributes.
+  function setMotto(motto){
+    motto.dataset.text = mottoText;
+    if(visitor){
+      const split = mottoText.lastIndexOf(' ') + 1;
+      motto.dataset.lead = mottoText.slice(0, split);
+      motto.dataset.accent = mottoText.slice(split);
+    } else {
+      delete motto.dataset.lead;
+      delete motto.dataset.accent;
+    }
+  }
   if(statusEl.firstElementChild?.classList.contains('lobby-welcome-source')){
     if(statusEl.firstElementChild.textContent !== greetingText)
       statusEl.firstElementChild.textContent = greetingText;
     const greeting = statusEl.querySelector('.lobby-welcome-greeting');
     greeting.dataset.text = greetingText;
     greeting.dataset.reserve = reserveText;
-    statusEl.querySelector('.lobby-welcome-motto').dataset.text = mottoText;
+    setMotto(statusEl.querySelector('.lobby-welcome-motto'));
     return;
   }
   const source = document.createElement('span');
@@ -83,7 +95,7 @@ function syncLobbyWelcomeDisplay(){
   const motto = document.createElement('span');
   motto.className = 'lobby-welcome-motto';
   motto.setAttribute('aria-hidden','true');
-  motto.dataset.text = mottoText;
+  setMotto(motto);
   statusEl.replaceChildren(source, greeting, motto);
   statusEl.classList.add('lobby-welcome-rotating');
 }
