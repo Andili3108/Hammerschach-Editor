@@ -31,3 +31,32 @@ html.visitor-header-view :is(#openingsToolBtn,#playerToolBtn,#analyzerToolBtn,#s
  .visitor-welcome h2{font-size:23px}
  .visitor-welcome .visitor-board-login-btn{width:100%;align-self:stretch}
 }
+
+/* Beide Kopfleisten haben denselben Kontozugang direkt vor der Farbwahl. */
+.session-toggle{
+  display:inline-grid;place-items:center;flex:none;width:44px;height:44px;min-width:44px;
+  padding:0!important;border-radius:50%;color:var(--ui-accent)!important;touch-action:manipulation;
+}
+.session-toggle svg{display:block;pointer-events:none}
+.session-toggle.is-logout .session-person{transform:translateX(25px) scaleX(-1)}
+.session-toggle:focus-visible{outline:3px solid var(--ui-accent);outline-offset:3px}
+.visitor-join{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;font-size:15px}
+.visitor-join .auth-inline-link{font-size:inherit!important}
+#logoutDialog{max-width:calc(100% - 32px);color:var(--ui-text)}
+#logoutDialog::backdrop{background:rgba(0,0,0,.45)}
+#logoutDialog p{font-size:16px}
+#authLoggedOut .identity-input + .identity-label{margin-top:12px}
+#authLoggedOut .auth-mail-help{font-size:14px;color:var(--ui-muted);margin-top:4px}
+.auth-mail-help summary{cursor:pointer;font-weight:700}
+.auth-mail-help .auth-verification-help{justify-content:flex-start;margin-top:5px}
+#authBackdrop:not(.account-settings-open) .identity-error:empty{display:none}
+.site-footnote .site-motto{font-size:.94em;color:var(--ui-accent);font-weight:600;text-wrap:balance}
+html.visitor-start-view .lobby-welcome-motto{font-size:min(1em,26px);text-wrap:balance}
+@media(max-width:1100px){
+  html.visitor-start-view .lobby-welcome-motto{font-size:min(1em,20px)}
+}
+@media(max-width:650px){
+  .visitor-join{justify-content:center}
+  html.visitor-start-view .lobby-welcome-motto{font-size:16px}
+  .members-only-actions .visitor-board-login-btn{width:100%;min-width:0;white-space:normal}
+}

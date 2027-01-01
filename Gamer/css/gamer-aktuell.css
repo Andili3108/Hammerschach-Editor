@@ -18,12 +18,13 @@
   html.member-lobby-view:is(.christmas-mode,.newyear-mode) .header-top-row > [data-aktuell=lobby]:not([hidden]) {
     justify-self:center;
     width:min(calc(100% - 180px),560px);
+    margin-inline-end:40px; /* Platz für den vierten Kopfbutton neben dem Festschmuck */
   }
 }
 @media(min-width:950px) {
   html.member-lobby-view #mobileNavTestHeader:not([hidden]):has(> [data-aktuell=lobby]:not([hidden])) {
     display:grid;
-    grid-template-columns:auto minmax(0,1fr) repeat(3,auto);
+    grid-template-columns:auto minmax(0,1fr) repeat(4,auto);
     row-gap:4px;
   }
   #mobileNavTestHeader > [data-aktuell=lobby]:not([hidden]) {display:flex;grid-area:1 / 2;justify-self:center;width:min(100%,560px)}
