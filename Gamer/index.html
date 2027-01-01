@@ -66,7 +66,7 @@
 <link rel="stylesheet" href="css/schachecke.css?v=20261011-3">
 <link rel="stylesheet" href="css/local-game.css?v=20261217-daily2">
 <script src="js/board-pinch-zoom.js?v=20261127-screen-fit"></script>
-  <link rel="stylesheet" href="css/visitor-lobby.css?v=20270101-miteinander">
+  <link rel="stylesheet" href="css/visitor-lobby.css?v=20270101-tuer">
 <link rel="stylesheet" href="css/game-list-view.css?v=20261105-1">
   <link rel="stylesheet" href="css/notice-board.css?v=20261207-turnierportale">
 <link rel="stylesheet" href="css/christmas-mode.css?v=20261229-festschmuck">
@@ -82,6 +82,23 @@
   <link rel="stylesheet" href="css/help-guide.css?v=20261229-hilfe">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="sessionBrass" x2="1" y2="1">
+      <stop stop-color="#fff0b3"/><stop offset=".48" stop-color="#e4b85d"/><stop offset="1" stop-color="#ae7226"/>
+    </linearGradient>
+    <linearGradient id="sessionHall" x2="0" y2="1">
+      <stop stop-color="#33252a"/><stop offset="1" stop-color="#705044"/>
+    </linearGradient>
+    <g id="sessionDoor" stroke="#67431f" stroke-linejoin="round">
+      <path d="M11 28V4Q11 3 12 3H28V28Z" fill="url(#sessionHall)" stroke-width="1.5"/>
+      <path d="M11.5 27V4H28" fill="none" stroke="#f4d38a" stroke-width="1.4"/>
+      <path d="M19.5 6.7 28 3.2v25.5l-8.5-2.5Z" fill="url(#sessionBrass)" stroke-width="1.2"/>
+      <path d="M20.7 25.2V7.5l6.1-2.6" fill="none" stroke="#fff1b7" stroke-width=".9"/>
+      <circle cx="22.4" cy="16.4" r="1.25" fill="#fff1ba" stroke-width=".9"/>
+    </g>
+  </defs>
+</svg>
 <div class="app" role="main">
   <div class="shell">
     <header class="box header">
@@ -116,12 +133,9 @@
             <button id="privateMessagesOpenBtn" class="button-flat name-action-btn private-messages-header-btn" type="button" aria-haspopup="dialog" aria-controls="privateMessagesBackdrop" aria-label="Persönliche Nachrichten öffnen" title="Persönliche Nachrichten" hidden><span aria-hidden="true">✉️</span><span class="private-messages-label">Nachrichten</span><span id="privateMessagesUnreadCount" class="private-messages-badge" hidden>0</span></button>
             <div class="header-icon-actions">
               <button type="button" class="button-flat header-icon-button session-toggle" aria-label="Anmelden" title="Anmelden" aria-haspopup="dialog">
-                <svg viewBox="0 0 32 32" width="27" height="27" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M20 5V2.5h9v27h-9V27"/>
-                  <g class="session-person">
-                    <circle cx="10.5" cy="5" r="3" fill="currentColor" stroke="none"/>
-                    <path d="M2 14l4-5 5 1 4 5h8m-4-4 4 4-4 4M10 10l-2 8 6 4 2 7M8 18l-2 7-4 3" stroke-width="2.8"/>
-                  </g>
+                <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false">
+                <use href="#sessionDoor"/>
+                <path class="session-arrow" d="M1.5 14h8V9l8.5 7-8.5 7v-5h-8Z" stroke-linejoin="round" stroke-width="1.2"/>
                 </svg>
               </button>
               <button class="button-flat header-icon-button color-mode-toggle" type="button" aria-label="Dunkelmodus einschalten" title="Dunkelmodus einschalten"></button>
@@ -275,12 +289,9 @@
       <div id="mobileNavTestStatus" class="mobile-nav-test-status" aria-live="polite">Gamer</div>
       <button id="compactBoardSizeBtn" class="compact-board-size-btn" type="button" aria-haspopup="dialog" aria-controls="boardSizePopup" aria-expanded="false" aria-label="Brettgröße ändern" title="Brettgröße ändern" hidden><span aria-hidden="true">↔</span></button>
       <button type="button" class="button-flat header-icon-button session-toggle" aria-label="Anmelden" title="Anmelden" aria-haspopup="dialog">
-        <svg viewBox="0 0 32 32" width="27" height="27" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M20 5V2.5h9v27h-9V27"/>
-          <g class="session-person">
-            <circle cx="10.5" cy="5" r="3" fill="currentColor" stroke="none"/>
-            <path d="M2 14l4-5 5 1 4 5h8m-4-4 4 4-4 4M10 10l-2 8 6 4 2 7M8 18l-2 7-4 3" stroke-width="2.8"/>
-          </g>
+        <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false">
+        <use href="#sessionDoor"/>
+        <path class="session-arrow" d="M1.5 14h8V9l8.5 7-8.5 7v-5h-8Z" stroke-linejoin="round" stroke-width="1.2"/>
         </svg>
       </button>
       <button class="button-flat header-icon-button color-mode-toggle" type="button" aria-label="Dunkelmodus einschalten" title="Dunkelmodus einschalten"></button>
@@ -977,8 +988,10 @@
           <h4>1. Schach entdecken</h4>
           <p>Neu am Brett? Öffne <strong>Training → Videokurse → Nach Spielstärke → Schach lernen</strong>. Den Grundkurs kannst du ohne Anmeldung ansehen. Zu zweit könnt ihr über „Spielen“ direkt an einem Gerät loslegen.</p>
           <p>Den Rundgang findest du unter <strong>Hilfe &amp; Infos → Gamer-Vorstellung</strong>. Auf kleinen Bildschirmen öffnet ☰ das Menü.</p>
-          <h4>2. Kostenlos registrieren</h4>
-          <p>Wähle auf der Startseite <strong>Jetzt kostenlos registrieren</strong>. Gib deinen Benutzernamen ein und bestätige jeweils deine Mailadresse und dein Kennwort (mindestens acht Zeichen) ein. Bestätige die Mailadresse über den Link in der E-Mail. Danach öffnest du die Anmeldung über das Männchen links neben Mond oder Sonne. Gib deinen Benutzernamen oder deine Mailadresse und dein Kennwort ein.</p>
+          <h4>2. Registrieren und anmelden</h4>
+          <p><strong>Neu dabei?</strong> Wähle auf der Startseite „Jetzt kostenlos registrieren“. Lege einen Benutzernamen fest und gib deine Mailadresse und dein Kennwort (mindestens acht Zeichen) jeweils zweimal ein. Klicke auf „Registrieren“ und bestätige deine Mailadresse über den Link in der E-Mail.</p>
+          <p><strong>Schon Mitglied?</strong> Wähle das Türsymbol links neben Mond oder Sonne. Zeigt der Pfeil in die Tür, kannst du dich mit Benutzername oder Mailadresse und Kennwort anmelden.</p>
+          <p>Zeigt der Pfeil aus der Tür, bist du angemeldet. Zum Abmelden wählst du das Symbol erneut und bestätigst mit „Abmelden“.</p>
           <h4>3. Einen Spielpartner finden</h4>
           <p>Unter <strong>Angebote</strong> kannst du eine passende Partie annehmen. Oder wähle <strong>Spielen</strong>, stelle Farbe, Bedenkzeit und Wertung ein und klicke auf „Partie anbieten“. Kennst du deinen Gegner schon? Dann wähle „Mitglied einladen“.</p>
           <h4>4. Daily oder Live spielen</h4>
@@ -1069,8 +1082,12 @@
         <div id="guideResult" role="status" hidden></div>
         <div class="info-scroll" id="infoScroll" tabindex="0">
           <section><h4 tabindex="-1">Einstieg und Orientierung</h4>
-            <details name="guide-chapter"><summary>1. Registrierung oder Gastspiel</summary>
-              <div><p>Live-Partien kannst du mit einem registrierten Account oder als eingeladener Gast spielen. <strong>Eine neue Partie und einen Einladungslink können nur registrierte und eingeloggte Mitglieder erstellen.</strong> Ein Mitglied darf seinen Gegner bei einer Live-Partie weiterhin per Link als Gast einladen. Über <strong>„Jetzt kostenlos registrieren“</strong> auf der Startseite erstellst du einen Account. Das Männchen links neben Mond oder Sonne öffnet die Anmeldung. Als Mitglied kannst du dich dort oder im Profil abmelden. Bestätige dazu mit „Abmelden“. Als Gast wirst du mit einem Gastnamen angezeigt.</p>
+            <details name="guide-chapter"><summary>1. Registrierung, Anmeldung und Gastspiel</summary>
+              <div>
+          <p><strong>Registrieren.</strong> Auf der Startseite führt „Jetzt kostenlos registrieren“ direkt zum Formular. Wähle einen Benutzernamen und gib deine Mailadresse und dein Kennwort jeweils zweimal ein. Das Kennwort muss mindestens acht Zeichen lang sein.</p>
+          <p><strong>Anmelden.</strong> Oben links neben Mond oder Sonne findest du das Türsymbol. Zeigt der Pfeil nach rechts in die Tür, öffnet ein Klick die Anmeldung. Du kannst auch unter dem roten Registrierungsbutton „Anmelden“ wählen. Gib deinen Benutzernamen oder deine Mailadresse und dein Kennwort ein. Wähle „Anmelden“ oder drücke die Eingabetaste.</p>
+          <p><strong>Abmelden.</strong> Sobald du angemeldet bist, zeigt der Pfeil nach links aus der Tür. Klicke auf das Symbol oder wähle in „Mein Profil“ unten rechts „Abmelden“. Bestätige die Rückfrage mit „Abmelden“. Mit „Abbrechen“ bleibst du angemeldet.</p>
+          <p><strong>Als Gast spielen.</strong> Ein Mitglied kann dich per Link zu einer Live-Partie einladen. Du spielst dann unter einem Gastnamen. Nur angemeldete Mitglieder können selbst eine Online-Partie und einen Einladungslink erstellen.</p>
           <p><strong>Gamer-Aktuell</strong> („♜ Aktuell“) zeigt redaktionelle Hinweise auf der Startseite und in der Lobby, wenn das Display genügend Platz bietet. Ein Pfeil führt zum genannten Inhalt. Bei mehreren Meldungen kannst du den Wechsel mit der Pausentaste anhalten und fortsetzen.</p>
           <p>Die Besucher-Startseite begrüßt dich mit Informationen zur kostenlosen Registrierung und dem frei zugänglichen Info-Center. Darunter findest du die Aufgaben der Woche und die Nachrichtenkarte. Unter <strong>„♟️ Spielen“</strong> kannst du ohne Anmeldung zu zweit an einem Gerät spielen. Online-Spielangebote und laufende Partien sind einsehbar; öffentliche Partien kannst du als Zuschauer verfolgen. Zum Anbieten oder Annehmen einer Online-Partie benötigst du einen Account. <strong>„♜ Schachwelt“</strong> mit der öffentlichen Rubrik „Verein“, Ergebnisdienst, Partienarchiv, Liveboards, Schach aktuell und Mediathek sowie <strong>„📺 Gamer-TV“</strong> stehen Besuchern offen. Im <strong>Training</strong> bleibt die bisherige Auswahl freier Inhalte bestehen. Die übrigen Trainingsbereiche sind sichtbar und mit „Nur für Mitglieder“ gekennzeichnet. Nach dem Login öffnet sich die Mitglieder-Lobby.</p>
           <h5>Schach &amp; Aktuelles und Gamer-TV aktuell</h5>
@@ -1082,8 +1099,8 @@
           <p>Im Dropdown <strong>„❓ Hilfe &amp; Infos“</strong> stehen die Punkte <strong>„👋 Willkommen beim Gamer“</strong>, <strong>„🎬 Gamer-Vorstellung“</strong>, <strong>„🚀 Erste Schritte“</strong>, <strong>„📖 Handbuch“</strong>, <strong>„💬 Häufige Fragen (FAQ)“</strong>, <strong>„🤝 Unser Leitbild“</strong>, <strong>„📲 Gamer als WebApp“</strong> und <strong>„📰 Gamer-Newsletter“</strong>. Nach dem ersten erfolgreichen Login erscheint das Leitbild einmalig automatisch; die Bestätigung wird dem Account zugeordnet, damit der Hinweis nicht auf jedem Gerät erneut erscheint.</p>
           <p>Die <strong>Gamer-Vorstellung</strong> ist auch ohne Anmeldung verfügbar. Wähle im Willkommensfenster oder über das Hilfemenü „YouTube-Video laden“ und starte den Film im eingebetteten Player. Beim Schließen des Fensters endet die Wiedergabe.</p>
           <p><strong>Daily Chess ist ausschließlich für registrierte und eingeloggte Mitglieder verfügbar.</strong> Beide Spieler benötigen einen Account, damit ihre Spielerplätze auch nach mehreren Tagen und auf einem anderen Gerät sicher wiedererkannt werden.</p>
-          <p>Nach einer neuen Registrierung muss die Mailadresse über den zugesandten Bestätigungslink bestätigt werden. Erst danach ist der Login möglich. Der Gamer zeigt die Empfängeradresse nach der Registrierung und nach einem wegen ausstehender Bestätigung abgewiesenen Login erneut an. Dort kann eine fehlerhafte Adresse korrigiert oder eine neue Bestätigungsmail angefordert werden.</p>
-          <p>Nach dem Login kannst du über die Account-Schaltfläche deinen Benutzernamen, deine Mailadresse und dein Kennwort ändern. Zum Schutz ist jeweils das aktuelle Kennwort erforderlich. Eine neue Mailadresse wird erst übernommen, nachdem sie über den zugesandten Link bestätigt wurde; bis dahin bleibt die bisherige Adresse aktiv. Über <strong>„Kennwort vergessen?“</strong> kann ein zeitlich begrenzter Einmal-Link angefordert werden. Ein normaler Account kann außerdem gelöscht werden, sofern keine laufende Live- oder Daily-Partie mehr besteht. Eine noch nicht abgeschlossene Teilnahme an einem laufenden Turnier verhindert die Löschung ebenfalls, auch zwischen Runden und bei Freilosen. Ausnahmen gelten nach dem endgültigen Ausscheiden aus einem reinen K.-o.-Turnier oder nach Abschluss der eigenen Final- beziehungsweise Platzierungsspiele sowie bei pausierter Arena-Teilnahme ohne offene Partie. In Turnieren mit Gruppenphase bleibt die Sperre bis zum Turnierende bestehen. Offene, noch nicht angenommene Daily-Einladungen werden dabei zurückgezogen; beendete Partien bleiben als gemeinsame Partiedokumentation erhalten und werden auf der Seite des gelöschten Accounts anonymisiert. Der Administrator-Account kann weder umbenannt noch selbst gelöscht werden.</p>
+          <p><strong>Mailadresse bestätigen.</strong> Öffne nach der Registrierung den Link in der Bestätigungsmail. Erst danach kannst du dich anmelden. Prüfe bei fehlender Mail die angezeigte Empfängeradresse. In der Anmeldung findest du unter „Bestätigungsmail nicht erhalten?“ die Optionen „Erneut senden“ und „E-Mail-Adresse korrigieren“. Bei ausstehender Bestätigung zeigt der Gamer diese Hilfen auch direkt an.</p>
+          <p>Unter „Mein Profil“ kannst du deinen Benutzernamen, deine Mailadresse und dein Kennwort ändern. Zum Schutz ist jeweils das aktuelle Kennwort erforderlich. Eine neue Mailadresse wird erst übernommen, nachdem sie über den zugesandten Link bestätigt wurde; bis dahin bleibt die bisherige Adresse aktiv. Über <strong>„Kennwort vergessen?“</strong> kann ein zeitlich begrenzter Einmal-Link angefordert werden. Ein normaler Account kann außerdem gelöscht werden, sofern keine laufende Live- oder Daily-Partie mehr besteht. Eine noch nicht abgeschlossene Teilnahme an einem laufenden Turnier verhindert die Löschung ebenfalls, auch zwischen Runden und bei Freilosen. Ausnahmen gelten nach dem endgültigen Ausscheiden aus einem reinen K.-o.-Turnier oder nach Abschluss der eigenen Final- beziehungsweise Platzierungsspiele sowie bei pausierter Arena-Teilnahme ohne offene Partie. In Turnieren mit Gruppenphase bleibt die Sperre bis zum Turnierende bestehen. Offene, noch nicht angenommene Daily-Einladungen werden dabei zurückgezogen; beendete Partien bleiben als gemeinsame Partiedokumentation erhalten und werden auf der Seite des gelöschten Accounts anonymisiert. Der Administrator-Account kann weder umbenannt noch selbst gelöscht werden.</p>
           <p>Login, Registrierung und Wiederherstellungsfunktionen sind gegen automatisierte Serienversuche begrenzt. Nach mehreren fehlgeschlagenen Versuchen kann deshalb vorübergehend eine kurze Wartezeit erscheinen. Sicherheitsrelevante Vorgänge werden ohne Speicherung der Klartext-IP-Adresse protokolliert, damit auffällige Zugriffe später nachvollzogen werden können.</p>
 
           <p>Nach dem Login erscheint auf der Startseite die Mitglieder-Lobby mit dem festen <strong>Mitglieder-Chat</strong>. Über <strong>„♟️ Spielen“</strong> im Header öffnest du die Partievorbereitung als eigenes Fenster. Dadurch bleibt die Lobby auch auf Smartphones kompakt. Erst beim Öffnen einer Partie oder eines Zuschauerlinks erscheint wieder die vollständige Spielansicht mit Brett und rechter Spalte.</p>
@@ -3237,7 +3254,7 @@
 <script src="Allgemeines/warum-schach.js?v=20261215-lp"></script>
 <script src="js/embedded-tools.js?v=20261230-wm"></script>
 <script src="js/member-avatars.js?v=20260917-theme-3"></script>
-<script src="js/lobby-welcome.js?v=20270101-miteinander"></script>
+<script src="js/lobby-welcome.js?v=20270101-tuer"></script>
 <script src="js/lobby-chat-unread.js?v=20261011-2"></script>
 <script src="js/global-chat-lobby.js?v=20261028-visitor-1"></script>
 <script src="js/admin-overview.js?v=20261225-admin-1"></script>
