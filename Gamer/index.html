@@ -39,7 +39,7 @@
   } catch(_){ }
 </script>
 <!-- Design v11: produktive Hammerschach-Turnierzentrale -->
-  <link rel="stylesheet" href="css/gamer.css?v=20261230-wm" />
+  <link rel="stylesheet" href="css/gamer.css?v=20270101-miteinander" />
   <link rel="stylesheet" href="css/gamer-editor.css?v=20261224-2" />
   <style>
     #adminInfoTarget [hidden]{display:none!important}
@@ -66,7 +66,7 @@
 <link rel="stylesheet" href="css/schachecke.css?v=20261011-3">
 <link rel="stylesheet" href="css/local-game.css?v=20261217-daily2">
 <script src="js/board-pinch-zoom.js?v=20261127-screen-fit"></script>
-  <link rel="stylesheet" href="css/visitor-lobby.css?v=20261123-visitor-1">
+  <link rel="stylesheet" href="css/visitor-lobby.css?v=20270101-miteinander">
 <link rel="stylesheet" href="css/game-list-view.css?v=20261105-1">
   <link rel="stylesheet" href="css/notice-board.css?v=20261207-turnierportale">
 <link rel="stylesheet" href="css/christmas-mode.css?v=20261229-festschmuck">
@@ -75,7 +75,7 @@
 <link rel="stylesheet" href="css/tv-regie.css?v=20261201-1">
 <link rel="stylesheet" href="css/rating-rankings.css?v=20261202-rangkarten">
   <link rel="stylesheet" href="css/welcome.css?v=20261220-vorstellung">
-  <link rel="stylesheet" href="css/gamer-aktuell.css?v=20261227-silvester">
+  <link rel="stylesheet" href="css/gamer-aktuell.css?v=20270101-miteinander">
 <link rel="stylesheet" href="css/newsletter.css">
 <link rel="stylesheet" href="css/admin-center.css?v=20261217-1">
 <link rel="stylesheet" href="css/lobby-tv.css?v=20261225-1">
@@ -115,6 +115,15 @@
             <button id="profileOpenBtn" class="button-flat name-action-btn header-profile-btn" type="button" hidden>👤 Mein Profil</button>
             <button id="privateMessagesOpenBtn" class="button-flat name-action-btn private-messages-header-btn" type="button" aria-haspopup="dialog" aria-controls="privateMessagesBackdrop" aria-label="Persönliche Nachrichten öffnen" title="Persönliche Nachrichten" hidden><span aria-hidden="true">✉️</span><span class="private-messages-label">Nachrichten</span><span id="privateMessagesUnreadCount" class="private-messages-badge" hidden>0</span></button>
             <div class="header-icon-actions">
+              <button type="button" class="button-flat header-icon-button session-toggle" aria-label="Anmelden" title="Anmelden" aria-haspopup="dialog">
+                <svg viewBox="0 0 32 32" width="27" height="27" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 5V2.5h9v27h-9V27"/>
+                  <g class="session-person">
+                    <circle cx="10.5" cy="5" r="3" fill="currentColor" stroke="none"/>
+                    <path d="M2 14l4-5 5 1 4 5h8m-4-4 4 4-4 4M10 10l-2 8 6 4 2 7M8 18l-2 7-4 3" stroke-width="2.8"/>
+                  </g>
+                </svg>
+              </button>
               <button class="button-flat header-icon-button color-mode-toggle" type="button" aria-label="Dunkelmodus einschalten" title="Dunkelmodus einschalten"></button>
               <div id="infoMenu" class="header-menu">
                 <button id="infoMenuBtn" class="button-flat header-menu-button header-icon-button" type="button" aria-label="Hilfe &amp; Infos" aria-haspopup="menu" aria-expanded="false" aria-controls="infoMenuPopup">❓</button>
@@ -231,7 +240,7 @@
               </div>
             </div>
           </div>
-          <button id="authOpenBtn" class="button-flat name-action-btn" type="button">👤 Registrierung / Login</button>
+          <button id="authOpenBtn" class="button-flat name-action-btn" type="button">👤 Anmelden</button>
           <button id="visitorLearningOpenBtn" class="button-flat name-action-btn header-direct-action visitor-header-action" type="button" aria-controls="learningToolView" hidden>🎓 Videokurse</button>
           <button id="visitorTrainerOpenBtn" class="button-flat name-action-btn header-direct-action visitor-header-action trainer-header-action" type="button" aria-controls="trainerToolView" hidden>🎯 Trainer</button>
           <button id="visitorTrainerProgressHeaderBtn" class="button-flat name-action-btn header-direct-action visitor-header-action trainer-header-action" type="button" aria-controls="trainerToolView" hidden>📊 Lernstand · 0/65</button>
@@ -265,6 +274,15 @@
       </button>
       <div id="mobileNavTestStatus" class="mobile-nav-test-status" aria-live="polite">Gamer</div>
       <button id="compactBoardSizeBtn" class="compact-board-size-btn" type="button" aria-haspopup="dialog" aria-controls="boardSizePopup" aria-expanded="false" aria-label="Brettgröße ändern" title="Brettgröße ändern" hidden><span aria-hidden="true">↔</span></button>
+      <button type="button" class="button-flat header-icon-button session-toggle" aria-label="Anmelden" title="Anmelden" aria-haspopup="dialog">
+        <svg viewBox="0 0 32 32" width="27" height="27" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 5V2.5h9v27h-9V27"/>
+          <g class="session-person">
+            <circle cx="10.5" cy="5" r="3" fill="currentColor" stroke="none"/>
+            <path d="M2 14l4-5 5 1 4 5h8m-4-4 4 4-4 4M10 10l-2 8 6 4 2 7M8 18l-2 7-4 3" stroke-width="2.8"/>
+          </g>
+        </svg>
+      </button>
       <button class="button-flat header-icon-button color-mode-toggle" type="button" aria-label="Dunkelmodus einschalten" title="Dunkelmodus einschalten"></button>
       <button id="mobileSettingsOpen" class="button-flat" type="button" aria-haspopup="dialog" aria-controls="gamerSettings" aria-label="Einstellungen öffnen" title="Einstellungen öffnen">⚙</button>
       <button id="mobileNavTestOpen" class="mobile-nav-test-open" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="mobileNavTestBackdrop" aria-label="Gamer-Menü öffnen" title="Gamer-Menü öffnen">☰</button>
@@ -343,7 +361,8 @@
               </div>
             </div>
             <button class="mobile-nav-test-item" type="button" data-mobile-nav-target="tournamentsOpenBtn"><span>🏆</span><strong>Turniere</strong><b id="mobileNavTournamentsNewBadge" class="mobile-nav-tournaments-new" hidden>NEU</b></button>
-            <button class="mobile-nav-test-item" type="button" data-mobile-nav-target="authOpenBtn"><span>👤</span><strong>Registrierung / Login</strong></button>
+            <button class="mobile-nav-test-item" type="button" data-mobile-nav-target="visitorRegisterBtn"><span>♟</span><strong>Kostenlos registrieren</strong></button>
+            <button class="mobile-nav-test-item" type="button" data-mobile-nav-target="authOpenBtn"><span>👤</span><strong>Anmelden</strong></button>
             <div class="mobile-nav-accordion" data-mobile-nav-accordion-source="clubChessMenu" hidden>
               <button class="mobile-nav-test-item mobile-nav-accordion-toggle" type="button" aria-expanded="false" aria-controls="mobileNavClubChessPanel" data-article-count><span>♜</span><strong>Schachwelt</strong><i aria-hidden="true">▾</i></button>
               <div id="mobileNavClubChessPanel" class="mobile-nav-accordion-panel" hidden>
@@ -793,7 +812,10 @@
         <p>Entdecke die Schachwelt, verfolge spannende Partien und probiere unsere Trainingsangebote aus. Vieles steht dir schon ohne Anmeldung offen.</p>
         <p>Mit deinem kostenlosen Account kannst du selbst online mitspielen, an Turnieren teilnehmen und das gesamte Trainingsangebot nutzen.</p>
         <p class="visitor-welcome-slogan">Kostenlos. Werbefrei. Gemeinsam Schach erleben.</p>
-        <button id="visitorBoardLoginBtn" class="visitor-board-login-btn" type="button">Registrierung / Login</button>
+        <div class="visitor-join">
+          <button id="visitorRegisterBtn" class="visitor-board-login-btn" type="button">Jetzt kostenlos registrieren</button>
+          <span>Bereits Mitglied? <button id="visitorBoardLoginBtn" class="auth-inline-link" type="button">Anmelden</button></span>
+        </div>
       </section>
       <section id="lobbyTicker" class="lobby-tournaments" hidden aria-live="polite" aria-label="Aktuelle Gamer-Turniere">
         <div class="lobby-tournaments-head">
@@ -955,8 +977,8 @@
           <h4>1. Schach entdecken</h4>
           <p>Neu am Brett? Öffne <strong>Training → Videokurse → Nach Spielstärke → Schach lernen</strong>. Den Grundkurs kannst du ohne Anmeldung ansehen. Zu zweit könnt ihr über „Spielen“ direkt an einem Gerät loslegen.</p>
           <p>Den Rundgang findest du unter <strong>Hilfe &amp; Infos → Gamer-Vorstellung</strong>. Auf kleinen Bildschirmen öffnet ☰ das Menü.</p>
-          <h4>2. Kostenlos anmelden</h4>
-          <p>Wähle <strong>Registrierung / Login → Registrierung</strong>. Gib deinen Benutzernamen, deine Mailadresse und zweimal dein Kennwort (mindestens acht Zeichen) ein. Bestätige die Mailadresse über den Link in der E-Mail. Danach kannst du dich mit Benutzername oder Mailadresse und Kennwort anmelden.</p>
+          <h4>2. Kostenlos registrieren</h4>
+          <p>Wähle auf der Startseite <strong>Jetzt kostenlos registrieren</strong>. Gib deinen Benutzernamen ein und bestätige jeweils deine Mailadresse und dein Kennwort (mindestens acht Zeichen) ein. Bestätige die Mailadresse über den Link in der E-Mail. Danach öffnest du die Anmeldung über das Männchen links neben Mond oder Sonne. Gib deinen Benutzernamen oder deine Mailadresse und dein Kennwort ein.</p>
           <h4>3. Einen Spielpartner finden</h4>
           <p>Unter <strong>Angebote</strong> kannst du eine passende Partie annehmen. Oder wähle <strong>Spielen</strong>, stelle Farbe, Bedenkzeit und Wertung ein und klicke auf „Partie anbieten“. Kennst du deinen Gegner schon? Dann wähle „Mitglied einladen“.</p>
           <h4>4. Daily oder Live spielen</h4>
@@ -1048,7 +1070,7 @@
         <div class="info-scroll" id="infoScroll" tabindex="0">
           <section><h4 tabindex="-1">Einstieg und Orientierung</h4>
             <details name="guide-chapter"><summary>1. Registrierung oder Gastspiel</summary>
-              <div><p>Live-Partien kannst du mit einem registrierten Account oder als eingeladener Gast spielen. <strong>Eine neue Partie und einen Einladungslink können nur registrierte und eingeloggte Mitglieder erstellen.</strong> Ein Mitglied darf seinen Gegner bei einer Live-Partie weiterhin per Link als Gast einladen. Über <strong>„Registrierung / Login“</strong> meldest du dich an oder erstellst einen neuen Account. Als Gast wirst du mit einem Gastnamen angezeigt.</p>
+              <div><p>Live-Partien kannst du mit einem registrierten Account oder als eingeladener Gast spielen. <strong>Eine neue Partie und einen Einladungslink können nur registrierte und eingeloggte Mitglieder erstellen.</strong> Ein Mitglied darf seinen Gegner bei einer Live-Partie weiterhin per Link als Gast einladen. Über <strong>„Jetzt kostenlos registrieren“</strong> auf der Startseite erstellst du einen Account. Das Männchen links neben Mond oder Sonne öffnet die Anmeldung. Als Mitglied kannst du dich dort oder im Profil abmelden. Bestätige dazu mit „Abmelden“. Als Gast wirst du mit einem Gastnamen angezeigt.</p>
           <p><strong>Gamer-Aktuell</strong> („♜ Aktuell“) zeigt redaktionelle Hinweise auf der Startseite und in der Lobby, wenn das Display genügend Platz bietet. Ein Pfeil führt zum genannten Inhalt. Bei mehreren Meldungen kannst du den Wechsel mit der Pausentaste anhalten und fortsetzen.</p>
           <p>Die Besucher-Startseite begrüßt dich mit Informationen zur kostenlosen Registrierung und dem frei zugänglichen Info-Center. Darunter findest du die Aufgaben der Woche und die Nachrichtenkarte. Unter <strong>„♟️ Spielen“</strong> kannst du ohne Anmeldung zu zweit an einem Gerät spielen. Online-Spielangebote und laufende Partien sind einsehbar; öffentliche Partien kannst du als Zuschauer verfolgen. Zum Anbieten oder Annehmen einer Online-Partie benötigst du einen Account. <strong>„♜ Schachwelt“</strong> mit der öffentlichen Rubrik „Verein“, Ergebnisdienst, Partienarchiv, Liveboards, Schach aktuell und Mediathek sowie <strong>„📺 Gamer-TV“</strong> stehen Besuchern offen. Im <strong>Training</strong> bleibt die bisherige Auswahl freier Inhalte bestehen. Die übrigen Trainingsbereiche sind sichtbar und mit „Nur für Mitglieder“ gekennzeichnet. Nach dem Login öffnet sich die Mitglieder-Lobby.</p>
           <h5>Schach &amp; Aktuelles und Gamer-TV aktuell</h5>
@@ -1526,17 +1548,19 @@
         <div id="lobbyVideoStatus" role="status"></div>
       </form>
     </dialog>
+    <dialog id="logoutDialog" class="identity-modal" aria-labelledby="logoutTitle" aria-describedby="logoutQuestion">
+      <h3 id="logoutTitle">Abmelden</h3>
+      <p id="logoutQuestion">Bist du sicher, dass du dich abmelden möchtest?</p>
+      <div class="identity-actions">
+        <button id="logoutCancel" class="button-flat" type="button" autofocus>Abbrechen</button>
+        <button id="logoutConfirm" type="button">Abmelden</button>
+      </div>
+    </dialog>
     <div id="authBackdrop" class="identity-backdrop" hidden>
       <div class="identity-modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
-        <h3 id="authTitle">Registrierung / Login</h3>
-        <p id="authIntro">Melde dich an, damit dein Accountname automatisch in Online-Partien angezeigt wird.</p>
-
+        <h3 id="authTitle">Anmeldung</h3>
+        <p id="authIntro" hidden>Hier kannst du deine Accountdaten verwalten oder dich abmelden.</p>
         <div id="authLoggedOut">
-          <div class="auth-tabs" aria-label="Registrierung oder Login wählen">
-            <button id="authLoginTab" class="auth-tab active" type="button">Login</button>
-            <button id="authRegisterTab" class="auth-tab" type="button">Registrierung</button>
-          </div>
-
           <div id="authLoginForm" class="auth-form">
             <label class="identity-label" for="loginIdentifierInput">Benutzername oder Mailadresse</label>
             <input id="loginIdentifierInput" class="identity-input" type="text" autocomplete="username" placeholder="z. B. Andi" />
@@ -1544,11 +1568,13 @@
             <input id="loginPasswordInput" class="identity-input" type="password" autocomplete="current-password" minlength="8" />
             <div id="authLoginHelp" class="auth-login-help">
               <button id="forgotPasswordBtn" class="auth-inline-link" type="button">Kennwort vergessen?</button>
-              <div class="auth-verification-help">
-                <span>Bestätigungsmail nicht erhalten?</span>
-                <button id="resendVerificationLoggedOutBtn" class="auth-inline-link" type="button">Erneut senden</button>
-                <button id="correctRegistrationEmailBtn" class="auth-inline-link" type="button">E-Mail-Adresse korrigieren</button>
-              </div>
+              <details class="auth-mail-help">
+                <summary>Bestätigungsmail nicht erhalten?</summary>
+                <div class="auth-verification-help">
+                  <button id="resendVerificationLoggedOutBtn" class="auth-inline-link" type="button">Erneut senden</button>
+                  <button id="correctRegistrationEmailBtn" class="auth-inline-link" type="button">E-Mail-Adresse korrigieren</button>
+                </div>
+              </details>
             </div>
             <div id="authVerificationNotice" class="auth-verification-notice" hidden>
               <div id="authVerificationNoticeTitle" class="auth-verification-notice-title">Bestätigungsmail versendet an</div>
@@ -1644,8 +1670,8 @@
         <div id="authError" class="identity-error" aria-live="polite"></div>
         <div class="identity-actions">
           <button id="authCancelBtn" class="button-flat" type="button">Schließen</button>
-          <button id="authLogoutBtn" class="button-flat" type="button" hidden>Logout</button>
-          <button id="authSubmitBtn" type="button">Einloggen</button>
+          <button id="authLogoutBtn" class="button-flat" type="button" hidden>Abmelden</button>
+          <button id="authSubmitBtn" type="button">Anmelden</button>
         </div>
       </div>
     </div>
@@ -2989,6 +3015,7 @@
         </div>
         <footer class="site-footnote" aria-label="Projekt-Hinweis">
           <div class="site-footnote-title">Hammerschach-Gamer - <span>Schach von Mensch zu Mensch</span></div>
+          <div class="site-motto">Wir spielen nicht nur Schach – wir spielen MITEINANDER!</div>
           <div><button id="footerPrivacyOpenBtn" class="site-footnote-button" type="button">Gamer-Datenschutz</button> · <a href="impressum.html" target="_blank" rel="noopener noreferrer">Impressum</a></div>
           <div id="siteCommunity" class="site-community" aria-live="polite" hidden></div>
           <div id="siteStats" class="site-stats" aria-live="polite" hidden>Heute: — Mitglieder · — Besucher | Gestern: — Mitglieder · — Besucher</div>
@@ -3193,7 +3220,7 @@
 <script src="js/game-setup-ui.js?v=20260917-theme-3"></script>
 <script src="js/online-ui-elements.js?v=20261025-bbmm-1"></script>
 <script src="js/header-ui.js?v=20261231-rubriken"></script>
-<script src="js/dialog-ui-state.js?v=20261027-daily-reminder-1"></script>
+<script src="js/dialog-ui-state.js?v=20270101-miteinander"></script>
 <script src="js/hammerschach-tv.js?v=20261223-playlist"></script>
 <script src="js/league-standings.js?v=20260917-theme-3"></script>
 <script src="Mediathek/catalog.js?v=20260917-theme-3"></script>
@@ -3210,7 +3237,7 @@
 <script src="Allgemeines/warum-schach.js?v=20261215-lp"></script>
 <script src="js/embedded-tools.js?v=20261230-wm"></script>
 <script src="js/member-avatars.js?v=20260917-theme-3"></script>
-<script src="js/lobby-welcome.js?v=20261227-silvester"></script>
+<script src="js/lobby-welcome.js?v=20270101-miteinander"></script>
 <script src="js/lobby-chat-unread.js?v=20261011-2"></script>
 <script src="js/global-chat-lobby.js?v=20261028-visitor-1"></script>
 <script src="js/admin-overview.js?v=20261225-admin-1"></script>
@@ -3231,7 +3258,7 @@
 <script src="js/account-profile.js?v=20260917-theme-3"></script>
 <script src="js/auth-recovery.js?v=20260918-password-reset-1"></script>
 <script src="js/rating-history.js?v=20260920-profile-1"></script>
-<script src="js/auth-account.js?v=20261202-profil-acht"></script>
+<script src="js/auth-account.js?v=20270101-miteinander"></script>
 <script src="js/tournament-themes.js?v=20260917-theme-3"></script>
 <script src="js/tournament-setup.js?v=20260927-series-3"></script>
 <script src="js/live-tournaments.js?v=20261005-gamer-brand-1"></script>
@@ -3269,8 +3296,8 @@
 <script src="js/board-input.js?v=20260917-theme-3"></script>
 <script src="js/piece-drag-helpers.js?v=20261011-corner-1"></script>
 <script src="js/move-commit.js?v=20261011-corner-1"></script>
-<script src="js/visitor-access.js?v=20261028-visitor-1"></script>
-<script src="js/app-event-bindings.js?v=20261027-daily-reminder-1"></script>
+<script src="js/visitor-access.js?v=20270101-miteinander"></script>
+<script src="js/app-event-bindings.js?v=20270101-miteinander"></script>
 <script src="js/move-history-navigation.js?v=20260917-theme-3"></script>
 <script src="js/pgn-export.js?v=20260917-theme-3"></script>
 <script src="js/new-game-board-ui.js?v=20261024-3"></script>
@@ -3315,7 +3342,7 @@
   <footer><button class="button-flat" type="button" data-close>Schließen</button></footer>
 </dialog>
 <script src="js/notice-board.js?v=20261207-turnierportale"></script>
-<script src="js/christmas-mode.js?v=20261229-festschmuck"></script>
+<script src="js/christmas-mode.js?v=20270101-miteinander"></script>
 <dialog id="ratingRanks" class="invite-modal members-modal" aria-labelledby="rankTitle">
   <header class="list-dialog-title-row"><h3 id="rankTitle">Rating-Rangliste</h3><form method="dialog"><button class="button-flat list-dialog-close-icon" aria-label="Schließen">×</button></form></header>
   <div class="member-search-box members-search-box">
